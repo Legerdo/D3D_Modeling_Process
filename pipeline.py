@@ -20,6 +20,22 @@ def parser():
     q.add_argument("--kind", choices=("character","animal","prop","custom"), default="custom")
     q.add_argument("--date", help="최초 제작일 YYYYMMDD, 생략하면 현지 오늘")
     q.add_argument("--rig", action=argparse.BooleanOptionalAction, default=None, help="아마추어 필요 여부")
+    q = sub.add_parser("bases", help="동작을 시험한 소체 목록과 체형·표정 조건 조회")
+    q.add_argument("--kind", choices=("character", "animal", "prop", "custom"), default="character")
+    q.add_argument("--profile", choices=("male", "female", "child"))
+    q.add_argument("--face", action="store_true", help="표정 키가 있는 후보만 표시")
+    q = sub.add_parser("base", help="원화 등록 전에 독립 소체 사본과 선정 근거를 보관")
+    q.add_argument("job")
+    q.add_argument("base_id")
+    q.add_argument("--reason", required=True)
+    q.add_argument("--part", default="BodyBase")
+    q = sub.add_parser("reference", help="외부 구조·동작 자료를 열람 근거로 추가")
+    q.add_argument("job")
+    q.add_argument("ref_id")
+    for field in ("url", "license", "observed", "use", "exclude"):
+        q.add_argument("--" + field, required=True)
+    q = sub.add_parser("check-bases", help="동봉한 BLEND와 GLB를 열어 소체 동작 재시험")
+    q.add_argument("ids", nargs="*")
     for name,desc in [
         ("prepare","원화 영역과 마스크 준비, 변경 시 새 차수 생성"),
         ("lock","조형 전 카메라와 입력을 잠급니다"),
@@ -51,6 +67,14 @@ def main():
     if a.action == "setup":
         environment.setup(a.wheels)
         return 0
+    if a.action in ("bases", "base", "reference", "check-bases"):
+        from scripts.bases import library
+        if a.action == "bases":
+            return library.listing(a)
+        if a.action == "check-bases":
+            from scripts.bases.maintenance import recheck
+            return recheck(a.ids)
+        return (library.choose if a.action == "base" else library.record)(job(a.job), a)
     environment.modules()
     from scripts.reference import inputs
     if a.action == "init":

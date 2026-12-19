@@ -1,0 +1,27 @@
+{
+  "human_male": {
+    "label": "남성",
+    "profile": "male",
+    "family": "mpfb"
+  },
+  "human_female": {
+    "label": "여성",
+    "profile": "female",
+    "family": "mpfb"
+  },
+  "human_child": {
+    "label": "어린이",
+    "profile": "child",
+    "family": "mpfb"
+  },
+  "hero_male": {
+    "label": "슈퍼히어로형 남성",
+    "profile": "male",
+    "family": "quaternius"
+  },
+  "hero_female": {
+    "label": "슈퍼히어로형 여성",
+    "profile": "female",
+    "family": "quaternius"
+  }
+}

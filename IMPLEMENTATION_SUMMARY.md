@@ -6,6 +6,7 @@
 |---|---|
 | AGENTS.md, standards/ | 프로젝트를 열었을 때의 행동, 원문 D3D 규칙과 설계·코딩·검수 기본 표준 |
 | spec.md, designs.md, docs/ | 판단 기준, 단계별 제작과 실패 원인, 원화·리그·의상 계약 |
+| bases/, scripts/bases/ | [기준 소체 5종](bases/README.md), 공개 원자료의 변환, 사본 선정·고정, 위상 유지와 변형 검증 |
 | templates/ | 문서, 시점과 단계 코드 양식, 인터넷 없이 열리는 비교 화면 |
 | pipeline.py, scripts/base.py, scripts/environment.py | 명령, 경로 경계, 해시와 새 경로의 도구 확인 |
 | scripts/plan.py, scripts/reference/inputs.py | 작업 생성, 마스크·크롭, 단계별 부품과 원본 등록 |
@@ -35,3 +36,9 @@
 - `scripts/validation/inspection.py`와 `pipeline.py audit`는 최종 외관 검토를 점수 공개보다 먼저 기록한다. `scripts/workflow.py`가 감사와 일반 검토의 연결, 조형·검사 코드, 결과물과 자료의 무결성을 확인한다. 단독 재검토는 독립 검토가 이뤄지지 않은 부분 검증이다.
 - 새 공정은 3형식을 사용하고 이전 2형식은 당시 계약에 따라 재확인한다. 기존 조형 측정 도구의 해시를 바꾸지 않았다. 기존 승인 기록을 이전하지 않는다.
 - [입력 예시](docs/QUALITY.md) · [감사 절차](docs/09-1-audit.md) · [실행 기록 및 한계](validation/quality-v3.md)
+
+## 1.2 · 기준 메시
+
+- 선정과 배포 근거는 [목록](bases/README.md)과 [운영 절차](docs/BASES.md)에 있다. 일반형 3종은 MPFB의 사각면과 표정 키, 슈퍼히어로형 2종은 Quaternius의 경량 삼각면을 사용한다. 공용 제작 코드는 소체별 배율이나 좌표를 사용자 작업에 기본값으로 주입하지 않는다.
+- `bases`, `base`, `reference`, `check-bases`가 각각 조회, 선정 사본, 참조 근거, 배포본 재시험을 처리한다. 파일을 선택한 작업만 해당 입력과 변형 도구의 해시를 추가한다. `attach`, `refit`은 본체·표정·관절을 맞추고 `bind_layer`는 가까운 별도 외피에 가중치를 전달한다.
+- [검증 기록](validation/bases.md)에 변형 전후 실측, 발견한 결함, 보정과 한계, 재현 명령을 남겼다. 코드와 데이터는 이 저장소 아래에서만 읽으며 유지보수자의 명시적인 원자료 취득 명령만 네트워크를 사용한다.

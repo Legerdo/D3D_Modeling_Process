@@ -1,0 +1,53 @@
+{
+  "mpfb": {
+    "author": "MakeHuman Community",
+    "license": "CC0-1.0",
+    "page": "https://static.makehumancommunity.org/mpfb/",
+    "license_source": "https://github.com/makehumancommunity/mpfb2/blob/232321450cb8f1090efb30dd70465c6749dc94d6/LICENSE.md",
+    "origin": "https://github.com/makehumancommunity/mpfb2/tree/232321450cb8f1090efb30dd70465c6749dc94d6/src/mpfb/data",
+    "revision_path": "makehumancommunity/mpfb2/232321450cb8f1090efb30dd70465c6749dc94d6/src/mpfb/data/",
+    "sha256": {
+      "3dobjs/base.obj": "8e761e6624b8f54536409135d1636da63b32486a90d4897f84e121d144f6fb4c",
+      "rigs/standard/rig.game_engine.json": "b324ddb4b707721c19630bfadb87c3e3b38eed3b6e4590bb3cead43ea918f799",
+      "rigs/standard/weights.game_engine.json": "9f4a773e74ce5ba08415b4f30070338e9f75bae5971b5075b10cd6b9caa58473",
+      "targets/macrodetails/african-male-young.target.gz": "05ed84d6df36e788cdfa8da0be15376850524b960cf2f17f3e592b9cf7d21c85",
+      "targets/macrodetails/african-male-child.target.gz": "578c3aad252de0868da7445d095f5acd8925b182c80812154065a37687c29b72",
+      "targets/macrodetails/african-female-young.target.gz": "1147ae55ecb0f66bade3f45176b3af187e265878322db172ad1090e9f3108e84",
+      "targets/macrodetails/african-female-child.target.gz": "71478670a8285dc6469e10e74e4746c75fef0592190e4eb3a63130178e4fd865",
+      "targets/macrodetails/asian-male-young.target.gz": "0928ed8b9f08f60afb9884cf9e9f33a939ed3a85d7f136de9ccc88a76981d6d7",
+      "targets/macrodetails/asian-male-child.target.gz": "f2a9d1ba67aa79b613ff4ce245787b1ff2c7420f34d63bc7cfb5df2950b623e2",
+      "targets/macrodetails/asian-female-young.target.gz": "ee17da733288434e5b6fa120497f1fa6e72bf7faad5d694b0431d7275139170d",
+      "targets/macrodetails/asian-female-child.target.gz": "3791c73a4a0e05e475d88341ce32f29a6eeefb054217e900497a1723e89bf70d",
+      "targets/macrodetails/caucasian-male-young.target.gz": "ffe69537e53148edff2776204ba48cf3bf1f3cbc72966592c8a562ab80b07333",
+      "targets/macrodetails/caucasian-male-child.target.gz": "18188350f6cfca20725f4057ba207ac5c7c759bfcc5badb212edabfd8563a544",
+      "targets/macrodetails/caucasian-female-young.target.gz": "e9d6212373ac5f1e2c596fa145e363385f4d169c3c6c88ede3bab93b681af041",
+      "targets/macrodetails/caucasian-female-child.target.gz": "ad1ce6b7955e4d610b75648ebdcc456cc8aa7e9e46af399f65265164ea39c844",
+      "targets/expression/units/african/mouth-open.target.gz": "d710d4ae1693e7278a5bbe620276970fb6e89de139b50aaaea2830c31146459a",
+      "targets/expression/units/african/mouth-corner-puller.target.gz": "5560c685cd55ae6a00830e539ac54135cb4dcfec6a28be90510c931dcfdca478",
+      "targets/expression/units/african/eye-left-closure.target.gz": "2d358745e955ead9d73f85ed224568a8d347f3f3b897c26cbd412faf2bfa9f3a",
+      "targets/expression/units/african/eye-right-closure.target.gz": "c1b0c3609d9fb59a97dabe8ace10622da58969f4566125b38f47285afef320d5",
+      "targets/expression/units/asian/mouth-open.target.gz": "b52bbe631152844bb7b835c0f98d12ab0a1c0689e02e067b239d8349ccf9aab2",
+      "targets/expression/units/asian/mouth-corner-puller.target.gz": "d881bb8feda2637bdaef2c7d7c6bed12f0be5914949e5a2cb9b06a583af412c0",
+      "targets/expression/units/asian/eye-left-closure.target.gz": "0d52fee2d66b933ece83f3c7aa48e85bfe85e8adbed0931dbd37025866a1a67d",
+      "targets/expression/units/asian/eye-right-closure.target.gz": "0c99a5f559a1d67f630a329b9724fe3742a2c35709b8baa8a6d37903f35b9b77",
+      "targets/expression/units/caucasian/mouth-open.target.gz": "dc1260a8728d93a9c52d6b35b5f55ad39ab8096090acd5ccad7f973c26e28818",
+      "targets/expression/units/caucasian/mouth-corner-puller.target.gz": "d881bb8feda2637bdaef2c7d7c6bed12f0be5914949e5a2cb9b06a583af412c0",
+      "targets/expression/units/caucasian/eye-left-closure.target.gz": "ff0d21ceb6da55fe51e03b48a7562a650924fea9bef0c686fcd7aa44d16422ed",
+      "targets/expression/units/caucasian/eye-right-closure.target.gz": "2b7be6bc65845d77e5f83b7bf852090854747e448644997795fa59b6cf76122d"
+    }
+  },
+  "quaternius": {
+    "author": "Quaternius",
+    "license": "CC0-1.0",
+    "page": "https://quaternius.com/packs/universalbasecharacters.html",
+    "license_source": "https://quaternius.itch.io/universal-base-characters",
+    "origin": "https://github.com/olccamy/CanvasPro/blob/e56c521f6e2d27908ec33b7175ea04215fe3a03c/assets/characters/quaternius/universal-base/SOURCE.md",
+    "revision_path": "olccamy/CanvasPro/e56c521f6e2d27908ec33b7175ea04215fe3a03c/assets/characters/quaternius/universal-base/",
+    "sha256": {
+      "Superhero_Male_FullBody.gltf": "e7fcea214ecf8855afbf910b50de6f9c7d1decfb71ca28bad8a4481452dafeb4",
+      "Superhero_Male_FullBody.bin": "459003f9745853ae562a85506a2b94dd56515c1f37728f9fa3d2ce1a3e4cd92f",
+      "Superhero_Female_FullBody.gltf": "adedf28000a0716f689b009a70314506fc62f827498f77ba852acb5610f3f3f4",
+      "Superhero_Female_FullBody.bin": "3a8220a485b33d05d879115a50697728b45a151781106033afb8b8c243fca208"
+    }
+  }
+}

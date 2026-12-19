@@ -83,7 +83,7 @@ def initialize(args):
         rel=file+".md" if file!="REFERENCES" else "reference/README.md"
         write(dest/rel, template(file+".md", fields))
     print(json.dumps({"job":dest.relative_to(ROOT).as_posix(),"sources":sources,
-                      "next":"원본을 보고 문서와 plan.json의 quality, 구도 및 마스크를 채우세요. docs/QUALITY.md 참조."},ensure_ascii=False,indent=2))
+                      "next":"bases --kind "+args.kind+"로 소체를 검토하고 자료가 없으면 조사해 reference로 남기세요. docs/BASES.md, docs/QUALITY.md 참조."},ensure_ascii=False,indent=2))
     return 0
 
 
@@ -128,7 +128,8 @@ def isolate(folder, key, rgba, config):
 
 
 def input_files(folder, manifest, plan):
-    refs=[folder/"reference_manifest.json", folder/"plan.json"]
+    from ..bases import library
+    refs=[folder/"reference_manifest.json", folder/"plan.json", *library.assets(folder, plan, require_catalog=True)]
     refs.extend(folder/src["path"] for src in manifest["sources"])
     refs.extend(folder/"masks"/(v["id"]+".png") for v in plan["views"] if v["mask"]["mode"]=="manual")
     from ..validation.functional import profiles
@@ -215,6 +216,8 @@ def lock(folder, observation=None):
     p=read(prep,"prepared.json")
     need(p["path"]==ref["path"],"시점 자료 폴더 불일치")
     verify_hashes(folder,p["inputs"])
+    from ..bases import library
+    library.frozen(folder, plan, p["inputs"])
     need(isinstance(observation,str) and len(observation.strip())>=8,"--observed에 원화·전경·방향을 확인한 내용을 적으세요.")
     out=next_folder(safe(folder,"source_analysis"),"camera-")
     call_blender("lock",folder,out)

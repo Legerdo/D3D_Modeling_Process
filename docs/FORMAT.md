@@ -7,6 +7,7 @@ models/<대상명>_<날짜>_Blender/
   reference.*                 사용자가 준 원본 1
   reference_02.*              원본 2부터 있을 때만
   reference/README.md         외부 조사, 각 자료의 용도와 상충 조건
+  reference/d3d-topology/     선택한 공용 소체와 참조 기록이 있을 때만 생성
   reference_manifest.json     원래 파일의 형식, 해상도와 SHA-256
   PRODUCTION.md  PARTS.md  VALIDATION.md
   plan.json                   부품·단계·촬영·기준점·quality

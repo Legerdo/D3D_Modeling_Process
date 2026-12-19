@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "models": {
+    "human_male": {
+      "base.blend": "e4ea404464a6284b894e4435c7a0da7c252339bd1986dbc4072cee9666b54a0e",
+      "base.glb": "16329a81c6134b706850c30a5ab934ff195e8c2edf9471548cff9a5075453729",
+      "probe.json": "6f95f9c1b9fc63c638eff4d4199974c403c18437e46a6850fc305de8f3a361b0",
+      "wireframe.jpg": "8e78eb403e1bfc443f54ef207cf7bc9ddee02636dcd0f13233932e2416b1792f"
+    },
+    "human_female": {
+      "base.blend": "ecedf9a7a27404966b55cc1d18f8362f9ef91d858f06eebb7b64efb0a20d73c2",
+      "base.glb": "054327ec913f8dad5c1f0f519e6aa8dac757afbff4b4cf37d2898844b8c78ca5",
+      "probe.json": "169b291c7706711069f67ac745ccb619ff01a371c5599866cd98f71be0eb3505",
+      "wireframe.jpg": "ce184916504f6381660a56144b2989fe102232fac41162e3e101762ef8c00c41"
+    },
+    "human_child": {
+      "base.blend": "e6cabc6b86a7f7a545f6e3ee6d698908cecee0d0ab00278978e05e58e823a966",
+      "base.glb": "d2b0d295d4aee1ca616d5b52c90a4f2a7ee232db63f13b4a4a4eee1112ffa230",
+      "probe.json": "c736d3e7086a954537060a04e2f8fbf827ef119bf0947ca5c68b9589d8b83a02",
+      "wireframe.jpg": "8afbc24e721bc3392637a801fd7ce7197604837be2ed122934e27e53c6fd74de"
+    },
+    "hero_male": {
+      "base.blend": "793fdaa60b45edd2bfa16d5a060bd094a711a4e5655347454bf5bb903ec5edd7",
+      "base.glb": "a20ec388b09477fcd3f49d20d61f558d2c7d9d43cbf0db2c8220dee5bf394d84",
+      "probe.json": "985b022cac80630046ef958772451e4e78694750bbb955bad4968a0ed188210f",
+      "wireframe.jpg": "7742ad33c87eb7cb862f7396a5d496df6b5bb413a78366f1a247fd384ec80647"
+    },
+    "hero_female": {
+      "base.blend": "58ae93df152f3b972098b9b6159f8084ef054c028453a4f49ddbe0569233b282",
+      "base.glb": "9471be54ddaa7ef71f44f88b95d833e41c359cca51d2e062a8c400270e08fb45",
+      "probe.json": "96ee248f163d47c63adfe264e30a254db05e63be8654065bd5da5d45508ee27c",
+      "wireframe.jpg": "1bc5a5b02d7475c2a6c403c0d6446f323ca7af7be56d44abb251f3ed6318a7bf"
+    }
+  },
+  "shared": {
+    "gallery.jpg": "c99aacc327fae79ed41769bbd1612e4c30685ae66889f017abac8a26350ea9d1",
+    "profiles.json": "b65766eaa41d0688ab993a48f718dbe28cb5cac57d2e0426443727a44b2e1c66",
+    "sources.json": "637fb25a4f53cf69535c70e6bea56f58f093615c49cfc647b6fa2b166a59ed57",
+    "tuning.json": "af934d2a3405669b222ab78f32b461a195825e00bacbb70d72474741e9ebbc54",
+    "hands.jpg": "89479d93d94e87a94a3fd629ec18230e4f9f2b9596a3f7296379d15e8638bca3",
+    "expressions.jpg": "b6a7647e947f60f3b310a05685d1535a1fe9bf6f9c957999b0396577e9f95fbf"
+  }
+}

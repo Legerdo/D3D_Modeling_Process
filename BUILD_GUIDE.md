@@ -2,7 +2,7 @@
 
 ## 복사 범위
 
-`D3D_Modeling_Process` 안의 문서, `standards/`, `docs/`, `scripts/`, `templates/`, `tests/`, `validation/`, `pipeline.py`, `requirements.txt`, `.gitignore`와 비어 있는 `models/`를 함께 옮긴다. `models/`가 없어도 새 작업을 만들 때 생성한다. 사용 후 공정만 다시 복사할 때는 `.work/`, `__pycache__/`, 기존 `models/` 아래의 작업 폴더를 뺀다. 작업을 이어가는 경우에는 해당 모델 폴더를 모든 하위 파일과 함께 복사한다.
+`D3D_Modeling_Process` 안의 문서, `standards/`, `docs/`, `scripts/`, `bases/`, `templates/`, `tests/`, `validation/`, `pipeline.py`, `requirements.txt`, `.gitignore`와 비어 있는 `models/`를 함께 옮긴다. `models/`가 없어도 새 작업을 만들 때 생성한다. 사용 후 공정만 다시 복사할 때는 `.work/`, `__pycache__/`, 기존 `models/` 아래의 작업 폴더를 뺀다. 작업을 이어가는 경우에는 해당 모델 폴더를 모든 하위 파일과 함께 복사한다.
 
 ## 도구 확인
 
@@ -29,6 +29,13 @@ $job = "대상명_YYYYMMDD_Blender"
 ```
 
 유형은 character, animal, prop, custom이다. 앞 두 유형은 기본적으로 리그를 만든다. `--rig` 또는 `--no-rig`로 초기 계획을 정한다. 첫 제작일을 정할 근거가 있으면 `--date YYYYMMDD`를 준다. 중복 작업에는 `_02`처럼 새 번호가 붙는다.
+
+[소체 목록과 와이어프레임](bases/README.md)을 먼저 확인한다. 사람형에 맞는 후보가 있으면 아래처럼 사본을 하나 선택한다. 작업을 시작한 Codex가 원화에 따라 ID와 선정 이유를 정한다. 다른 유형과 후보가 없는 경우의 조사·기록, 선택한 메시의 실제 조형 방법은 [소체 사용법](docs/BASES.md)을 따른다.
+
+```powershell
+python pipeline.py bases --kind character
+python pipeline.py base $job human_male --reason "일반 체형의 팔꿈치·손가락과 표정 변형을 함께 사용"
+```
 
 **촬영 전**에 [제작 순서](docs/README.md)를 읽고 담당 Codex가 원본과 자료, 조립 관계, 구도와 판정 기준을 작성한다. [입력 형식](docs/FORMAT.md), [품질 계획](docs/QUALITY.md)과 [관절·의상 설정](docs/CHECKS.md)을 따른다. 승인 뒤 복구가 필요하므로 원본 사본은 그대로 둔다.
 

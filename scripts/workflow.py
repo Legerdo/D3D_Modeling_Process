@@ -8,12 +8,14 @@ from .environment import call_blender
 from .plan import validate, by_id, ordered, parts, coverage
 from .validation.metrics import assess, evidence
 from .validation import inspection, fit
+from .bases import library
 
 
 def locked(folder):
     lock=read(folder,"review_lock.json")
     verify_hashes(folder,lock["inputs"])
     plan=validate(read(folder,"reference_manifest.json"),read(folder,"plan.json"))
+    library.frozen(folder, plan, lock["inputs"])
     from .validation.functional import profiles
     for profile in profiles(folder,plan):
         if profile:need(profile.name in lock["inputs"],"잠금에 필요한 관절·의상 계획이 없습니다.")
@@ -57,7 +59,19 @@ def source_key(folder,plan,sid):
             ("quality.py","validation/details.py","validation/inspection.py","validation/metrics.py")]))
         if sid=="assembly" and plan["quality"]["fits"]:
             tools.update(hashes(ROOT,[ROOT/"scripts/blender/fit_probe.py",ROOT/"scripts/validation/fit.py"]))
+    if plan["version"] >= 3 and safe(folder, library.SELECTED).is_file():
+        tools.update(hashes(ROOT, [ROOT / "scripts/bases" / name for name in
+                                  ("fit.py", "sections.py", "library.py", "attachment.py")]))
     return {"job_files":hashes(folder,files),"tools":tools}
+
+
+def captured(d, stage, plan, lock):
+    files = evidence(d, stage, plan)
+    if library.SELECTED in lock["inputs"]:
+        path = safe(d, "attachment.json", file=True)
+        need(read(d, path.name)["candidate"] == sha(d / "candidate.blend"), "소체 검사와 촬영본 불일치")
+        files = [*files, path]
+    return files
 
 
 def newest(folder,sid):
@@ -93,7 +107,7 @@ def check_run(folder,plan,lock,stage,previous, *, approved):
     need(r["based_on"]==previous,sid+" 이전 단계가 바뀌었습니다.")
     need(r["source"]==source_key(folder,plan,sid),sid+" 제작 코드가 바뀌었습니다. 다시 촬영하세요.")
     verify_hashes(d,r["files"])
-    need(set(r["files"])=={p.relative_to(d).as_posix() for p in evidence(d,stage,plan)},sid+" 촬영 근거 누락")
+    need(set(r["files"])=={p.relative_to(d).as_posix() for p in captured(d,stage,plan,lock)},sid+" 촬영 근거 누락")
     data=assess(folder,plan,lock,stage,d)
     need(data==read(d,"measured.json"),sid+" 실측 결과와 기록 불일치")
     if approved:
@@ -160,6 +174,9 @@ def build(folder,sid):
     d=next_folder(safe(folder,"validation/stages/"+sid),"r")
     print("단계",sid,d.name,flush=True)
     call_blender("stage",folder,d,sid)
+    if library.SELECTED in lock["inputs"]:
+        from .bases.maintenance import blender_worker
+        blender_worker("attachment", d / "attachment.log", folder.name, d.relative_to(folder).as_posix())
     if sid=="assembly":
         # 수동 검토할 파일을 먼저 만들어 그 파일 그대로 인계한다.
         from .validation.functional import run
@@ -175,7 +192,7 @@ def build(folder,sid):
     write(d/"measured.json",data)
     if inspection.required(plan,stage):
         inspection.page(folder,d,stage,plan,lock)
-    files=hashes(d,evidence(d,stage,plan))
+    files=hashes(d,captured(d,stage,plan,lock))
     capture={"id":sid,"revision":d.name,"created":clock(),"source":source,"files":files,
              "lock":sha(folder/"review_lock.json"),"based_on":prev}
     write(d/"capture.json",capture)
@@ -372,6 +389,9 @@ def publish(folder,video):
           "","| 장면 | IoU | Dice |","|---|---:|---:|"]
     for k,v in metrics["views"].items():
         memo.append(f'| {k} | {100*v["iou"]:.2f}% | {100*v["dice"]:.2f}% |')
+    if library.SELECTED in lock["inputs"]:
+        model = read(folder, library.SELECTED)["model"]
+        memo += ["", f'기준 소체 · [`{model["id"]}` 선정 기록]({library.SELECTED}) · {model["license"]}']
     if lock["coverage"]["missing"]:
         memo+=["","미확인 · "+", ".join(lock["coverage"]["missing"])]
     if plan["assumptions"]:

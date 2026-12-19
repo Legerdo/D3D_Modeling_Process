@@ -72,6 +72,16 @@ If the image processing packages are missing, run `python pipeline.py setup`, th
 
 Codex starts with the [project instructions](AGENTS.md). See the [specification](spec.md), [workflow](docs/README.md), [setup guide](BUILD_GUIDE.md), and [portability checks](validation/README.md).
 
+## Human base meshes
+
+Codex selects a base that fits the reference proportions and intended motion. **Male, female and child** share a quad layout and four expression keys for the eyelids and mouth. **Hero male and hero female** have fewer triangles and no built-in facial keys. To specify a starting point, say “Use the child base and match the face and limb proportions to my reference sheets.”
+
+[![Wireframes of the male, female, child, hero male and hero female bases](bases/gallery.jpg)](bases/README.md)
+
+[BLEND, GLB and joint close-ups](bases/README.md) · [Selection and fitting guide](docs/BASES.md) · [Motion tests and limitations](validation/bases.md)
+
+The bases use [CC0 source assets](bases/README.md#sources) that are free to use, modify and redistribute. The repository includes the working files, so no extra download or add-on is needed. Retest expressions, joints and clothing after fitting. For subjects with different structures, such as animals and machines, Codex researches and records relevant references for that job.
+
 ## How the model is built
 
 | Stage | Result |

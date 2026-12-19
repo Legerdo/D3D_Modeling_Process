@@ -1,0 +1,346 @@
+"""작업별 차수와 검토 기록. 최신 소스와 실제 촬영에 묶이지 않은 승인은 사용하지 않는다."""
+import json
+import shutil
+import subprocess
+import re
+from .base import ROOT, safe, read, sha, write, need, clock, next_folder, digest, hashes, verify_hashes
+from .environment import call_blender
+from .plan import validate, by_id, ordered, parts, coverage
+from .validation.metrics import assess, evidence
+
+
+def locked(folder):
+    lock=read(folder,"review_lock.json")
+    verify_hashes(folder,lock["inputs"])
+    plan=validate(read(folder,"reference_manifest.json"),read(folder,"plan.json"))
+    from .validation.functional import profiles
+    for profile in profiles(folder,plan):
+        if profile:need(profile.name in lock["inputs"],"잠금에 필요한 관절·의상 계획이 없습니다.")
+    cameras=lock["cameras"]
+    need(cameras["meshes"]==cameras["rigs"]==0 and set(cameras["views"])=={v["id"] for v in plan["views"]},
+         "빈 장면의 기준 또는 카메라 목록이 다릅니다.")
+    need(lock["coverage"]==coverage(plan),"검증 범위가 다릅니다.")
+    raw=read(folder,"source_analysis/current.json")
+    need(raw["path"]==lock["reference"],"준비한 원본 위치가 바뀌었습니다.")
+    need(digest(read(folder,lock["reference"]+"/prepared.json")["inputs"])==
+         digest({k:v for k,v in lock["inputs"].items() if not k.endswith(("cameras.json","current.json","prepared.json"))}),
+         "등록 자료 목록이 다릅니다.")
+    targets=[k for k in lock["inputs"] if k.endswith("/cameras.json")]
+    need(len(targets)==1 and read(folder,targets[0])==cameras,"등록 카메라 파일 불일치")
+    return plan,lock
+
+
+def source_key(folder,plan,sid):
+    ids=ordered(plan)
+    active=ids[:ids.index(sid)+1]
+    files=[safe(folder,"source/"+s+".py",file=True) for s in active]
+    skip={s+".py" for s in ids}
+    for p in safe(folder,"source").rglob("*"):
+        if "__pycache__" in p.parts or not p.is_file() or p.suffix==".pyc":
+            continue
+        if p.relative_to(folder/"source").as_posix() not in skip:
+            files.append(p)
+    # 공통 조형 코드가 변경된 경우도 장면을 재생성한다.
+    tools=hashes(ROOT,[ROOT/"scripts/blender"/name for name in ("worker.py","assembly.py")])
+    if sid=="assembly":
+        tools.update(hashes(ROOT,[ROOT/"scripts/model_pipeline"/n for n in
+            ("joint_probe.py","joint_math.py","clothing_probe.py","rig_review.py","bake_volume.py")]))
+        tools.update(hashes(ROOT,[ROOT/"scripts/validation/functional.py"]))
+    return {"job_files":hashes(folder,files),"tools":tools}
+
+
+def newest(folder,sid):
+    parent=safe(folder,"validation/stages/"+sid)
+    if not parent.exists():
+        return None
+    results=sorted(p for p in parent.iterdir() if re.fullmatch(r"r[0-9]{4}",p.name))
+    return safe(parent,results[-1].name) if results else None
+
+
+def compact(metrics):
+    return {"numeric":metrics["passed"],"functional":metrics["functional"],"silhouette":metrics["silhouette"],
+            "landmarks":metrics["locations"],"motion":metrics["motion"],"clearance":metrics["clearance"],
+            "scores":{key:{k:round(val[k],6) for k in ("iou","dice")} for key,val in metrics["views"].items()}}
+
+
+def review_key(folder,sid):
+    latest=newest(folder,sid)
+    return sha(safe(latest,"review.json",file=True))
+
+
+def check_run(folder,plan,lock,stage,previous, *, approved):
+    sid=stage["id"]
+    d=newest(folder,sid)
+    need(d is not None,sid+" 단계 촬영 전입니다.")
+    r=read(d,"capture.json")
+    need(r["id"]==sid and r["revision"]==d.name and r["lock"]==sha(folder/"review_lock.json"),sid+" 잠금 변경")
+    need(r["based_on"]==previous,sid+" 이전 단계가 바뀌었습니다.")
+    need(r["source"]==source_key(folder,plan,sid),sid+" 제작 코드가 바뀌었습니다. 다시 촬영하세요.")
+    verify_hashes(d,r["files"])
+    need(set(r["files"])=={p.relative_to(d).as_posix() for p in evidence(d,stage)},sid+" 촬영 근거 누락")
+    data=assess(folder,plan,lock,stage,d)
+    need(data==read(d,"measured.json"),sid+" 실측 결과와 기록 불일치")
+    if approved:
+        report=read(d,"review.json")
+        check_notes(report,r,stage,d)
+        need(data["passed"] and report["decision"]=="pass" and not report["defects"],sid+" 재작업이 남았습니다.")
+    return data
+
+
+def check_notes(notes,record,stage,d):
+    need(notes.get("capture")==sha(d/"capture.json") and notes.get("stage")==stage["id"],
+         "촬영 차수와 작성된 검토가 일치하지 않습니다.")
+    need(isinstance(notes["reviewer"],str) and notes["reviewer"].strip(),"검토자를 기록하세요.")
+    need(notes["decision"] in ("pass","hold"),"판정은 pass 또는 hold입니다.")
+    defects=notes["defects"]
+    need(isinstance(defects,list) and all(isinstance(v,str) and v.strip() for v in defects),"결함 목록 오류")
+    need(bool(defects)==(notes["decision"]=="hold"),"보류하면 결함을 기입하고 해결되기 전까지 pass로 바꾸지 마세요.")
+    need(set(notes["checks"])==set(stage["checks"]),"검토 질문이 다릅니다.")
+    for key,value in notes["checks"].items():
+        need(isinstance(value,str) and len(value.strip())>=8,key+" 관찰을 구체적으로 기록하세요.")
+    need(notes["seen"]==sorted(f for f in record["files"] if f.endswith(".png")),"검토 그림 목록 변경")
+
+
+def before(folder,plan,lock,target):
+    stages=by_id(plan["stages"],"단계")
+    need(target is None or target in stages,"단계 ID 오류")
+    previous=None
+    for k,stage in stages.items():
+        if k==target:
+            return stage,previous
+        try:
+            check_run(folder,plan,lock,stage,previous,approved=True)
+        except (ValueError,OSError,KeyError,TypeError) as err:
+            if target is None:
+                return stage,previous
+            raise ValueError(f"먼저 {k} 단계를 확인하세요. {err}") from err
+        previous=review_key(folder,k)
+    return None,previous
+
+
+def all_accepted(folder,plan,lock):
+    stage,last=before(folder,plan,lock,None)
+    need(stage is None, "미완료 단계가 있습니다. "+(stage or {}).get("id",""))
+    return last
+
+
+def build(folder,sid):
+    plan,lock=locked(folder)
+    explicit=sid is not None
+    stage,prev=before(folder,plan,lock,sid)
+    need(stage is not None,"모든 단계가 승인됐습니다. 재촬영하려면 --stage로 명시하세요.")
+    sid=stage["id"]
+    old=newest(folder,sid)
+    if old and (old/"capture.json").exists() and not (old/"review.json").exists():
+        oldr=read(old,"capture.json")
+        need(explicit or (oldr["source"]!=source_key(folder,plan,sid) or oldr["based_on"]!=prev or
+             not read(old,"measured.json")["passed"]),
+             "이전 촬영본을 검토해 review를 실행하세요. 재촬영을 의도했으면 --stage를 지정하세요.")
+    source=source_key(folder,plan,sid)
+    d=next_folder(safe(folder,"validation/stages/"+sid),"r")
+    print("단계",sid,d.name,flush=True)
+    call_blender("stage",folder,d,sid)
+    if sid=="assembly":
+        # 수동 검토할 파일을 먼저 만들어 그 파일 그대로 인계한다.
+        from .validation.functional import run
+        out=d/"exchange"
+        out.mkdir()
+        write(out/"exchange.json",exchange(folder,plan,d,out,False))
+        run(folder,plan,d)
+    need(source==source_key(folder,plan,sid),"생성 도중 소스 변경")
+    locked(folder)
+    data=assess(folder,plan,lock,stage,d,make=True)
+    write(d/"measured.json",data)
+    files=hashes(d,evidence(d,stage))
+    capture={"id":sid,"revision":d.name,"created":clock(),"source":source,"files":files,
+             "lock":sha(folder/"review_lock.json"),"based_on":prev}
+    write(d/"capture.json",capture)
+    draft={"stage":sid,"capture":sha(d/"capture.json"),"seen":sorted(k for k in files if k.endswith(".png")),
+           "reviewer":"","decision":"hold","checks":{k:"" for k in stage["checks"]},"defects":[],"differences":[]}
+    write(d/"review.draft.json",draft)
+    from .validation.gallery import gallery
+    gallery(folder,d,stage,plan,lock,data,approved=False)
+    print(json.dumps({"stage":sid,"folder":d.relative_to(folder).as_posix(),**compact(data),
+                      "visual":"pending","next":"비교 화면과 원본을 검토한 뒤 review.draft.json을 작성하세요."},ensure_ascii=False,indent=2))
+    return 0 if data["passed"] else 1
+
+
+def review(folder,sid):
+    plan,lock=locked(folder)
+    stage,previous=before(folder,plan,lock,sid)
+    need(stage is not None,"모든 검토가 끝났습니다.")
+    sid=stage["id"]
+    d=newest(folder,sid)
+    need(d is not None,sid+" 촬영이 필요합니다.")
+    need(not (d/"review.json").exists(),"이미 기록한 차수입니다. 수정은 새 촬영으로 남기세요.")
+    data=check_run(folder,plan,lock,stage,previous,approved=False)
+    notes=read(d,"review.draft.json")
+    check_notes(notes,read(d,"capture.json"),stage,d)
+    need(notes["decision"]!="pass" or data["passed"],"수치 또는 구조 미달을 승인할 수 없습니다.")
+    notes["reviewed"]=clock()
+    write(d/"review.json",notes)
+    approved=notes["decision"]=="pass"
+    from .validation.gallery import gallery
+    gallery(folder,d,stage,plan,lock,data,approved=approved)
+    print(json.dumps({"stage":sid,"decision":notes["decision"],"defects":notes["defects"]},ensure_ascii=False))
+    return 0 if approved else 1
+
+
+def status(folder,final=False):
+    if not (folder/"review_lock.json").exists():
+        print("원화 준비와 카메라 등록 전입니다. prepare → lock")
+        return 1
+    plan,lock=locked(folder)
+    reports={}
+    last=None
+    for stage in plan["stages"]:
+        sid=stage["id"]
+        d=newest(folder,sid)
+        try:
+            if not d or not (d/"capture.json").is_file():
+                raise ValueError("촬영 전 또는 실패한 촬영입니다. build로 진행하세요.")
+            metrics=check_run(folder,plan,lock,stage,last,approved=True)
+            reports[sid]={**compact(metrics),"visual":True,"revision":d.name}
+            last=review_key(folder,sid)
+        except (ValueError,OSError,KeyError,TypeError) as e:
+            reason=str(e)
+            if d and (d/"review.draft.json").exists() and not (d/"review.json").exists():
+                if "review.json" in reason:
+                    reason="미검토 상태입니다. review.draft.json 작성 뒤 review를 실행하세요."
+            print(json.dumps({"passed":False,"stopped_at":sid,"detail":reason,"scope":lock["coverage"],
+                              "path":d.relative_to(folder).as_posix() if d else None},ensure_ascii=False))
+            return 1
+    result={"passed":True,"scope":lock["coverage"],"stages":reports,"published":False}
+    file=folder/"delivery.json"
+    if file.exists():
+        meta=read(folder,"delivery.json")
+        need(meta["review_sha256"]==last,"인계 이후 승인 내용이 바뀌었습니다.")
+        verify_hashes(folder,meta["files"])
+        need(set(outputs(plan))<=set(meta["files"]),"인계 파일 목록 오류")
+        result["published"]=True
+    else:
+        result["passed"]=not final
+    print(json.dumps(result,ensure_ascii=False,indent=2))
+    return 0 if result["passed"] else 1
+
+
+def outputs(plan):
+    return [plan["name"]+".blend",plan["name"]+".glb","preview.png","comparison.html","comparison.png","README.md"]
+
+
+def export_compare(d,a,b):
+    from PIL import Image
+    import numpy as np
+    x,y=[np.asarray(Image.open(safe(dir_,name+".png",file=True)).convert("RGBA")) for dir_,name in (a,b)]
+    need(x.shape==y.shape,"재검사 해상도 불일치")
+    u,v=x[:,:,3]>127,y[:,:,3]>127
+    shared=u&v
+    need(shared.any(),"재개방 후 공통 전경 없음")
+    return {"iou":float(shared.sum()/(u|v).sum()),"changed":int((u^v).sum()),
+            "color_mae":float(np.abs(x[shared,:3].astype(float)-y[shared,:3]).mean())}
+
+
+def exchange(folder,plan,d,out,video):
+    import struct
+    call_blender("reopen",folder,out,*(["video"] if video else []),blend=d/"candidate.blend")
+    old=read(d,"shots.json")
+    new=read(out,"shots.json")
+    info=read(out,"reopen.json")
+    measured=read(d,"measurements.json")
+    need(set(old)==set(new) and info["inventory"]==measured["inventory"],"재개방한 장면의 구조가 바뀌었습니다.")
+    repeated={}
+    for k,row in old.items():
+        for sub in ([None,"restored"] if "restored" in row else [None]):
+            p,q=(row,new[k]) if sub is None else (row[sub],new[k][sub])
+            for field in ("camera","visible","pose","landmarks"):
+                need(p.get(field)==q.get(field),k+" 재개방 불일치 "+field)
+            name=k+("_restored" if sub else "")
+            score=export_compare(d,(d,name),(out,name))
+            need(score["changed"]==0 and score["color_mae"]<.1,k+" 재개방 후 윤곽·색이 다릅니다.")
+            repeated[name]=score
+    glb=safe(out,"asset.glb",file=True)
+    with glb.open("rb") as f:
+        tag,ver,length,n,chunk=struct.unpack("<4sIII4s",f.read(20))
+        need(tag==b"glTF" and ver==2 and chunk==b"JSON" and length==glb.stat().st_size and n<length,"GLB 헤더 오류")
+        document=json.loads(f.read(n))
+    need(not document.get("cameras") and not any("uri" in item for data in ("buffers","images")
+         for item in document.get(data,[])),"카메라 또는 의존 파일이 GLB에 남아 있습니다.")
+    call_blender("roundtrip",folder,out)
+    roundtrip=read(out,"roundtrip.json")
+    need(roundtrip["meshes"]==len(parts(plan)),"다시 가져온 메시 수 불일치")
+    if plan["rig"]:
+        need(roundtrip["bones"]>=info["inventory"]["deform_bones"],"교환본의 뼈 수가 부족합니다.")
+    scores={}
+    for label in ("front","side","back"):
+        pair=export_compare(out,(out,"exchange_"+label),(out,"glb_"+label))
+        need(pair["iou"]>=.995 and pair["color_mae"]<3, label+" 교환 전후 기본 자세의 형상·색 불일치 "+str(pair))
+        scores[label]=pair
+    return {"reopened":repeated,"glb":scores,"contents":roundtrip}
+
+
+def publish(folder,video):
+    from .validation.gallery import gallery,poster
+    plan,lock=locked(folder)
+    signature=all_accepted(folder,plan,lock)
+    d=newest(folder,"assembly")
+    names=outputs(plan)+(["previews/orbit.mp4"] if video else [])
+    for name in names+["delivery.json"]:
+        p=safe(folder,name)
+        need(not p.exists(), "기존 결과를 보존하세요. 새 작업 버전이 필요합니다. "+p.name)
+    if video:
+        need(shutil.which("ffmpeg"),"영상에 FFmpeg가 필요합니다. 영상이 필요 없으면 --video를 생략하세요.")
+    out=d/"exchange"
+    if video:
+        video_out=next_folder(safe(folder,"validation/videos"),"v")
+        # 동영상용으로 다시 그려도 인계할 교환 파일은 기존 심사본으로 고정한다.
+        call_blender("reopen",folder,video_out,"video",blend=d/"candidate.blend")
+        subprocess.run(["ffmpeg","-nostdin","-n","-v","error","-framerate","24","-i",str(video_out/"frames"/"%04d.png"),
+                    "-frames:v","144","-c:v","libx264","-preset","medium","-crf","16","-threads","4",
+                    "-pix_fmt","yuv420p","-movflags","+faststart",str(video_out/"orbit.mp4")],check=True)
+        need((video_out/"orbit.mp4").stat().st_size>0,"영상이 비어 있습니다.")
+    need(all_accepted(folder,*locked(folder))==signature,"내보내는 중 원본이나 판정이 변경됐습니다.")
+    stage=plan["stages"][-1]
+    metrics=read(d,"measured.json")
+    gallery(folder,d,stage,plan,lock,metrics,approved=True,home=folder)
+    poster(folder,d,plan,metrics,folder/"comparison.png")
+    for source,rel in ((d/"candidate.blend",names[0]),(out/"asset.glb",names[1]),
+                       (d/(plan["primary"]+".png"),"preview.png")):
+        with source.open("rb") as a,safe(folder,rel).open("xb") as b:
+            shutil.copyfileobj(a,b)
+    if video:
+        with (video_out/"orbit.mp4").open("rb") as a,safe(folder,"previews/orbit.mp4").open("xb") as b:
+            shutil.copyfileobj(a,b)
+    created=clock()
+    label="부분 검증" if lock["coverage"]["scope"]=="limited" else "계획 구도 전체 검증"
+    memo=["# "+plan["name"],"",created+" · "+label,
+          "",plan["scope"],"","[비교 화면](comparison.html) · [비교표](comparison.png) · [작업지](PRODUCTION.md) · [검증](VALIDATION.md)",
+          "",f"편집본은 `{names[0]}`, 교환본은 `{names[1]}`입니다.",
+          "","원본과 같은 카메라로 측정한 전경의 겹침입니다. 입체의 동일 비율을 뜻하지 않습니다.",
+          "","| 장면 | IoU | Dice |","|---|---:|---:|"]
+    for k,v in metrics["views"].items():
+        memo.append(f'| {k} | {100*v["iou"]:.2f}% | {100*v["dice"]:.2f}% |')
+    if lock["coverage"]["missing"]:
+        memo+=["","미확인 · "+", ".join(lock["coverage"]["missing"])]
+    if plan["assumptions"]:
+        memo+=["","## 가정",*["- "+s for s in plan["assumptions"]]]
+    memo+=["","## 검토 결과"]
+    records=[]
+    for phase in plan["stages"]:
+        run=newest(folder,phase["id"])
+        link=run.relative_to(folder).as_posix()
+        note=read(run,"review.json")
+        memo+=["",f'[{phase["title"]}]({link}/comparison.html) · [관찰 기록]({link}/review.json)']
+        memo.extend("- "+s for s in note.get("differences",[]))
+        records.extend([run/"comparison.html",run/"review.json",run/"capture.json"])
+    if video:
+        memo+=["","[기본 자세 회전](previews/orbit.mp4)"]
+    memo+=["","[재개방과 GLB 대조]("+out.relative_to(folder).as_posix()+"/exchange.json)"]
+    if metrics["functional"]:
+        memo+=["","[관절·의상 수치와 실패 여부]("+d.relative_to(folder).as_posix()+"/checks/result.json)"]
+    records.extend(out/k for k in ("shots.json","roundtrip.json","exchange.json","reopen.json"))
+    records.extend(out.glob("*.png"))
+    write(folder/"README.md","\n".join(memo))
+    record={"created":created,"review_sha256":signature,"scope":lock["coverage"],
+            "exchange":out.relative_to(folder).as_posix(),"files":hashes(folder,records+[folder/k for k in names])}
+    write(folder/"delivery.json",record)
+    return status(folder,True)

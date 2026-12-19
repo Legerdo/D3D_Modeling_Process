@@ -1,0 +1,26 @@
+{
+  "id": "",
+  "image": 1,
+  "direction": "front",
+  "crop": null,
+  "mask": {
+    "mode": "manual"
+  },
+  "camera": {
+    "yaw": 0,
+    "elevation": 0,
+    "target_m": [
+      0,
+      0,
+      0
+    ],
+    "span_m": null,
+    "distance_m": null
+  },
+  "pose": "rest",
+  "show": [],
+  "hide": [],
+  "restore": [],
+  "note": "",
+  "landmarks": []
+}

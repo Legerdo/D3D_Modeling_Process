@@ -1,0 +1,335 @@
+{
+  "checked": "2026-12-19T20:31:10+09:00",
+  "source": "fresh copy, fixture.py, faults.py, single view, integrity tests",
+  "host": {
+    "python": "3.14.3",
+    "blender": "5.2.1 LTS",
+    "numpy": "2.4.6",
+    "pillow": "13.0.0",
+    "system": "Windows"
+  },
+  "started_empty": true,
+  "korean_path_with_spaces": true,
+  "off_root_start": true,
+  "full": {
+    "scope": {
+      "scope": "full",
+      "missing": [],
+      "observed_views": 12
+    },
+    "stages": {
+      "head": {
+        "numeric": true,
+        "functional": {},
+        "silhouette": true,
+        "landmarks": true,
+        "motion": true,
+        "clearance": true,
+        "scores": {
+          "head_front": {
+            "iou": 1.0,
+            "dice": 1.0
+          },
+          "head_side": {
+            "iou": 1.0,
+            "dice": 1.0
+          },
+          "head_back": {
+            "iou": 1.0,
+            "dice": 1.0
+          },
+          "head_top": {
+            "iou": 1.0,
+            "dice": 1.0
+          }
+        },
+        "visual": true,
+        "revision": "r0001"
+      },
+      "body": {
+        "numeric": true,
+        "functional": {},
+        "silhouette": true,
+        "landmarks": true,
+        "motion": true,
+        "clearance": true,
+        "scores": {
+          "doll_front": {
+            "iou": 1.0,
+            "dice": 1.0
+          },
+          "doll_back": {
+            "iou": 1.0,
+            "dice": 1.0
+          },
+          "doll_top": {
+            "iou": 1.0,
+            "dice": 1.0
+          },
+          "doll_side": {
+            "iou": 1.0,
+            "dice": 1.0
+          }
+        },
+        "visual": true,
+        "revision": "r0001"
+      },
+      "hair": {
+        "numeric": true,
+        "functional": {},
+        "silhouette": true,
+        "landmarks": true,
+        "motion": true,
+        "clearance": true,
+        "scores": {
+          "look_front": {
+            "iou": 1.0,
+            "dice": 1.0
+          },
+          "look_side": {
+            "iou": 1.0,
+            "dice": 1.0
+          },
+          "look_back": {
+            "iou": 1.0,
+            "dice": 1.0
+          }
+        },
+        "visual": true,
+        "revision": "r0001"
+      },
+      "clothes": {
+        "numeric": true,
+        "functional": {},
+        "silhouette": true,
+        "landmarks": true,
+        "motion": true,
+        "clearance": true,
+        "scores": {
+          "look_front": {
+            "iou": 1.0,
+            "dice": 1.0
+          },
+          "look_side": {
+            "iou": 1.0,
+            "dice": 1.0
+          },
+          "look_back": {
+            "iou": 1.0,
+            "dice": 1.0
+          },
+          "look_top": {
+            "iou": 1.0,
+            "dice": 1.0
+          }
+        },
+        "visual": true,
+        "revision": "r0001"
+      },
+      "assembly": {
+        "numeric": true,
+        "functional": {
+          "native_joints": true,
+          "native_clothing": true,
+          "glb_joints": true,
+          "glb_clothing": true
+        },
+        "silhouette": true,
+        "landmarks": true,
+        "motion": true,
+        "clearance": true,
+        "scores": {
+          "head_front": {
+            "iou": 1.0,
+            "dice": 1.0
+          },
+          "head_side": {
+            "iou": 1.0,
+            "dice": 1.0
+          },
+          "head_back": {
+            "iou": 1.0,
+            "dice": 1.0
+          },
+          "head_top": {
+            "iou": 1.0,
+            "dice": 1.0
+          },
+          "look_front": {
+            "iou": 1.0,
+            "dice": 1.0
+          },
+          "look_side": {
+            "iou": 1.0,
+            "dice": 1.0
+          },
+          "look_back": {
+            "iou": 1.0,
+            "dice": 1.0
+          },
+          "look_top": {
+            "iou": 1.0,
+            "dice": 1.0
+          },
+          "doll_front": {
+            "iou": 1.0,
+            "dice": 1.0
+          },
+          "doll_back": {
+            "iou": 1.0,
+            "dice": 1.0
+          },
+          "doll_top": {
+            "iou": 1.0,
+            "dice": 1.0
+          },
+          "doll_side": {
+            "iou": 1.0,
+            "dice": 1.0
+          }
+        },
+        "visual": true,
+        "revision": "r0001"
+      }
+    },
+    "delivery_sha256_checked": 45,
+    "reviewed_binary_match": true,
+    "orbit": {
+      "width": 960,
+      "height": 960,
+      "frames": 144,
+      "seconds": 6
+    },
+    "empty_scene": {
+      "meshes": 0,
+      "rigs": 0
+    },
+    "motions": {
+      "created": "2026-12-19T20:20:39+09:00",
+      "inputs": {
+        "blend": "4ebb9f75c694b1f0107bb9aafdcfd836382a93b0ad1896203c4d6ddbe8c89049",
+        "glb": "48fa376731afaf449b905f300997c0e2af12f9043ee97d2761c9a934fbf4521e",
+        "joints": "5e51d88d9d6f3f541c52535b146b2af3fc66e20b2e1da86e71b98ec0e23f528d",
+        "clothing": "b487ef163c552f9efed96058a41e79dff1edae11a98782bffd9fe3de465f86c2"
+      },
+      "passed": true,
+      "native": {
+        "joints": {
+          "bones": 2,
+          "axes": 2,
+          "poses": 8,
+          "failed_axes": [],
+          "flagged_poses": 0,
+          "clips": {},
+          "shots": 4,
+          "max_match_mm": 0.0,
+          "passed": true
+        },
+        "clothing": {
+          "poses": 2,
+          "views": 2,
+          "images": 16,
+          "failed": [],
+          "min_coverage": 1.0,
+          "max_exposed_pixels": 0,
+          "contact_pairs": 0,
+          "missing_edges": 0,
+          "open_rays": 0,
+          "passed": true
+        }
+      },
+      "glb": {
+        "joints": {
+          "bones": 2,
+          "axes": 2,
+          "poses": 8,
+          "failed_axes": [],
+          "flagged_poses": 0,
+          "clips": {},
+          "shots": 4,
+          "max_match_mm": 0.0,
+          "passed": true
+        },
+        "clothing": {
+          "poses": 2,
+          "views": 2,
+          "images": 16,
+          "failed": [],
+          "min_coverage": 1.0,
+          "max_exposed_pixels": 0,
+          "contact_pairs": 0,
+          "missing_edges": 0,
+          "open_rays": 0,
+          "passed": true
+        }
+      }
+    },
+    "glb_import": {
+      "front": {
+        "iou": 1.0,
+        "changed": 0,
+        "color_mae": 0.0
+      },
+      "side": {
+        "iou": 1.0,
+        "changed": 0,
+        "color_mae": 0.0
+      },
+      "back": {
+        "iou": 1.0,
+        "changed": 0,
+        "color_mae": 0.0
+      }
+    },
+    "points": 3
+  },
+  "faults": {
+    "native": {
+      "area": 0.999999865382757,
+      "volume": 1.000000081378859,
+      "angle": 119.99998727918182,
+      "flags": [
+        "limit"
+      ],
+      "cover": 0.0,
+      "open": 92
+    },
+    "glb": {
+      "area": 0.49999986084651277,
+      "volume": 0.2499999733749006,
+      "angle": 119.9999966093934,
+      "flags": [
+        "volume",
+        "limit"
+      ],
+      "cover": 0.0,
+      "open": 92
+    }
+  },
+  "integrity_exit_codes": {
+    "relocated": 0,
+    "source_image": 2,
+    "registration": 2,
+    "script": 1,
+    "render": 1,
+    "review": 2,
+    "delivery": 2,
+    "restored": 0
+  },
+  "single_view": {
+    "scope": {
+      "scope": "limited",
+      "missing": [
+        "look/side",
+        "look/back",
+        "look/top"
+      ],
+      "observed_views": 1
+    },
+    "first_iou": 1.0,
+    "first_displacement_px": 37.000000000033786,
+    "first_accepted": false,
+    "after_repair": true,
+    "name_collision": true
+  }
+}

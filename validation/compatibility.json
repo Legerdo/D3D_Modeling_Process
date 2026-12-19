@@ -1,0 +1,71 @@
+{
+  "measured": "2026-12-19T20:31:10+09:00",
+  "source": "compare_legacy.py + isolated reconstruction",
+  "fingerprints": {
+    "standards/AGENTS.md": "fa2cf1cd7644555f3da21340f33b2281e03eda8ea31f6710c2f20ebc0faf3eac",
+    "standards/AI_AUDIT_DOC_STANDARD.md": "1ec8d22c0b41f1560f57734fc49668446b06df249c626194d80bec4f1e854823",
+    "standards/AI_CODING_STANDARD.md": "413aa9224455bf5b57ad7bfc9b2531b45abf6cdc69a809e3fb9595fcef95d417",
+    "standards/AI_IMPLEMENTATION_DOC_STANDARD.md": "4e81055bd84b35a07e89c7ec9b79a0060bec030fed93e6ca73b9bd0be8dd9832",
+    "scripts/model_pipeline/check_dual.py": "a25b8bffacef0e32816f2333de14a350ecedde77a91508b3af0a72498fa37cbf",
+    "scripts/model_pipeline/check_views.py": "89bc30489adaab896ee9fac65ac06a1352260f5fc1e81b03774c7c93b34806f9",
+    "scripts/model_pipeline/review_form.py": "94e8ca30981752f0c72363365db57a112141f107d7fe79342eb8abb2bcc17871",
+    "templates/views.legacy.json": "ed500df11957984d91321def35a50fbe0213e1e58a0976642b2283015391974c",
+    "scripts/model_pipeline/rig_review.py": "d5fd064c2ff12b16d728d13cd8b967e08a1785bcac1f849dbe91b32f1f6f5023",
+    "scripts/model_pipeline/joint_probe.py": "d607b12189dae16237343f81b07d9428d190a64d11b8b32d01b71d458f4f4866",
+    "scripts/model_pipeline/joint_math.py": "bb961e76062c7f43fd6e9500642894d46e4f0e86191d6ef7b7703a95ac007981",
+    "scripts/model_pipeline/clothing_probe.py": "1916e7f49cc00d97eed5500eeb6c4a2ea2da42b76ec8b15626a83577b21aa5a0",
+    "scripts/model_pipeline/bake_volume.py": "d0990749f1f6f949264c94337be5acf9307570d40a4c428e643df22eb67dca20"
+  },
+  "file_identity": {
+    "standards/AGENTS.md": true,
+    "standards/AI_AUDIT_DOC_STANDARD.md": true,
+    "standards/AI_CODING_STANDARD.md": true,
+    "standards/AI_IMPLEMENTATION_DOC_STANDARD.md": true,
+    "scripts/model_pipeline/check_dual.py": true,
+    "scripts/model_pipeline/check_views.py": true,
+    "scripts/model_pipeline/review_form.py": true,
+    "templates/views.legacy.json": true
+  },
+  "shared_checks": {
+    "scripts/model_pipeline/rig_review.py": true,
+    "scripts/model_pipeline/joint_probe.py": true,
+    "scripts/model_pipeline/joint_math.py": true,
+    "scripts/model_pipeline/clothing_probe.py": true,
+    "scripts/model_pipeline/bake_volume.py": true
+  },
+  "runs": [
+    {
+      "case": 1,
+      "views": 12,
+      "max_score_delta": 0.0,
+      "passed": true
+    },
+    {
+      "case": 2,
+      "views": 12,
+      "max_score_delta": 0.0,
+      "passed": true,
+      "same_view_report": true
+    },
+    {
+      "case": 3,
+      "views": 12,
+      "max_score_delta": 0.0,
+      "passed": true,
+      "same_view_report": true,
+      "same_dual_report": true,
+      "stages": 5,
+      "landmarks": 31
+    }
+  ],
+  "same_input_rebuild": {
+    "views": 13,
+    "maxima": {
+      "render_rgba_mae_255": 0.0,
+      "mask_changed_pixels": 0,
+      "max_channel_difference": 0,
+      "changed_color_pixels": 0
+    },
+    "same_glb_bytes": true
+  }
+}

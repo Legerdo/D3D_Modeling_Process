@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';img-src 'self' file:;style-src 'unsafe-inline';script-src 'unsafe-inline';base-uri 'none'">
+<title>__NAME__ · 제작 검토</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#162d39;background:#f6f6f0;font:15px/1.6 system-ui,"Malgun Gothic",sans-serif;word-break:keep-all}
+main{width:min(1450px,100%);margin:auto;padding:22px 3vw}header,nav,.row,.meta,.mode,.prev{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+header{justify-content:space-between;border-bottom:3px solid;padding:0 0 16px}h1,h2,p{margin:0}h1{font-size:clamp(24px,3.3vw,41px);letter-spacing:-.05em;line-height:1.18}h2{font-size:21px;letter-spacing:-.05em}
+.brand{color:#136655;font:700 13px/1.4 monospace;letter-spacing:.11em;margin-bottom:5px}#status{font-weight:700;color:#145d53}nav{padding:16px 0}
+button,a,select,input{font:inherit;min-height:40px;cursor:pointer}button,select{background:white;color:inherit;border:1px solid #bcc6c6;padding:6px 13px;border-radius:6px}
+button[aria-pressed=true]{background:#193e4c;color:#fff;border-color:#193e4c}button:hover{border-color:#056e62}a{display:inline-flex;align-items:center;color:#055f55;text-underline-offset:4px}a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #cb6825;outline-offset:3px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px}.main{min-width:0}.row{background:#fff;border:1px solid #c8d3d5;padding:10px 12px;justify-content:space-between}.mode{gap:4px}.mode button{min-height:36px;font-size:14px}
+#board{height:clamp(360px,68vh,1000px);position:relative;overflow:hidden;background:#e9eeee;border:1px solid #c8d3d5;border-block:0}
+#board img{width:100%;height:100%;object-fit:contain;position:absolute;inset:0;user-select:none}
+#board.orbit img{cursor:ew-resize;touch-action:none}
+#board.wipe #mainImg{clip-path:inset(0 0 0 var(--cut,50%))}
+#line{position:absolute;top:0;height:100%;left:var(--cut,50%);border-left:2px solid #137465;pointer-events:none}
+#caption{font-weight:600}#adjust{display:flex;align-items:center;gap:12px}input{width:clamp(100px,23vw,340px);accent-color:#136655}
+aside{border-top:3px solid #1a3e4c;padding-top:14px}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:10px 0 14px}
+.metrics div{border-top:1px solid #cbd2cf;margin-top:10px;padding-top:8px}strong{font-size:25px;display:block;font-variant-numeric:tabular-nums;color:#146555}
+small,.info,footer{color:#50616a;font-size:13px}#memo{margin:12px 0}#scoreNote{color:#72461a}#missing{margin-top:12px}#warn{color:#94211e}
+.prev{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));margin-top:8px}
+.prev a{display:block;background:#e8edec;border:1px solid #c8d1cf;padding:6px;text-align:center;font-size:12px}.prev img{width:100%;height:116px;object-fit:contain;display:block}
+section{padding-top:20px}details{padding:10px 0}summary{font-weight:700;cursor:pointer}footer{margin-top:20px;border-top:1px solid #bbb;padding:12px 0}dd{margin:4px 0 14px}dt{font-weight:bold}[hidden]{display:none!important}
+@media(max-width:930px){.wrap{display:block}aside{margin-top:16px}#board{height:min(76vh,85vw)}nav{gap:6px}button{font-size:14px;padding:7px 10px}}
+@media(max-width:600px){.mode{width:100%}.mode button{flex:1 1 auto;padding:5px 7px;font-size:13px}.row{padding:9px 7px}#board{height:71vw}#board.wipe,#board.orbit{height:97vw}#adjust{width:100%}input{flex:1}}
+</style>
+<main>
+<header><div><div class="brand">D3D / MODEL STUDY</div><h1>__NAME__</h1></div><span id="status"></span></header>
+<nav id="views" aria-label="촬영 장면"></nav>
+<div class="wrap">
+<div class="main">
+<div class="row"><div class="mode" id="modes" role="group" aria-label="비교 방법">
+<button data-k="actual">나란히</button><button data-k="overlay">반투명</button><button data-k="wipe">경계 이동</button>
+<button data-k="delta">외곽 차이</button><button data-k="inner">내부 선</button><button data-k="restore">생략 부품 복원</button><button data-k="orbit">돌려보기</button></div></div>
+<div id="board"><img id="baseImg" hidden alt="제공 자료"><img id="mainImg" alt="비교 이미지" draggable="false"><div id="line" hidden></div></div>
+<div class="row"><span id="caption"></span><label id="adjust" hidden><span id="what"></span><input type="range" id="range" min="0" max="100" value="50"><output id="out" for="range"></output></label></div>
+<p role="alert" id="warn" hidden>그림을 찾을 수 없습니다. 하위 폴더를 포함해 함께 열어 주세요.</p>
+</div>
+<aside aria-live="polite">
+<h2 id="title"></h2><p id="place" class="info"></p>
+<div class="metrics" id="metrics"><div>실루엣 IoU<strong id="iou"></strong></div><div>실루엣 Dice<strong id="dice"></strong></div></div>
+<p id="scoreNote"></p><p id="memo"></p><p id="point"></p>
+<div class="meta"><a id="art">원화 영역</a><a id="model">실제 렌더</a><a id="zoom">현재 그림 열기</a></div>
+<p class="info" id="missing"></p>
+</aside></div>
+<section><h2>사선과 동작</h2><div class="prev" id="thumbs"></div></section>
+<details><summary>관찰 기록과 알려진 차이</summary><dl id="observed"></dl></details>
+<footer>배경을 제외한 두 실루엣의 겹침을 계산합니다. 내부 선과 색 차이는 검토 위치를 찾는 참고 자료입니다. 외관 전체의 유사도는 별도의 관찰 기록에서 확인하세요. · <span id="when"></span></footer>
+</main>
+<script>
+const data=__DATA__;
+const get=k=>document.getElementById(k);
+const set=(k,v)=>get(k).textContent=v;
+const show=(k,v)=>get(k).hidden=!v;
+const names=Object.keys(data.views), views=get("views"), modes=get("modes"), range=get("range");
+let current=data.primary, mode="actual", drag=null, angle=0;
+for(const k of names){
+ const b=document.createElement("button");b.textContent=data.views[k].label;b.dataset.k=k;
+ b.addEventListener("click",()=>{current=k;mode="actual";render()});views.append(b)
+}
+for(const b of modes.children)b.addEventListener("click",()=>{mode=b.dataset.k;render()});
+for(const [label,path] of data.thumbs){
+ const link=document.createElement("a");link.href=path;
+ const im=document.createElement("img");im.src=path;im.alt=label;im.loading="lazy";link.append(im,label);get("thumbs").append(link)
+}
+for(const [question,note] of data.notes){
+ const dt=document.createElement("dt"),dd=document.createElement("dd");dt.textContent=question;dd.textContent=note;get("observed").append(dt,dd)
+}
+function adjust(){
+ if(mode==="orbit"){
+  angle=Number(range.value);
+  get("mainImg").src=data.orbit[angle];get("zoom").href=data.orbit[angle];
+  set("out",angle*15+"°");get("mainImg").alt="회전 "+angle*15+"도"
+ }else{
+  set("out",range.value+"%");get("board").style.setProperty("--cut",range.value+"%")
+ }
+}
+function render(){
+ const v=data.views[current],rotation=mode==="orbit",restored=mode==="restore",split=mode==="wipe";
+ for(const b of views.children)b.setAttribute("aria-pressed",String(b.dataset.k===current));
+ for(const b of modes.children){
+  b.hidden=(b.dataset.k==="restore"&&!v.restore)||(b.dataset.k==="orbit"&&!data.orbit.length)||(b.dataset.k==="wipe"&&v.crop);
+  b.setAttribute("aria-pressed",String(b.dataset.k===mode))
+ }
+ get("board").className=mode;show("warn",false);show("baseImg",split);show("line",split);
+ show("adjust",rotation||split);show("metrics",!rotation&&!restored);
+ range.max=rotation?23:100;range.value=rotation?angle:50;
+ set("what",rotation?"회전":"경계");set("title",rotation?"회전 관찰":v.label);
+ set("place",rotation?"회전용 별도 구도":v.camera+(v.crop?" · 부분 비교":""));
+ set("iou",(100*v.metrics.iou).toFixed(2)+"%");set("dice",(100*v.metrics.dice).toFixed(2)+"%");
+ set("scoreNote",rotation?"15도 간격으로 촬영한 24장입니다.":restored?"같은 포즈에서 생략한 부품을 복원했습니다. 점수 계산에서 제외합니다.":v.metrics.passed?"외곽 기준 충족":"외곽 재검토 필요");
+ set("point",rotation||restored?"":v.points);set("memo",rotation?"그림을 좌우로 끌거나 슬라이더를 움직이세요.":v.note);
+ for(const id of ["art","model"])get(id).href=v[id];
+ get("baseImg").src=v.art;
+ const path=split?v.model:v[mode];
+ if(path){get("mainImg").src=path;get("zoom").href=path;get("mainImg").alt=v.label+" "+mode}
+ set("caption",({actual:"왼쪽 원화 · 오른쪽 Blender",overlay:"원화와 모델을 50%씩 겹친 모습",delta:"적색 원화만 · 청색 모델만 · 짙은 회색 공통",inner:"적색 원화의 선 · 청색 모델의 선 · 회색 근접",wipe:"왼쪽 원화 · 오른쪽 Blender",restore:"생략 부품 복원",orbit:"회전 관찰"})[mode]);
+ adjust()
+}
+get("mainImg").addEventListener("error",()=>show("warn",true));
+get("baseImg").addEventListener("error",()=>show("warn",true));
+range.addEventListener("input",adjust);
+const picture=get("mainImg");
+picture.addEventListener("pointerdown",e=>{if(mode==="orbit"){drag=[e.clientX,angle];picture.setPointerCapture(e.pointerId)}});
+picture.addEventListener("pointermove",e=>{if(!drag||mode!=="orbit")return;range.value=(drag[1]+Math.round((drag[0]-e.clientX)/15)%24+24)%24;adjust()});
+for(const k of ["pointercancel","pointerup","lostpointercapture"])picture.addEventListener(k,()=>{drag=null});
+set("status",data.status);set("missing",data.coverage);set("when",data.when);render();
+</script></html>

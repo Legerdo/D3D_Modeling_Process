@@ -1,0 +1,364 @@
+{
+  "version": 1,
+  "model_name": "<모델명>",
+  "date_local": "<YYYYMMDD>",
+  "editor_format": "Blender",
+  "description": "빈 값은 실측 전을 뜻합니다. 입력별 영역은 원본 픽셀의 [왼쪽, 위, 폭, 높이]입니다.",
+  "source_files": [
+    {
+      "path": "reference.jpg",
+      "size": [
+        null,
+        null
+      ],
+      "sha256": null
+    },
+    {
+      "path": "reference_02.jpg",
+      "size": [
+        null,
+        null
+      ],
+      "sha256": null
+    }
+  ],
+  "pose_axis": {
+    "up": "+Z",
+    "forward": "-Y",
+    "origin": "ground",
+    "height_m": null,
+    "height_scope": null
+  },
+  "canonical_policy": "front_side_canonical",
+  "comparisons": {
+    "min_primary_front_iou": 0.95,
+    "min_dice": 0.95,
+    "max_center_fraction": 0.015
+  },
+  "views": [
+    {
+      "id": "look_front",
+      "source": 0,
+      "region_px": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "pixel_margin_ltrb": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "group": "look",
+      "direction": "front",
+      "projection": "orthographic",
+      "yaw_deg": 0,
+      "elevation_deg": 0,
+      "pose": null,
+      "show": [],
+      "hide": [],
+      "target_mask": "source_analysis/look_front_mask.png",
+      "render": "validation/after/look_front.png",
+      "notes": null
+    },
+    {
+      "id": "look_side",
+      "source": 0,
+      "region_px": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "pixel_margin_ltrb": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "group": "look",
+      "direction": "side",
+      "projection": "orthographic",
+      "yaw_deg": 90,
+      "elevation_deg": 0,
+      "pose": null,
+      "show": [],
+      "hide": [],
+      "target_mask": "source_analysis/look_side_mask.png",
+      "render": "validation/after/look_side.png",
+      "notes": null
+    },
+    {
+      "id": "look_back",
+      "source": 0,
+      "region_px": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "pixel_margin_ltrb": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "group": "look",
+      "direction": "back",
+      "projection": "orthographic",
+      "yaw_deg": 180,
+      "elevation_deg": 0,
+      "pose": null,
+      "show": [],
+      "hide": [],
+      "target_mask": "source_analysis/look_back_mask.png",
+      "render": "validation/after/look_back.png",
+      "notes": null
+    },
+    {
+      "id": "look_top",
+      "source": 0,
+      "region_px": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "pixel_margin_ltrb": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "group": "look",
+      "direction": "top",
+      "projection": "unconfirmed",
+      "yaw_deg": 0,
+      "elevation_deg": null,
+      "pose": null,
+      "show": [],
+      "hide": [],
+      "target_mask": "source_analysis/look_top_mask.png",
+      "render": "validation/after/look_top.png",
+      "notes": null
+    },
+    {
+      "id": "head_front",
+      "source": 0,
+      "region_px": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "pixel_margin_ltrb": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "group": "head",
+      "direction": "front",
+      "projection": "orthographic",
+      "yaw_deg": 0,
+      "elevation_deg": 0,
+      "pose": null,
+      "show": [],
+      "hide": [],
+      "target_mask": "source_analysis/head_front_mask.png",
+      "render": "validation/after/head_front.png",
+      "notes": null
+    },
+    {
+      "id": "head_side",
+      "source": 0,
+      "region_px": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "pixel_margin_ltrb": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "group": "head",
+      "direction": "side",
+      "projection": "orthographic",
+      "yaw_deg": 90,
+      "elevation_deg": 0,
+      "pose": null,
+      "show": [],
+      "hide": [],
+      "target_mask": "source_analysis/head_side_mask.png",
+      "render": "validation/after/head_side.png",
+      "notes": null
+    },
+    {
+      "id": "head_back",
+      "source": 0,
+      "region_px": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "pixel_margin_ltrb": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "group": "head",
+      "direction": "back",
+      "projection": "orthographic",
+      "yaw_deg": 180,
+      "elevation_deg": 0,
+      "pose": null,
+      "show": [],
+      "hide": [],
+      "target_mask": "source_analysis/head_back_mask.png",
+      "render": "validation/after/head_back.png",
+      "notes": null
+    },
+    {
+      "id": "head_top",
+      "source": 0,
+      "region_px": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "pixel_margin_ltrb": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "group": "head",
+      "direction": "top",
+      "projection": "unconfirmed",
+      "yaw_deg": 0,
+      "elevation_deg": null,
+      "pose": null,
+      "show": [],
+      "hide": [],
+      "target_mask": "source_analysis/head_top_mask.png",
+      "render": "validation/after/head_top.png",
+      "notes": null
+    },
+    {
+      "id": "doll_front",
+      "source": 1,
+      "region_px": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "pixel_margin_ltrb": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "group": "doll",
+      "direction": "front",
+      "projection": "orthographic",
+      "yaw_deg": 0,
+      "elevation_deg": 0,
+      "pose": null,
+      "show": [],
+      "hide": [],
+      "target_mask": "source_analysis/doll_front_mask.png",
+      "render": "validation/after/doll_front.png",
+      "notes": null
+    },
+    {
+      "id": "doll_side",
+      "source": 1,
+      "region_px": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "pixel_margin_ltrb": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "group": "doll",
+      "direction": "side",
+      "projection": "orthographic",
+      "yaw_deg": 90,
+      "elevation_deg": 0,
+      "pose": null,
+      "show": [],
+      "hide": [],
+      "target_mask": "source_analysis/doll_side_mask.png",
+      "render": "validation/after/doll_side.png",
+      "notes": null
+    },
+    {
+      "id": "doll_back",
+      "source": 1,
+      "region_px": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "pixel_margin_ltrb": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "group": "doll",
+      "direction": "back",
+      "projection": "orthographic",
+      "yaw_deg": 180,
+      "elevation_deg": 0,
+      "pose": null,
+      "show": [],
+      "hide": [],
+      "target_mask": "source_analysis/doll_back_mask.png",
+      "render": "validation/after/doll_back.png",
+      "notes": null
+    },
+    {
+      "id": "doll_top",
+      "source": 1,
+      "region_px": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "pixel_margin_ltrb": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "group": "doll",
+      "direction": "top",
+      "projection": "unconfirmed",
+      "yaw_deg": 0,
+      "elevation_deg": null,
+      "pose": null,
+      "show": [],
+      "hide": [],
+      "target_mask": "source_analysis/doll_top_mask.png",
+      "render": "validation/after/doll_top.png",
+      "notes": null
+    }
+  ]
+}

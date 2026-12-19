@@ -1,10 +1,40 @@
 # D3D Modeling Process
 
+**한국어** · [English](README.en.md)
+
 **D3D Modeling Process는 Codex에 레퍼런스 이미지 두 장을 주면 AI가 Blender로 3D 모델을 만들어 주는 프로그램이다.** Codex는 부품별로 모델을 만들고 조립한 뒤, 원화와 같은 각도에서 렌더링해 형태를 비교한다. 의상에 가려진 부분과 관절의 움직임도 확인하고 결과를 기록한다.
+
+## 준비할 항목
+
+1. **이미지를 생성할 수 있는 AI** — 레퍼런스를 새로 그릴 때는 [Google Flow](https://labs.google/fx/tools/flow)에서 [나노바나나 3](https://blog.google/innovation-and-ai/models-and-research/google-labs/google-flow-nano-banana-3/)를 사용하는 것을 추천한다. 준비된 사진이나 도면이 있다면 그대로 사용할 수 있다.
+2. **[Blender 5.x](https://www.blender.org/download/)** — 최신 5.x 버전을 사용해도 된다. 이 프로젝트에서 검증한 버전은 **5.2.1 LTS**다. 다른 버전에서는 아래 환경 확인 명령을 먼저 실행한다.
+3. **[Codex](https://developers.openai.com/codex/)** — 정밀 조형과 렌더링 검수를 반복하면 **ChatGPT Plus의 사용 한도가 부족할 수 있다**. 실제 소모량은 모델과 작업 규모에 따라 달라진다. [Codex 사용 한도 안내](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan)를 참고한다.
+4. **Codex용 [MCP for Blender](https://pypi.org/project/blender-mcp/1.9.1/)** — 현재 Codex 설정과 같은 `blender-mcp==1.9.1` 패키지를 Codex에 `blender`라는 이름으로 등록하는 것을 추천한다. 실행 중인 Blender와 직접 연결할 때 사용한다. 기본 제작 공정은 별도의 백그라운드 Blender에서 실행되므로 MCP 연결 없이도 동작한다.
+
+### Blender MCP 설정
+
+새 환경에서는 [uv](https://docs.astral.sh/uv/getting-started/installation/)와 [Codex CLI](https://developers.openai.com/codex/cli/)를 준비한 뒤 아래 명령을 실행한다. 서버와 Blender 애드온에 같은 패키지 버전을 사용한다. 이미 설정했다면 먼저 `codex mcp get blender`로 등록 내용을 확인한다.
+
+```sh
+codex mcp add blender -- uvx --from blender-mcp==1.9.1 blender-mcp
+uvx --from blender-mcp==1.9.1 blender-mcp install-addon
+```
+
+Blender의 **편집 → 환경 설정 → 애드온**에서 **MCP for Blender**를 활성화한다. 3D 뷰포트에서 `N`을 눌러 사이드바의 **MCP for Blender** 탭을 연다. 연결되지 않았다면 **Connect to MCP server**를 누른다. [Codex MCP 설정 안내](https://developers.openai.com/codex/mcp/)도 참고할 수 있다.
+
+### 프로젝트 환경 확인
+
+별도로 **Python 3.11 이상**을 준비한다. 프로젝트 최상위 폴더에서 다음 명령으로 Python, 이미지 처리 패키지와 Blender를 확인한다.
+
+```sh
+python pipeline.py doctor
+```
+
+이미지 처리 패키지가 빠져 있다면 `python pipeline.py setup`을 실행한 뒤 다시 확인한다. [설치와 실행](BUILD_GUIDE.md)에 자세한 절차가 있다.
 
 ## 레퍼런스 이미지 두 장 준비하기
 
-[레퍼런스 이미지 제작 프롬프트 가이드](refrence_picture_source_prompt_guild.md)를 활용해 **나노바나나 3**로 그림 두 장을 만드는 것을 추천한다. 가이드에서 영문 또는 한글 프롬프트를 골라 대괄호 안의 예시를 원하는 캐릭터의 장르, 작품명, 이름으로 바꾼다.
+[레퍼런스 이미지 제작 프롬프트 가이드](refrence_picture_source_prompt_guild.md)에서 영문 또는 한글 프롬프트를 골라 대괄호 안에 원하는 캐릭터의 장르, 작품명, 이름을 입력한다.
 
 1. **컬러 전개도**에는 의상과 장식을 갖춘 전신과 머리카락을 제거한 두상을 각각 정면, 오른쪽 측면, 후면, 위에서 본 모습으로 담는다.
 2. **회색 관절 인형도**에는 같은 자세와 비율의 몸체를 네 방향에서 담아 의상에 가려진 몸의 형태와 관절 위치를 보여 준다.
@@ -16,7 +46,7 @@
 1. 이 폴더 전체를 원하는 위치에 복사하고 **복사한 폴더 자체**를 Codex에서 연다. 원래 프로젝트나 과거 대화, 별도 스킬, 완성 모델은 필요 없다.
 2. 사진이나 도면을 붙이고 대상 이름과 사용처를 말한다. 예를 들어 아래 요청으로 시작할 수 있다.
 
-> 이 전개도와 인형도를 기준으로 새 모델을 처음부터 만들어 주세요. 두상과 의상은 컬러 시트, 몸체는 인형도를 참고합니다. 의상과 장식은 따로 편집할 수 있고, 관절이 움직여야 합니다. 부품을 조립한 뒤 각 면을 원화와 대조해 주세요.
+   > 이 전개도와 인형도를 기준으로 새 모델을 처음부터 만들어 주세요. 두상과 의상은 컬러 시트, 몸체는 인형도를 참고합니다. 의상과 장식은 따로 편집할 수 있고, 관절이 움직여야 합니다. 부품을 조립한 뒤 각 면을 원화와 대조해 주세요.
 
 3. 여러 장을 줄 때는 어떤 부분을 어느 자료에서 가져올지 알려 주면 좋다. 사용자가 입력 양식, 좌표나 파이썬 코드를 미리 작성할 필요가 없다. 한 장으로도 시작하며 확인하지 못한 방향은 구분해서 보고한다.
 
@@ -46,6 +76,6 @@
 
 ## 사용 환경과 결과 위치
 
-Blender와 일반 Python이 필요하다. [설치 안내](BUILD_GUIDE.md)에서 검사 도구가 필요한 이미지 패키지와 선택 영상 도구를 확인할 수 있다. 별도의 실행 프로그램이나 내장 3D 생성 모델은 없다. 문서가 제작의 기준이고 `pipeline.py`와 보조 모듈은 작업지 작성, 측정, 조립 실행과 확인을 담당한다. Codex가 자료마다 실제 조형과 판단을 수행한다.
+[설치 안내](BUILD_GUIDE.md)에서 검사 도구가 필요한 이미지 패키지와 선택 영상 도구를 확인할 수 있다. 별도의 실행 프로그램이나 내장 3D 생성 모델은 없다. 문서가 제작의 기준이고 `pipeline.py`와 보조 모듈은 작업지 작성, 측정, 조립 실행과 확인을 담당한다. Codex가 자료마다 실제 조형과 판단을 수행한다.
 
 결과는 `models/<대상명>_<YYYYMMDD>_Blender/`에 쌓인다. 작업을 이어가려면 이 폴더 전체를 유지한다. 제작 공정만 옮길 때는 [복사 범위](BUILD_GUIDE.md)를 따른다.

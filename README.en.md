@@ -22,33 +22,53 @@ uvx --from blender-mcp==1.9.1 blender-mcp install-addon
 
 In Blender, open **Edit → Preferences → Add-ons** and enable **MCP for Blender**. In the 3D viewport, press `N` to open the sidebar, then select **MCP for Blender**. If it is disconnected, click **Connect to MCP server**. See the [Codex MCP setup guide](https://developers.openai.com/codex/mcp/) for more options.
 
+## How to use D3D Modeling Process
+
+1. **Generate two reference images.** Copy the English or Korean prompt from the [prompt guide](refrence_picture_source_prompt_guild.md). Replace the text in brackets with the genre, source work, and character name. Use your image generator to create two separate sheets like the examples below.
+
+   **Sheet 1 · Color model sheet** — Show the dressed character with accessories and a separate hairless head from the front, side, back, and top.
+
+   [![Four full-body views of a character wearing glasses and a school uniform, alongside four enlarged head views](docs/examples/Anime_character.jpg)](docs/examples/Anime_character.jpg)
+
+   **Sheet 2 · Gray articulated mannequin** — Use the same pose and proportions to show the body and joints hidden by clothing. Check that the overall height and the shoulder, hip, and knee levels match across both sheets.
+
+   [![Four views of a gray mannequin showing the same character’s body proportions and joint positions](docs/examples/Anime_character_doll.jpg)](docs/examples/Anime_character_doll.jpg)
+
+2. **Create an empty folder and clone the repository.** Open a terminal in that folder and run the following command. The trailing dot (`.`) tells Git to clone directly into the current folder.
+
+   ```sh
+   git clone https://github.com/Yupkidangju/D3D_Modeling_Process.git .
+   ```
+
+3. **Open the cloned folder as a project in Codex.** Choose the folder that contains `AGENTS.md` and `pipeline.py` at the top level.
+
+4. **Start a new session in that project** and attach both images from step 1.
+
+5. **Ask Codex to build the model.** Replace `XXX` with the character’s name.
+
+   > Please make a 3D model of XXX.
+
+6. **Review the finished model.** Open the preview and reference comparison in the job folder under `models/`. Ask for any changes in the same session.
+
+7. **Keep follow-up requests short.** Just name the part that looks off and describe what you notice.
+
+   > The face looks awkward and the head shape seems off. Please check them again.
+
+8. **Recommended settings** — We recommend **Astra 6.3** with **Persistent** mode for modeling and repeated reviews.
+
+You don’t need the original project, previous conversations, extra skills, or an existing model. You can also start with one image. Codex will note any views it couldn’t verify. If different references should guide different parts, you can add a little more detail.
+
+> Use the color sheet for the head and clothing, and the gray mannequin for the body. Keep the clothes and accessories separately editable and rig the joints for movement. After assembly, compare each view with the original artwork.
+
 ### Check the project environment
 
-Install **Python 3.11 or later** separately. From the project root, run the following command to check Python, the image processing packages, and Blender.
+Install **Python 3.11 or later** separately. From the folder you cloned into in step 2, run the following command to check Python, the image processing packages, and Blender.
 
 ```sh
 python pipeline.py doctor
 ```
 
 If the image processing packages are missing, run `python pipeline.py setup`, then repeat the check. See [Setup and execution](BUILD_GUIDE.md) for details.
-
-## Prepare two reference images
-
-Choose the English or Korean prompt from the [reference image prompt guide](refrence_picture_source_prompt_guild.md). Replace the text in brackets with your character’s genre, source work, and name.
-
-1. **Color model sheet** — Show the fully dressed character and a separate hairless head from the front, right side, back, and top.
-2. **Gray articulated mannequin sheet** — Show the body in the same pose and proportions from those four angles. Make the joint positions and the forms hidden by clothing visible.
-
-Check that the overall height and the levels of the shoulders, pelvis, and knees match across both images. Attach both to your Codex request.
-
-## Getting started
-
-1. Copy this entire folder to the location of your choice and **open the copied folder itself** in Codex. The original project, old conversations, extra skills, and previously completed models are unnecessary.
-2. Attach the photos or drawings and tell Codex what to model and how you plan to use it. For example, you could write the following.
-
-   > Build a new model from these two sheets. Use the color sheet for the head and clothing, and the mannequin sheet for the body. Keep the clothes and accessories separately editable and rig the joints for movement. After assembly, compare each view with the original artwork.
-
-3. When you supply several images, identify which parts each image should guide. You don’t need to prepare forms, coordinates, or Python code. You can also start with one image. Codex will identify any views it couldn’t verify.
 
 Codex starts with the [project instructions](AGENTS.md). See the [specification](spec.md), [workflow](docs/README.md), [setup guide](BUILD_GUIDE.md), and [portability checks](validation/README.md).
 

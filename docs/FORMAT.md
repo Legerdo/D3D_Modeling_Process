@@ -9,7 +9,7 @@ models/<대상명>_<날짜>_Blender/
   reference/README.md         외부 조사, 각 자료의 용도와 상충 조건
   reference_manifest.json     원래 파일의 형식, 해상도와 SHA-256
   PRODUCTION.md  PARTS.md  VALIDATION.md
-  plan.json                   부품·단계·촬영·기준점
+  plan.json                   부품·단계·촬영·기준점·quality
   joints.json                 리그 작업의 검사 설정
   clothing.json               옷이나 가려진 외피의 검사 설정
   masks/                      수동 전경 마스크
@@ -20,6 +20,8 @@ models/<대상명>_<날짜>_Blender/
     candidate.blend           편집 가능한 조립 상태
     shots.json  measurements.json  measured.json
     capture.json  review.draft.json  review.json
+    details/                   같은 구도의 부위별 원화와 렌더
+    inspection.html  audit.draft.json  audit.json  audit.lock.json  (3형식 최종 조립)
     comparison.html  *.png
     exchange/                 최종 단계의 GLB와 재개방·재수입 대조
     checks/                   해당 작업의 관절 및 외피 판정
@@ -34,12 +36,13 @@ models/<대상명>_<날짜>_Blender/
 
 | 필드 | 누가 어떻게 채우는가 |
 |---|---|
-| version, name, kind, rig | 도구가 정한 스키마 2, 대상명, 유형과 리그 여부를 유지한다. |
+| version, name, kind, rig | 도구가 정한 스키마 3, 대상명, 유형과 리그 여부를 유지한다. |
 | scope, scale_note, sources_note | 담당자가 사용처와 확인 범위, 단위·실제 치수, 시트마다 어디까지 채택했는지 적는다. |
 | assumptions | 추정한 내용만 문자열 배열로 남긴다. |
 | primary | 대표 시점 ID. 완성 정면이 있으면 해당 정면을 사용한다. |
 | materials, uv_required | material 또는 vertex. vertex는 모든 부품에 활성 정점색이 있어야 한다. UV가 필요하면 uv_required를 true로 둔다. |
 | limits | IoU, Dice, 중심, 크기와 기준점 오차는 기본 품질선보다 느슨하게 설정할 수 없다. |
+| quality | [원화 정합성, 국소 검사, 경계와 장착물, 감사 방식](QUALITY.md)을 조형 전에 정한다. |
 | probes | rest 이외에 실제로 움직일 동작 ID 배열. 리그가 있으면 적어도 한 가지를 만든다. |
 | clearance | 서로 관통하면 안 되는 부품 ID 두 개씩을 묶은 배열. 예를 들어 [["cover","lever"]]로 등록한다. |
 | wardrobe | 의복 또는 가려진 외피를 추가 검사한다. 사람형은 기본 true다. 의상이 없는 경우 false와 wardrobe_note에 사유를 적는다. 다른 대상도 필요한 경우 활성화한다. |
@@ -67,7 +70,7 @@ models/<대상명>_<날짜>_Blender/
 }
 ```
 
-숫자는 예시다. `image`는 1부터 세는 원본 번호다. `crop`은 EXIF를 적용한 원본에서 [왼쪽, 위, 폭, 높이]다. 마스크는 해당 영역과 같은 크기로 만든다. 동일한 영역을 여러 방향에 중복 등록할 수 없다.
+위 예시는 한 구도의 일부다. 3형식에서는 [품질 계획](QUALITY.md)의 세부 검사에서 이 구도 ID를 참조한다. 숫자는 예시다. `image`는 1부터 세는 원본 번호다. `crop`은 EXIF를 적용한 원본에서 [왼쪽, 위, 폭, 높이]다. 마스크는 해당 영역과 같은 크기로 만든다. 동일한 영역을 여러 방향에 중복 등록할 수 없다.
 
 - `level`은 look(완성), head(두상), doll(본체), detail(추가 상세) 중 하나다. `direction`은 front, side, back, top, other 중 하나다. [촬영축과 크기](03-cameras.md)를 보고 결정한다. distance_m이 null이면 정투영이고 숫자이면 원근이다. 사진이 기울어진 경우 other로 남긴다.
 - `mask.mode`는 alpha, background, manual을 지원한다. alpha는 알파 128 이상, background는 지정 색에서 각 채널의 허용차 이내인 테두리 연결 배경을 제거한다. manual은 `masks/<ID>.png`에 모드 1 또는 L, 0과 255만 있는 마스크를 준비한다.
@@ -89,5 +92,7 @@ models/<대상명>_<날짜>_Blender/
 ID는 이후 단계까지 한 번만 등록한다. 그룹 ID와 부품 ID의 이름을 구별한다. regions는 크롭한 사진 안의 부분 사각형이다. 현재 단계의 부품이 실제로 보이는 영역만 처음에 한정할 수 있다. 마지막 조립 검사는 전체 시점을 전체 화면으로 평가하므로 regions는 빈 객체다. 원본이 한 장뿐이라면 머리나 가려진 부분에 없는 각도를 꾸며내지 않고, 실제 관찰되는 영역으로 한정해 부분 검증을 인계한다.
 
 ## 신·구 형식
+
+기존 2형식의 작업은 당시 계획을 그대로 사용한다. 과거 잠금과 인계 기록을 변환하거나 새 기준을 소급하지 않는다. 3형식은 `prepare`의 배율 대조와 [최종 감사](09-1-audit.md)를 포함한다. 이전 승인을 새 공정으로 다시 검증하려면 새 작업 번호로 등록한다.
 
 이 문서는 새 경로 `pipeline.py`의 입력이다. `templates/views.legacy.json`과 `scripts/model_pipeline/check_views.py`, `check_dual.py`, `review_form.py`는 기존 자료를 재검증할 때만 사용한다. 파일 이름이 비슷해도 잠금 자료나 검토 양식은 서로 교체할 수 없다.

@@ -1,4 +1,5 @@
 """한 대상에 한 개의 계획. 도면에 없는 방향을 잠금 파일에 추가하지 않는다."""
+from . import quality
 from .base import SCHEMA, END, need, names, token, nonempty, finite, vector
 
 DIRECTIONS = {"front":0, "side":90, "back":180, "top":0, "other":0}
@@ -19,7 +20,7 @@ LIMITS = dict(iou=.95, dice=.95, center=.015, front_size=.03, size=.05, point=.0
 def defaults(manifest):
     kind = manifest["kind"]
     stages = CHARACTER if kind == "character" else ("form","parts",END)
-    return dict(version=SCHEMA, name=manifest["name"], kind=kind, rig=manifest["rig"],
+    return dict(version=SCHEMA, quality=quality.defaults(manifest), name=manifest["name"], kind=kind, rig=manifest["rig"],
                 scope="", scale_note="", sources_note="", assumptions=[], primary="", limits=LIMITS.copy(),
                 materials="material", probes=[], views=[], wardrobe=kind=="character",wardrobe_note="",
                 stages=[dict(id=k, title=STEPS[k][0], parts=[], views=[], regions={},
@@ -70,7 +71,7 @@ def shown(parts_by_name, view, *, restored=False):
 
 
 def validate(manifest, plan):
-    need(plan["version"]==manifest["version"]==SCHEMA, "이 제작 도구가 지원하는 계획 형식이 아닙니다.")
+    need(type(plan["version"]) is int and plan["version"]==manifest["version"] and plan["version"] in (2,SCHEMA), "이 제작 도구가 지원하는 계획 형식이 아닙니다.")
     for k in ("name","kind","rig"):
         need(plan[k]==manifest[k], "최초 등록과 불일치 "+k)
     need(plan["kind"] in KINDS and type(plan["rig"]) is bool,"유형 또는 리그 설정 오류")
@@ -180,6 +181,18 @@ def validate(manifest, plan):
     selection = [v for v in views.values() if v.get("level","look")=="look"]
     if any(v["direction"]=="front" for v in selection):
         need(views[plan["primary"]] in selection and views[plan["primary"]]["direction"]=="front","대표는 완성 형태의 정면으로 지정하세요.")
+    if plan["version"]>=3:
+        quality.validate(plan,manifest,views,stages,assembled)
+        # 등록한 모든 결합쌍을 실제 조립 시험 자세에도 포함한다. 원본 JSON은 유지한다.
+        clearance=list(plan.get("clearance",[]))
+        for fit in plan["quality"]["fits"]:
+            for a in fit["inside"]:
+                for b in fit["shell"]:
+                    edge=tuple(sorted((a,b)))
+                    if edge not in pairs:
+                        clearance.append([a,b])
+                        pairs.add(edge)
+        return dict(plan,clearance=clearance)
     return plan
 
 
@@ -204,4 +217,10 @@ def coverage(plan):
         for level in ("head","doll"):
             if not any(v.get("level","look")==level and (v["hide"] or v["show"]) for v in views):
                 missing.append("부품 분리 "+level)
+    if plan.get("version",2)>=3:
+        q=plan["quality"]
+        if q["audit_mode"]=="recheck":
+            missing.append("제작자와 분리된 독립 검토")
+        missing.extend("축척 대조 "+r["id"] for r in q["alignment"] if not r.get("segments"))
+        missing.extend("국소 계측 "+r["id"] for r in q["details"] if r.get("visual_only"))
     return {"scope":"limited" if missing else "full","missing":missing,"observed_views":len(views)}

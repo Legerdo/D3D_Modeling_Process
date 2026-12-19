@@ -86,7 +86,7 @@ def geometry_ok(metadata,plan,stage):
     return poses,contacts
 
 
-def evidence(folder,stage):
+def evidence(folder,stage,plan=None):
     meta=read(folder,"measurements.json")
     shots=read(folder,"shots.json")
     files=[folder/"candidate.blend",folder/"shots.json",folder/"measurements.json",folder/"measured.json"]
@@ -102,6 +102,11 @@ def evidence(folder,stage):
             base=safe(folder,extra)
             if base.is_dir():
                 files.extend(p for p in base.rglob("*") if p.is_file() and p.suffix in (".json",".png",".glb"))
+    if plan and plan["version"]>=3:
+        from ..quality import details_at
+        files.extend(safe(folder,"details/"+q["id"]+".png",file=True) for q in details_at(plan,stage["id"]))
+        if stage["id"]=="assembly":
+            files.append(safe(folder,"inspection.html",file=True))
     return files
 
 
@@ -161,6 +166,9 @@ def assess(job,plan,lock,stage,d,make=False):
         from .functional import results
         need(read(d,"exchange/exchange.json")["glb"],"재개방 결과 누락")
         checks=results(job,plan,d)
+        if plan["version"]>=3 and plan["quality"]["fits"]:
+            from .fit import results as fit_results
+            checks.update(fit_results(job,plan,d))
     silhouette_ok=all(v["passed"] for v in views.values())
     point_ok=all(v["passed"] for v in marks.values())
     expect={"clay_high","clay_low"}
@@ -172,6 +180,11 @@ def assess(job,plan,lock,stage,d,make=False):
     need(set(metadata["inspection"])==expect,"사선 또는 자세 증빙 누락")
     for k,v in metadata["inspection"].items():
         need(sha(safe(d,k+".png",file=True))==v,"추가 렌더 변경 "+k)
-    return {"views":views,"landmarks":marks,"silhouette":silhouette_ok,"locations":point_ok,
+    report={"views":views,"landmarks":marks,"silhouette":silhouette_ok,"locations":point_ok,
             "functional":checks,"motion":pose_ok,"clearance":fit_ok,"point_count":len(marks),
             "passed":silhouette_ok and point_ok and pose_ok and fit_ok and all(checks.values())}
+    if plan["version"]>=3:
+        from . import details
+        report["details"]=details.assess(plan,stage,d,safe(job,lock["reference"]),shots,make)
+        report["passed"] &= all(q["passed"] for q in report["details"].values())
+    return report

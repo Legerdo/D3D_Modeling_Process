@@ -7,6 +7,7 @@ import numpy as np
 from PIL import Image, ImageOps, ImageDraw
 from ..base import ROOT, MODELS, SCHEMA, clock, need, read, safe, title_name, sha, write, hashes, verify_hashes, next_folder
 from ..environment import call_blender
+from .. import quality
 from ..plan import defaults, validate, coverage
 
 EXTENSIONS = {"PNG":("png",),"JPEG":("jpg","jpeg","jfif"),"WEBP":("webp",),
@@ -82,7 +83,7 @@ def initialize(args):
         rel=file+".md" if file!="REFERENCES" else "reference/README.md"
         write(dest/rel, template(file+".md", fields))
     print(json.dumps({"job":dest.relative_to(ROOT).as_posix(),"sources":sources,
-                      "next":"원본을 보고 작업 문서, plan.json 및 필요한 masks 파일을 채우세요."},ensure_ascii=False,indent=2))
+                      "next":"원본을 보고 문서와 plan.json의 quality, 구도 및 마스크를 채우세요. docs/QUALITY.md 참조."},ensure_ascii=False,indent=2))
     return 0
 
 
@@ -132,10 +133,13 @@ def input_files(folder, manifest, plan):
     refs.extend(folder/"masks"/(v["id"]+".png") for v in plan["views"] if v["mask"]["mode"]=="manual")
     from ..validation.functional import profiles
     joint,cloth=profiles(folder,plan)
+    spec={}
     if joint:
         spec=read(folder,joint.name)
         need(spec.get("joints"),"회전할 관절을 지정하세요.")
         refs.append(joint)
+    if plan["version"]>=3:
+        quality.validate_bones(plan,spec)
     if cloth:
         spec=read(folder,cloth.name)
         need(spec.get("garment") and spec.get("views") and spec.get("poses"),"의상 부품·구도·자세를 지정하세요.")
@@ -153,6 +157,12 @@ def prepare(folder):
     out=next_folder(safe(folder,"source_analysis"),"prep-")
     files=input_files(folder,manifest,plan)
     details={}
+    if plan["version"]>=3:
+        report=out/"alignment.json"
+        compare=quality.alignment(plan)
+        write(report,compare)
+        print("도면 대조",json.dumps(compare,ensure_ascii=False))
+        files.append(report)
     for n,src in enumerate(manifest["sources"],1):
         page=picture(folder/src["path"])
         for v in plan["views"]:
@@ -178,6 +188,9 @@ def prepare(folder):
             Image.fromarray(display).save(path)
             files.append(path)
             details[key]={"size":[w,h],"bbox":list(mask.getbbox()),"pixels":int(np.count_nonzero(mask))}
+    if plan["version"]>=3:
+        from ..validation.details import check_reference
+        check_reference(plan,out)
     for stage in plan["stages"]:
         p=safe(folder,"source/"+stage["id"]+".py")
         if not p.exists():
@@ -209,7 +222,7 @@ def lock(folder, observation=None):
     need(cameras["meshes"]==0 and cameras["rigs"]==0, "빈 장면에서 등록하세요.")
     need(set(cameras["views"])=={v["id"] for v in plan["views"]},"카메라가 빠졌습니다.")
     targets=[path,out/"cameras.json",folder/"source_analysis/current.json"]
-    token={"version":SCHEMA,"locked":clock(),"observation":observation.strip(),"cameras":cameras,
+    token={"version":plan["version"],"locked":clock(),"observation":observation.strip(),"cameras":cameras,
            "reference":p["path"],"coverage":coverage(plan),
            "inputs":{**p["inputs"],**hashes(folder,targets)}}
     write(folder/"review_lock.json",token)

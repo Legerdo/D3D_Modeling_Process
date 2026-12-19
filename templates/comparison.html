@@ -4,11 +4,11 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';img-src 'self' file:;style-src 'unsafe-inline';script-src 'unsafe-inline';base-uri 'none'">
 <title>__NAME__ · 제작 검토</title>
 <style>
-*{box-sizing:border-box}body{margin:0;color:#162d39;background:#f6f6f0;font:15px/1.6 system-ui,"Malgun Gothic",sans-serif;word-break:keep-all}
+*{box-sizing:border-box}body{margin:0;color:#162d39;background:#f6f6f0;font:15px/1.6 system-ui,"Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
 main{width:min(1450px,100%);margin:auto;padding:22px 3vw}header,nav,.row,.meta,.mode,.prev{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 header{justify-content:space-between;border-bottom:3px solid;padding:0 0 16px}h1,h2,p{margin:0}h1{font-size:clamp(24px,3.3vw,41px);letter-spacing:-.05em;line-height:1.18}h2{font-size:21px;letter-spacing:-.05em}
 .brand{color:#136655;font:700 13px/1.4 monospace;letter-spacing:.11em;margin-bottom:5px}#status{font-weight:700;color:#145d53}nav{padding:16px 0}
-button,a,select,input{font:inherit;min-height:40px;cursor:pointer}button,select{background:white;color:inherit;border:1px solid #bcc6c6;padding:6px 13px;border-radius:6px}
+button,a,select,input{max-width:100%;font:inherit;min-height:40px;cursor:pointer}button,select{background:white;color:inherit;border:1px solid #bcc6c6;padding:6px 13px;border-radius:6px}
 button[aria-pressed=true]{background:#193e4c;color:#fff;border-color:#193e4c}button:hover{border-color:#056e62}a{display:inline-flex;align-items:center;color:#055f55;text-underline-offset:4px}a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #cb6825;outline-offset:3px}
 .wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px}.main{min-width:0}.row{background:#fff;border:1px solid #c8d3d5;padding:10px 12px;justify-content:space-between}.mode{gap:4px}.mode button{min-height:36px;font-size:14px}
 #board{height:clamp(360px,68vh,1000px);position:relative;overflow:hidden;background:#e9eeee;border:1px solid #c8d3d5;border-block:0}
@@ -21,10 +21,13 @@ aside{border-top:3px solid #1a3e4c;padding-top:14px}.metrics{display:grid;grid-t
 .metrics div{border-top:1px solid #cbd2cf;margin-top:10px;padding-top:8px}strong{font-size:25px;display:block;font-variant-numeric:tabular-nums;color:#146555}
 small,.info,footer{color:#50616a;font-size:13px}#memo{margin:12px 0}#scoreNote{color:#72461a}#missing{margin-top:12px}#warn{color:#94211e}
 .prev{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));margin-top:8px}
-.prev a{display:block;background:#e8edec;border:1px solid #c8d1cf;padding:6px;text-align:center;font-size:12px}.prev img{width:100%;height:116px;object-fit:contain;display:block}
+.prev a{display:block;min-width:0;overflow-wrap:anywhere;background:#e8edec;border:1px solid #c8d1cf;padding:6px;text-align:center;font-size:12px}.prev img{width:100%;height:116px;object-fit:contain;display:block}
 section{padding-top:20px}details{padding:10px 0}summary{font-weight:700;cursor:pointer}footer{margin-top:20px;border-top:1px solid #bbb;padding:12px 0}dd{margin:4px 0 14px}dt{font-weight:bold}[hidden]{display:none!important}
 @media(max-width:930px){.wrap{display:block}aside{margin-top:16px}#board{height:min(76vh,85vw)}nav{gap:6px}button{font-size:14px;padding:7px 10px}}
-@media(max-width:600px){.mode{width:100%}.mode button{flex:1 1 auto;padding:5px 7px;font-size:13px}.row{padding:9px 7px}#board{height:71vw}#board.wipe,#board.orbit{height:97vw}#adjust{width:100%}input{flex:1}}
+@media(max-width:600px){.mode{width:100%;min-width:0}.mode button{flex:1 1 auto;padding:5px 7px;font-size:13px}.row{padding:9px 7px}#board{height:71vw}#board.wipe,#board.orbit{height:97vw}#adjust{width:100%}input{flex:1}}
+#local article{padding-block:1rem;border-bottom:1px solid #bcc6c6;overflow-wrap:anywhere}
+#local a{display:block;width:min(100%,860px)}#local img{width:100%;height:auto;display:block}
+#local h3{margin:.3rem 0}#local .failed{color:#9b281c}#local ul{margin:.3rem 0}
 </style>
 <main>
 <header><div><div class="brand">D3D / MODEL STUDY</div><h1>__NAME__</h1></div><span id="status"></span></header>
@@ -45,6 +48,7 @@ section{padding-top:20px}details{padding:10px 0}summary{font-weight:700;cursor:p
 <div class="meta"><a id="art">원화 영역</a><a id="model">실제 렌더</a><a id="zoom">현재 그림 열기</a></div>
 <p class="info" id="missing"></p>
 </aside></div>
+<section id="local" hidden><h2>부위별 비교</h2><p>왼쪽 원화 · 오른쪽 모델. 이미지를 눌러 원래 크기로 봅니다.</p><div id="pairs"></div></section>
 <section><h2>사선과 동작</h2><div class="prev" id="thumbs"></div></section>
 <details><summary>관찰 기록과 알려진 차이</summary><dl id="observed"></dl></details>
 <footer>배경을 제외한 두 실루엣의 겹침을 계산합니다. 내부 선과 색 차이는 검토 위치를 찾는 참고 자료입니다. 외관 전체의 유사도는 별도의 관찰 기록에서 확인하세요. · <span id="when"></span></footer>
@@ -77,6 +81,30 @@ function adjust(){
   set("out",range.value+"%");get("board").style.setProperty("--cut",range.value+"%")
  }
 }
+function localDetails(visible){
+ const rows = visible ? data.details.filter(row=>row.view===current) : [];
+ show("local", rows.length>0);
+ const list=get("pairs"); list.replaceChildren();
+ for(const row of rows){
+  const entry=document.createElement("article"), title=document.createElement("h3");
+  const {samples,visual_only,passed}=row.result;
+  const state=visual_only?"관찰 전용":passed?"계측 통과":"계측 보류";
+  title.textContent=row.id+" · "+state+" — "+row.focus;
+  if(!passed) title.className="failed";
+  const link=document.createElement("a"), pic=document.createElement("img");
+  link.href=pic.src=row.image;pic.alt=row.focus;link.append(pic);entry.append(title,link);
+  const values=document.createElement("ul");
+  for(const [key,v] of Object.entries(samples)){
+   const line=document.createElement("li");
+   line.textContent=key+" · 기준 "+v.target_px.toFixed(2)+" px / "+
+    (v.observed_px===null?"대상 없음":"관측 "+v.observed_px.toFixed(2)+" px / 최대 오차 "+v.error_px.toFixed(2)+" px")+
+    " / 허용 "+v.limit_px+" px · "+(v.passed?"통과":"보류");
+   if(!v.passed)line.className="failed";
+   values.append(line)
+  }
+  entry.append(values);list.append(entry)
+ }
+}
 function render(){
  const v=data.views[current],rotation=mode==="orbit",restored=mode==="restore",split=mode==="wipe";
  for(const b of views.children)b.setAttribute("aria-pressed",String(b.dataset.k===current));
@@ -85,6 +113,7 @@ function render(){
   b.setAttribute("aria-pressed",String(b.dataset.k===mode))
  }
  get("board").className=mode;show("warn",false);show("baseImg",split);show("line",split);
+ localDetails(!rotation&&!restored);
  show("adjust",rotation||split);show("metrics",!rotation&&!restored);
  range.max=rotation?23:100;range.value=rotation?angle:50;
  set("what",rotation?"회전":"경계");set("title",rotation?"회전 관찰":v.label);

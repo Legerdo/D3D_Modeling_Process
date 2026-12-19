@@ -26,3 +26,12 @@
 `rig_review.py`는 일반 Python에서 동작하고 `joint_probe.py`와 `clothing_probe.py`를 형식별 독립 Blender 프로세스로 호출한다. `joint_math.py`는 자세에 따라 같은 정점 고리의 모양과 크기를 계산한다. `bake_volume.py`는 특정 동작을 보강할 때 별도 내보내기 사본에서 선택적으로 사용한다. 사용처의 동작과 실제 모프 재생이 같아야 효과가 있다.
 
 `check_views.py`, `check_dual.py`, `review_form.py`는 보존한 호환 코드다. 새 검사에서도 동일한 외곽 정의를 사용한다. 과거 양식의 완성 모델과 대상별 생성기는 필요할 때 사용자가 별도로 제공해야 재현할 수 있다. 이 폴더는 빈 상태에서 새 모델을 만드는 데 필요한 일반 공정과 검사기만 제공한다.
+
+## 1.1 · 일반 품질 계획과 최초 외관 감사
+
+- `scripts/quality.py`가 3형식 원화 역할, 대응 선분 배율, 세부 영역과 측정선, 연속·분절 표면과 결합쌍을 검증한다. `scripts/plan.py`는 등록한 결합쌍을 조립 동작 검사에도 반영한다. 불일치한 도면의 채택 기준은 작업별 판단이다.
+- `scripts/validation/details.py`는 전체 비교와 별도로 원화·모델의 부분 확대와 각 선 끝, 폭·높이, 기준점 거리 차이를 계산한다. `metrics.py`가 측정값을 재계산하고 `gallery.py`와 `templates/comparison.html`이 원본과 확대 컷 및 표본을 연결한다.
+- `scripts/blender/fit_probe.py`는 별도 Blender에서 평가한 중립·회전 메시의 월드 좌표와 선택한 중립 통로를 검사한다. `scripts/validation/fit.py`가 양 형식의 원본 해시, 표본·쌍의 누락, 교차와 막힘을 판정한다.
+- `scripts/validation/inspection.py`와 `pipeline.py audit`는 최종 외관 검토를 점수 공개보다 먼저 기록한다. `scripts/workflow.py`가 감사와 일반 검토의 연결, 조형·검사 코드, 결과물과 자료의 무결성을 확인한다. 단독 재검토는 독립 검토가 이뤄지지 않은 부분 검증이다.
+- 새 공정은 3형식을 사용하고 이전 2형식은 당시 계약에 따라 재확인한다. 기존 조형 측정 도구의 해시를 바꾸지 않았다. 기존 승인 기록을 이전하지 않는다.
+- [입력 예시](docs/QUALITY.md) · [감사 절차](docs/09-1-audit.md) · [실행 기록 및 한계](validation/quality-v3.md)

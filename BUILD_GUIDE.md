@@ -30,21 +30,27 @@ $job = "대상명_YYYYMMDD_Blender"
 
 유형은 character, animal, prop, custom이다. 앞 두 유형은 기본적으로 리그를 만든다. `--rig` 또는 `--no-rig`로 초기 계획을 정한다. 첫 제작일을 정할 근거가 있으면 `--date YYYYMMDD`를 준다. 중복 작업에는 `_02`처럼 새 번호가 붙는다.
 
-**촬영 전**에 [제작 순서](docs/README.md)를 읽고 담당 Codex가 원본과 자료, 조립 관계, 구도와 판정 기준을 작성한다. [입력 형식](docs/FORMAT.md)과 [관절·의상 설정](docs/CHECKS.md)을 따른다. 승인 뒤 복구가 필요하므로 원본 사본은 그대로 둔다.
+**촬영 전**에 [제작 순서](docs/README.md)를 읽고 담당 Codex가 원본과 자료, 조립 관계, 구도와 판정 기준을 작성한다. [입력 형식](docs/FORMAT.md), [품질 계획](docs/QUALITY.md)과 [관절·의상 설정](docs/CHECKS.md)을 따른다. 승인 뒤 복구가 필요하므로 원본 사본은 그대로 둔다.
 
 ```powershell
 python pipeline.py prepare $job
 python pipeline.py lock $job --observed "원화와 마스크의 경계, 방향과 표시 조건을 확인한 구체적 기록"
 ```
 
-두 명령 사이에 가장 최근의 분리 이미지를 실제로 검토한다. 생성된 단계별 파일 안에서 [부품 조형](docs/BLENDER.md)을 직접 구현한다. 도구가 아직 작성하지 않은 단계를 자동으로 만들거나 통과시키지는 않는다.
+두 명령 사이에 가장 최근의 분리 이미지와 `alignment.json`을 직접 대조한다. 선택 영역이 잘렸거나 기준 길이가 맞지 않으면 등록부터 고친다. 생성된 단계별 파일 안에서 [부품 조형](docs/BLENDER.md)을 직접 구현한다. 도구가 아직 작성하지 않은 단계를 자동으로 만들거나 통과시키지는 않는다.
 
 ```powershell
 python pipeline.py status $job
 python pipeline.py build $job
 ```
 
-자동 수치와 비교 사진이 생성된다. 같은 차수의 `comparison.html` 또는 원본 PNG들을 열고 사선·복원·동작까지 확인한다. 실제 관찰에 근거해 `review.draft.json`을 작성한다.
+일반 단계는 자동 수치와 비교 사진이 생성된다. 3형식 최종 조립에서는 [최초 외관 감사](docs/09-1-audit.md)가 먼저다. 점수 없는 `inspection.html`을 열어 보고 `audit.draft.json`에 관찰을 작성한 뒤 다음 명령을 실행한다.
+
+```powershell
+python pipeline.py audit $job
+```
+
+이 명령은 조립의 `comparison.html`을 생성한다. 2형식 기존 작업은 이 단계를 생략한다. 같은 차수의 `comparison.html` 또는 원본 PNG들을 열고 사선·복원·동작까지 확인한다. 실제 관찰에 근거해 `review.draft.json`을 작성한다.
 
 ```powershell
 python pipeline.py review $job
@@ -57,5 +63,7 @@ python pipeline.py status $job
 python pipeline.py publish $job
 python pipeline.py verify $job
 ```
+
+한 작업 차수에서 독립 검토자가 없을 때는 시작 전 `quality.audit_mode`에 `recheck`, `audit_note`에 사유를 넣는다. 단독 재검토는 인계물과 상태에 부분 검증으로 표시한다.
 
 같은 납품 파일을 덮어쓰지 않는다. 종료값 0은 해당 명령의 조건 충족, 1은 미완료·보류, 2는 입력이나 처리 오류다. build가 0이어도 직접 검토와 review를 해야 한다. verify는 인계 파일이 필요하다. 세부 재현과 결함 시험은 [검증 기록](validation/README.md)에 있다.

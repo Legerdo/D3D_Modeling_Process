@@ -6,6 +6,7 @@ from urllib.parse import quote
 from PIL import Image,ImageDraw,ImageOps
 from ..base import ROOT,read,write,safe
 from .metrics import FILES
+from ..quality import details_at
 
 def gallery(job,d,stage,plan,lock,metrics,*,approved,home=None):
     home=home or d
@@ -42,14 +43,27 @@ def gallery(job,d,stage,plan,lock,metrics,*,approved,home=None):
         if base.is_dir():
             for pic in sorted(base.rglob("*.png")):
                 thumbs.append((pic.relative_to(d).with_suffix("").as_posix(),image(pic)))
+    details=[]
+    for item in details_at(plan,stage["id"]):
+        key=item["id"]
+        result=metrics["details"][key]
+        details.append(dict(id=key,view=item["view"],focus=item["focus"],
+                            image=image(d/"details"/(key+".png")),result=result))
     status="승인" if approved else ("보류" if (d/"review.json").is_file() else "외관 검토 전")
+    if not metrics["passed"]:
+        status="수치 또는 기능 보류"
     missing=lock["coverage"]["missing"]
     scope="부분 검증" if missing else "계획 구도 전체"
     notes=[]
     if (d/"review.json").is_file():
         report=read(d,"review.json")
         notes=list(report["checks"].items())+[("남은 차이",v) for v in report.get("differences",[])]+[("결함",v) for v in report["defects"]]
-    record=dict(views=entries,primary=primary,orbit=orbit,thumbs=thumbs,status=stage["title"]+" · "+scope+" · "+status,
+    if plan["version"]>=3 and stage["id"]=="assembly" and (d/"audit.json").is_file():
+        audit=read(d,"audit.json")
+        kind="독립 감사" if audit["mode"]=="independent" else "제작자 재검토"
+        notes.extend([(kind+" · "+k,v) for k,v in audit["observations"].items()])
+        notes.extend([("감사 결함",v) for v in audit["defects"]])
+    record=dict(details=details,views=entries,primary=primary,orbit=orbit,thumbs=thumbs,status=stage["title"]+" · "+scope+" · "+status,
                 coverage="미확인 · "+", ".join(missing) if missing else "등록된 관찰 범위를 기준으로 합니다.",
                 notes=notes,when=read(d,"capture.json")["created"])
     template=(ROOT/"templates/comparison.html").read_text("utf8")

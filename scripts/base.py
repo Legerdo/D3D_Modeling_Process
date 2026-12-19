@@ -10,7 +10,7 @@ from datetime import datetime
 
 ROOT = Path(__file__).resolve().parents[1]
 MODELS = ROOT / "models"
-SCHEMA = 2
+SCHEMA = 3
 END = "assembly"
 
 

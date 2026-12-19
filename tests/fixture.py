@@ -90,6 +90,39 @@ def make_sheets(out):
         files.append(str(p))
     return files,views
 
+def quality_plan(p,views):
+    # 두 시트의 같은 프레임을 두 길이로 비교한다. 시험용 도형에만 해당하는 치수다.
+    for v in views:
+        if v["id"] in ("head_front","look_front"):
+            for name,x in (("badgeStart",8),("badgeEnd",26)):
+                v["landmarks"].append(dict(id=name,xy=project(v["level"],"front",(x,-38,204)),
+                                           basis_px=76 if v["level"]=="head" else 38,stage="head"))
+    links=[]
+    for key,view in (("zoom","head"),("base","doll")):
+        segs=[]
+        for feature,x in (("width",(38,-34,184)),("height",(-38,-34,260))):
+            def ends(level):
+                return [project(level,"front",pt) for pt in ((-38,-34,184),x)]
+            segs.append(dict(id=feature,a=ends("look"),b=ends(view)))
+        links.append(dict(id=key,views=["look_front",view+"_front"],segments=segs,
+                          decision="프레임의 가로와 높이를 각각 원본 격자에서 대조했다."))
+    details=[]
+    for key,view,stage,box in (("alone","head_front","head",[164,132,60,76]),
+                               ("installed","look_front","hair",[158,81,38,45])):
+        details.append(dict(id=key,view=view,stage=stage,focus="금색 표식 폭과 가장자리, 다른 조각의 가림",
+            box=box,spans=[dict(id="width",axis="x",offsets=[16,20,24],max_error_px=1,
+                                rgb=[[210,150,20],[255,220,110]])],
+            distances=[dict(id="spacing",points=["badgeStart","badgeEnd"],max_error_px=1)]))
+    p["quality"].update(author="기하 시험 담당",audit_mode="recheck",audit_note="독립 인상 평가 대상이 없는 합성 기하 시험",
+        sources=[dict(image=1,role="appearance",use="표식과 외장 배치",exclude="여백"),
+                 dict(image=2,role="structure",use="기둥 연결부와 받침",exclude="외피 생략 상태")],
+        alignment=links,details=details,
+        surfaces=[dict(id="hinge",mode="segmented",parts=["column","frame"],bones=["tilting"],
+                       why="서로 다른 강체가 피벗으로 이어진 경계를 확인한다.")],
+        fits=[dict(id="frontCover",inside=["column"],shell=["pin"],bones=["base"],
+                   why="전면판 위 단추와 기둥의 간격",path_note="전면 고정부이며 통과하는 축이 없다.")])
+
+
 def make_job(name):
     path=next_folder(safe(ROOT,".work/fixtures"),"g")
     files,views=make_sheets(path)
@@ -103,6 +136,7 @@ def make_job(name):
              scale_note="설계 단위 cm, Blender 좌표 m. 전신 1 cm/px, 상부 상세 0.5 cm/px.",
              sources_note="모델 렌더에 의존하지 않는 정수 격자의 정면·측면·후면·상면 두 시트.",
              probes=["tilt"],clearance=[["frame","panel"],["stand","panel"]],views=views)
+    quality_plan(p,views)
     for s in p["stages"]:
         sid=s["id"]
         level={"head":"head","body":"doll"}.get(sid,"look")
@@ -120,6 +154,8 @@ def make_job(name):
             lines.append(f'    ctx.box("{ident}",{center},{size},"{color}")')
             if ident in ("panel","stand","frame"):
                 lines.append(f'    ctx.pin("{ident}Mark","{ident}",0)')
+        if sid=="head":
+            lines.extend(['    ctx.pin("badgeStart","badge",0)','    ctx.pin("badgeEnd","badge",1)'])
         if sid=="assembly":
             lines.extend(['    ctx.skeleton([("base",(0,0,.18),(0,0,1.84),None),("tilting",(0,0,1.84),(0,0,2.86),"base")])',
                 '    for key in ctx.objects:',

@@ -25,6 +25,7 @@ def parser():
         ("lock","조형 전 카메라와 입력을 잠급니다"),
         ("status","현재 단계와 보류 이유 확인"),
         ("build","다음 단계 또는 특정 단계의 조립과 실제 렌더"),
+        ("audit","점수 대조 전 최종 외관 관찰을 기록합니다"),
         ("review","작성한 review.draft.json 판정 적용"),
         ("publish","검토된 편집본과 교환본을 작업 폴더에 인계"),
         ("verify","보관본을 읽기 전용으로 검증"),
@@ -62,6 +63,8 @@ def main():
     from scripts import workflow
     if a.action in ("status","verify"):
         return workflow.status(base, final=a.action=="verify")
+    if a.action=="audit":
+        return workflow.audit(base)
     if a.action in ("build","review"):
         return getattr(workflow, a.action)(base,a.stage)
     return workflow.publish(base, a.video)

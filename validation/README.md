@@ -1,5 +1,9 @@
 # 분리 및 재현 검증 기록
 
+[공정 1.5 · 얼굴 및 임의 부위의 입체 후보 선발](candidates.md)
+
+[모델별 출력, 작업 ID 호환, 편집본 보호와 복구](outputs.md)
+
 [공정 1.4 · GLB 외관 검수와 사람형 조형 시험](appearance.md) · [실사용 확인표](../templates/APPEARANCE_TRIAL.md)
 
 [국소 변형·좌우 분리·NeDO Cloth 추가 검증](deformation.md) · 아래는 최초 분리 당시의 기록이다.

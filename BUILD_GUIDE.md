@@ -37,14 +37,16 @@ python pipeline.py doctor
 
 선택한 원단만 물리 계산할 때는 [NeDO Cloth 안내](docs/CLOTH.md)를 따른다. CPU는 `python -B pipeline.py cloth-setup`, GPU 후보까지 설치하려면 `python -B pipeline.py cloth-setup --webgpu`를 실행한다. `python -B pipeline.py cloth-test --device webgpu`로 실제 장치에서 확인한다. 장치를 생략하면 CPU를 사용한다. 기본 `doctor`는 선택 솔버의 동작을 보증하지 않는다.
 
-아래의 이름·날짜·파일은 자리표시자다. 작업명은 문자·숫자·공백·밑줄·하이픈·마침표를 사용할 수 있다. 작업 ID는 init이 출력한 값으로 설정한다. PNG, JPEG, WebP, BMP, TIFF의 단일 정지 이미지를 받는다. 동일한 파일을 여러 원본으로 중복 등록하지 않는다.
+아래의 이름과 파일은 자리표시자다. 작업명은 문자·숫자·공백·밑줄·하이픈·마침표를 사용할 수 있다. `legacy_work`는 기존 자료 보관용이다. PNG, JPEG, WebP, BMP, TIFF의 단일 정지 이미지를 받는다. 동일한 파일을 여러 원본으로 중복 등록하지 않는다.
 
 ```powershell
-python pipeline.py init "대상명" "원화.jpg" "구조도.jpg" --kind character
-$job = "대상명_YYYYMMDD_Blender"
+$newJob = python -B pipeline.py init "대상명" "원화.jpg" "구조도.jpg" --kind character | ConvertFrom-Json
+$job = $newJob.id
+$newJob.job
+$newJob.output
 ```
 
-유형은 character, animal, prop, custom이다. 앞 두 유형은 기본적으로 리그를 만든다. `--rig` 또는 `--no-rig`로 초기 계획을 정한다. 첫 제작일을 정할 근거가 있으면 `--date YYYYMMDD`를 준다. 중복 작업에는 `_02`처럼 새 번호가 붙는다.
+유형은 character, animal, prop, custom이다. 앞 두 유형은 기본적으로 리그를 만든다. `--rig` 또는 `--no-rig`로 초기 계획을 정한다. 첫 제작일을 정할 근거가 있으면 `--date YYYYMMDD`를 준다. 중복 작업에는 `_02`처럼 새 번호가 붙는다. 수정할 때에도 대상명은 유지한다. `$newJob.job`이 실제 작업 폴더이고 `$newJob.output`은 대상별 결과 폴더다. 작업 폴더는 `models/<대상명>/work/<작업ID>/`에 생긴다.
 
 일반 사람형인 경우 `init`에 `--style anime`, `--style semi_real`, `--style realistic` 중 하나를 줄 수 있다. 기본값은 `neutral`이다. `python -B pipeline.py shapes`의 체형 목록을 확인한다. `appearance.json`에서 표시 부품·접지·위험 구간과 복합 자세, 의도한 틈을 지정하고 [체형 적용 경로](docs/APPEARANCE.md)를 사용한다.
 
@@ -63,6 +65,22 @@ python pipeline.py lock $job --observed "원화와 마스크의 경계, 방향�
 ```
 
 두 명령 사이에 가장 최근의 분리 이미지와 `alignment.json`을 직접 대조한다. 선택 영역이 잘렸거나 기준 길이가 맞지 않으면 등록부터 고친다. 생성된 단계별 파일 안에서 [부품 조형](docs/BLENDER.md)을 직접 구현한다. 도구가 아직 작성하지 않은 단계를 자동으로 만들거나 통과시키지는 않는다.
+
+### 1.5 얼굴 기본 선발과 지적 부위 교정
+
+`python -B pipeline.py --version`으로 버전을 확인한다. 신규 사람형에서 `build(ctx)`에 두상 초안을 작성한 후 아래 절차를 한 번 실행한다. 원형을 포함한 네 안의 화면을 직접 보고 관찰표를 작성한다. 실제 선발 또는 전체 보류 명령, 손가락·장식 범위와 추가 생성·교체 방법은 [입체 후보 안내](docs/CANDIDATES.md)를 따른다. 다른 부위가 잘 안 되거나 사용자가 형태를 지적하면 그 부위만 등록한다.
+
+```powershell
+python -B pipeline.py candidate generate $job --part head
+python -B pipeline.py candidate compare $job --part head
+# inspection.html에서 관찰하고 같은 폴더의 observation.draft.json을 작성
+python -B pipeline.py candidate observe $job --part head
+python -B pipeline.py candidate status $job
+```
+
+`comparison.html`을 읽은 뒤 채택할 안은 `candidate select`로 지정한다. `finish(ctx)`에서 세부 조형과 장착부를 맞춘 뒤 기존 단계를 진행한다.
+
+### 단계 제작과 판정
 
 ```powershell
 python pipeline.py status $job
@@ -91,4 +109,11 @@ python pipeline.py verify $job
 
 한 작업 차수에서 독립 검토자가 없을 때는 시작 전 `quality.audit_mode`에 `recheck`, `audit_note`에 사유를 넣는다. 단독 재검토는 인계물과 상태에 부분 검증으로 표시한다.
 
-같은 납품 파일을 덮어쓰지 않는다. 종료값 0은 해당 명령의 조건 충족, 1은 미완료·보류, 2는 입력이나 처리 오류다. build가 0이어도 직접 검토와 review를 해야 한다. verify는 인계 파일이 필요하다. 세부 재현과 결함 시험은 [검증 기록](validation/README.md)에 있다.
+승인된 작업 원본을 덮어쓰지 않는다. [모델별 결과 폴더](docs/10-delivery.md#모델별-출력)에 `Start.html`, 최신 BLEND와 GLB 사본을 만든다. 이미 인계한 작업에 검토 화면을 추가했다면 아래처럼 갱신한다. 맨 위의 파일을 직접 편집한 경우 수정 파일을 따로 보관한 뒤 실행한다. 인계본의 자동 교체가 중단되어도 원래 작업 ID를 다시 제작할 필요가 없다.
+
+```powershell
+python -B pipeline.py collect $job
+python -B pipeline.py verify $job
+```
+
+종료값 0은 해당 명령의 조건 충족, 1은 미완료·보류, 2는 입력이나 처리 오류다. build가 0이어도 직접 검토와 review를 해야 한다. verify는 인계 파일이 필요하다. 세부 재현과 결함 시험은 [검증 기록](validation/README.md)에 있다.

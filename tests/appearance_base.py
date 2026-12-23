@@ -49,6 +49,7 @@ def main():
         "동일한 위상에서 스타일 변위의 적용 순서를 확인한다.",
     )
     plan = read(folder, "plan.json")
+    plan["candidates"].update(face=False, reason="스타일 경로 미적용과 적용을 분리 검증하는 단일 투영 시편")
     plan.update(
         scope="한 장짜리 기준 소체 투영",
         scale_note="원본 400픽셀을 1미터로 등록",

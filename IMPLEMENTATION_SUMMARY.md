@@ -1,5 +1,28 @@
 # 구성과 유지보수
 
+## 1.5 · 출력 보관함
+
+[출력 계약](docs/10-delivery.md) · [검증 기록](validation/outputs.md)
+
+- `scripts/base.py`가 날짜별 ID와 활성 모델명, 명시한 하위 경로와 이전 단층·보관 위치를 구분한다. `scripts/outputs.py`가 임시 등록, 번호 부여, 인계 사본과 `templates/model-home.html`의 배치·복구를 담당한다.
+- `pipeline.py`의 `init`, `publish`, `collect`, `verify`에서 사용한다. 기존 자료가 있을 때만 검토 홈·3D 열람·이동용 묶음으로 연결한다. ZIP 공용 뷰어 생성은 문서로 정한 후속 범위다.
+- `scripts/compatibility/candidates_1_5.json`은 정리 직전과 이후의 두 전체 후보 도구 지문을 고정한다. 검증기는 두 지문이 정확한 순서로 일치할 때만 이전 도구 식별값을 허용한다. 선발 내용, 입력, 촬영, 검토, 인계 기록은 기존 검사를 그대로 거친다. 근거 없는 추가 지문이나 범용 통과 규칙을 넣지 않는다.
+
+## 1.5 · 대상별 조형 후보
+
+공개 명령은 [pipeline.py](pipeline.py)에 연결한다. [사용 계약과 예제](docs/CANDIDATES.md) · [검증과 한계](validation/candidates.md)
+
+| 경로 | 책임 |
+|---|---|
+| `scripts/candidates/cli.py`, `policy.py`, `commands.py` | 표준 라이브러리만 필요한 명령 등록, 신규 대장과 계획의 후보 표식, 비교 요청과 선발 전이 |
+| `geometry.py`, `surface.py` | 부위 축·조형 영역·고정 경계, 변위·가중치와 표정, 기하 진단 및 대상 중복 확인 |
+| `preview.py`, `board.py` | 잠긴 그림과 독립 관찰각, 단색 평가면과 무조명·표정, 최초 관찰 및 진단 비교 화면 |
+| `registry.py`, `gates.py` | 차수별 파일 검증, 선발 이력과 증거 해시, 시작 단계 및 변경 뒤 재검토 판정 |
+| `scripts/environment.py`, `scripts/candidates/worker.py` | 새 백그라운드 작업자 선택, 공통 초안과 변위 적용, 마무리, 기존 촬영·감사·인계에 연결 |
+| `tests/test_candidates.py`, `tests/candidate_smoke.py`, `tests/candidate_integrity.py` | 수치·전이 단위 시험, 격리 제작과 화면 대조, 실제 GLB 좌표 및 근거 변경 시험 |
+
+기존 초기화 함수의 JSON 출력에서 신규 폴더를 읽고 잠금 전 생성 직후에만 계약을 추가한다. 과거 차수의 해시 대상 파일은 바꾸지 않는다. 작업 전용 점·변위·후보 화면과 검토 기록은 공용 소스에 포함하지 않는다. 별도 서비스나 신규 설치 의존성은 없다.
+
 [공정 목록](docs/README.md)과 [작업별 형식](docs/FORMAT.md)을 먼저 읽는다. 모델을 만들 때에는 대상별 소스를 해당 작업의 source 아래에 둔다. 공통 코드와 시험값에 새 모델의 이름, 부위 길이, 색이나 본 이름을 넣지 않는다.
 
 | 위치 | 역할 |

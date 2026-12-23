@@ -3,3 +3,9 @@
 *.py[cod]
 *.blend[0-9]*
 .venv/
+/models/*
+!/models/.gitkeep
+/output/
+/tmp/
+/*.old
+/docs/audit/

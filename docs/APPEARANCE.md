@@ -2,6 +2,8 @@
 
 **공정 1.4 · 검수 형식 1 · 2026-12-23 KST**　[승인 기록](research/2026-12-23-human-shape/APPROVAL.md) · [로드맵](../audit_roadmap.md) · [검증 근거](../validation/appearance.md) · [실사용 확인표](../templates/APPEARANCE_TRIAL.md)
 
+1.5에서 이 검수 형식을 유지한다. 새 사람형은 본 조형 전에 [얼굴 후보를 선발](CANDIDATES.md)하고 그 상태에서 세부 조형·부속을 맞춘다. 기존 완성본을 새 번호로 다듬을 때에도 예전 조형을 포함한 공통 초안의 출처와 고정 부위를 기록한다.
+
 ## 어디서 시작하는가
 
 | 목적 | 첫 실행 | 확인할 곳 |

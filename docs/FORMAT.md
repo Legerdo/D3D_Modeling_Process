@@ -1,11 +1,11 @@
 # 작업 폴더와 입력 형식
 
-신규 공정 1.4는 작업 형식 3에 [외관 검사 형식 1](APPEARANCE.md)을 포함한다. `reference_manifest.json`과 `plan.json`의 `appearance`는 정수 1이다. `source_analysis/registration.json`, `appearance.json`은 `init`으로 생성하고 `prepare`와 `lock`에서 고정한다. 구형 2·3형식은 원래 등록한 표식과 파일을 유지한다.
+신규 공정 1.5는 작업 형식 3에 [외관 검사 형식 1](APPEARANCE.md)과 [조형 후보 형식 1](CANDIDATES.md)을 포함한다. `reference_manifest.json`과 `plan.json`의 `appearance`는 정수 1이다. 후보는 대장의 `candidates` 정수 1과 계획의 `candidates` 객체에 등록한다. `source_analysis/registration.json`, `appearance.json`은 `init`으로 생성하고 `prepare`와 `lock`에서 고정한다. 구형 2·3형식은 원래 등록한 표식과 파일을 유지한다.
 
-`init`이 만드는 작업 폴더 하나가 한 작업의 기준이다. 이름이 같아도 기존 폴더의 원본과 검토 기록은 유지한다. 아래의 모양은 최종 단계까지 진행한 경우다.
+`init`이 만드는 작업 폴더 하나가 한 작업의 기준이다. 같은 대상의 작업은 [하나의 모델 폴더](10-delivery.md#모델별-출력)에 모은다. 기존 원본과 검토 기록은 유지한다. 아래는 최종 단계까지 진행한 작업 ID 내부다.
 
 ```text
-models/<대상명>_<날짜>_Blender/
+models/<대상명>/work/<대상명>_<날짜>_Blender/
   reference.*                 사용자가 준 원본 1
   reference_02.*              원본 2부터 있을 때만
   reference/README.md         외부 조사, 각 자료의 용도와 상충 조건
@@ -13,6 +13,7 @@ models/<대상명>_<날짜>_Blender/
   reference_manifest.json     원래 파일의 형식, 해상도와 SHA-256
   PRODUCTION.md  PARTS.md  VALIDATION.md
   plan.json                   부품·단계·촬영·기준점·quality
+  candidates/<대상>/          적용할 부위의 대장, 비교 차수, 조형 안, 관찰·선발
   joints.json                 리그 작업의 검사 설정
   clothing.json               옷이나 가려진 외피의 검사 설정
   masks/                      수동 전경 마스크

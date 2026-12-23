@@ -11,6 +11,9 @@ from scripts.base import job
 def parser():
     p = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     sub = p.add_subparsers(dest="action", required=True)
+    p.add_argument("--version", action="version", version="D3D Modeling Process 1.5")
+    from scripts.candidates import cli as candidate_commands
+    candidate_commands.arguments(sub)
     sub.add_parser("doctor", help="설치 상태 확인")
     sub.add_parser("shapes", help="일반 사람형의 스타일·체형 조절 목록")
     q = sub.add_parser("render-setup", help="프로젝트 안에 외부 GLB 검수 도구 준비")
@@ -57,11 +60,12 @@ def parser():
         ("build","다음 단계 또는 특정 단계의 조립과 실제 렌더"),
         ("audit","점수 대조 전 최종 외관 관찰을 기록합니다"),
         ("review","작성한 review.draft.json 판정 적용"),
-        ("publish","검토된 편집본과 교환본을 작업 폴더에 인계"),
+        ("publish","검토된 원본을 보관하고 모델 폴더에 최신 결과를 정리"),
+        ("collect","검증한 인계본으로 모델 폴더의 사본과 검토 시작 화면을 갱신"),
         ("verify","보관본을 읽기 전용으로 검증"),
     ]:
         q = sub.add_parser(name, help=desc)
-        q.add_argument("job", help="models 아래 작업 폴더명 또는 경로")
+        q.add_argument("job", help="작업 ID, models 아래 경로 또는 인계된 모델명")
         if name == "lock":
             q.add_argument("--observed",required=True,help="원화와 마스크 방향·경계의 확인 기록")
         if name in ("build","review"):
@@ -112,19 +116,30 @@ def main():
         from scripts.cloth.commands import trial
         return trial(a, job(a.job) if a.action == "cloth-bake" else None)
     from scripts.reference import inputs
+    from scripts.candidates import policy
     if a.action == "init":
-        return inputs.initialize(a)
+        return policy.initialize(a)
     base = job(a.job)
+    if a.action == "candidate":
+        from scripts.candidates.commands import run
+        return run(base, a)
     if a.action == "inspect-glb":
         from scripts.appearance.run import diagnostic
         return diagnostic(base, a.compare, a.settings)
     if a.action == "strain":
         from scripts.deform.run import diagnostic
         return diagnostic(base, job(a.compare) if a.compare else None)
+    has_candidates = policy.enabled(base)
+    if a.action in ("collect", "publish", "verify"):
+        from scripts.outputs import deliver
+        return deliver(base, a, has_candidates)
     if a.action == "prepare":
         return inputs.prepare(base)
     if a.action == "lock":
         return inputs.lock(base, a.observed)
+    if has_candidates:
+        from scripts.candidates.gates import dispatch
+        return dispatch(base, a)
     from scripts import workflow
     if a.action in ("status","verify"):
         return workflow.status(base, final=a.action=="verify")

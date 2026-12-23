@@ -77,10 +77,13 @@ def new_job(root, path, key, rig):
     return folder
 
 
-def static(root, path):
+def static_job(root, path, *, compare_face=False):
     folder = new_job(root, path, "human_child", False)
     name = folder.name
     plan = read(folder, "plan.json")
+    assert plan["candidates"]["face"] is True
+    if not compare_face:
+        plan["candidates"].update(face=False, reason="소체 잠금과 재개방만 시험하는 단일 투영 시편")
     plan.update(scope="기술 검증용 단일 투영", scale_note="키 1m의 축소 시험",
                 sources_note="GLB 독립 투영", primary="front", wardrobe=False, wardrobe_note="표면만 검사")
     plan["views"] = [dict(id="front", image=1, crop=[0, 0, 512, 512], direction="front", pose="rest",
@@ -106,6 +109,12 @@ def static(root, path):
     command(root, "base", name, "hero_male", "--reason", "잠금 뒤 변경 시도", expected=2)
     write(folder / "source/head.py", "from scripts.bases.fit import attach\n\ndef build(ctx):\n"
           "    attach(ctx, __file__, height_m=1.0)\n\ndef pose(ctx,key):\n    pass\n", replace=True)
+    return folder
+
+
+def static(root, path):
+    folder = static_job(root, path)
+    name = folder.name
     command(root, "build", name)
     stage = folder / "validation/stages/head/r0001"
     record = read(stage, "capture.json")

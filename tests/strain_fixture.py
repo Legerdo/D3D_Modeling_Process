@@ -72,6 +72,7 @@ def prepare(root, label, image, leak=False):
             entry.write("\n동일 크기 두 지지대. 한쪽 회전 시 정지한 반대편이 밀리는지 양 형식에서 확인한다.\n")
     command(root, "prepare", folder.name)
     print(folder, flush=True)
+    return folder
 
 
 if __name__ == "__main__":

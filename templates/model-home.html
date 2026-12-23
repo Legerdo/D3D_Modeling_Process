@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>$name · 모델 인계</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f3ed;color:#192831;font:16px/1.6 "Malgun Gothic",system-ui,sans-serif}
+main{width:min(1160px,94%);margin:clamp(18px,5vh,58px) auto}
+header,footer{display:flex;gap:14px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+header{padding:13px 3px;border-top:4px solid #16665c}
+strong,small{letter-spacing:.1em;color:#16665c;font-weight:700}
+article{display:grid;grid-template-columns:1fr 1.1fr;align-items:center;border:1px solid #d8ddd6;background:#fff}
+figure{margin:0;background:#e5ebe8;align-self:stretch;display:grid;place-items:center}
+img{display:block;max-height:70vh;max-width:100%;object-fit:contain}
+section{padding:clamp(24px,4vw,55px);min-width:0}
+h1{font-size:clamp(25px,4vw,49px);line-height:1.15;margin:8px 0 14px;overflow-wrap:anywhere}
+p{color:#526167;margin:8px 0 22px;overflow-wrap:anywhere}
+nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+a{color:#156257;text-underline-offset:4px}
+nav a{padding:13px 14px;border:1px solid #bacdc7;border-radius:6px;text-decoration:none;font-weight:700}
+nav a.primary{background:#14675a;color:white;grid-column:1/-1;border-color:#14675a}
+nav a:hover{background:#e4f4ed;color:#12483f}a:focus-visible{outline:3px solid #df8623;outline-offset:3px}
+footer{color:#53616b;font-size:14px;margin-top:16px}
+footer span{min-width:0;overflow-wrap:anywhere}
+@media(max-width:700px){article{grid-template-columns:1fr}img{max-height:38vh}section{padding:20px}nav a{padding:10px;font-size:14px}}
+</style>
+</head>
+<body>
+<main>
+<header><strong>D3D &nbsp; / &nbsp; MODEL</strong><span>$date</span></header>
+<article>
+<figure><a href="$preview"><img src="$preview" alt="$name 대표 화면"></a></figure>
+<section>
+<small>최신 인계본</small>
+<h1>$name</h1>
+<p>$scope</p>
+<nav aria-label="모델 파일과 검토 자료">$links</nav>
+</section>
+</article>
+<footer><span>$job</span><a href="$record">작업 기록</a></footer>
+</main>
+</body>
+</html>

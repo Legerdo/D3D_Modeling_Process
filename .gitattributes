@@ -1,0 +1,8 @@
+# Hash-bound scripts and templates must survive a Windows checkout byte-for-byte.
+*.py text eol=lf
+scripts/**/*.json text eol=lf
+scripts/**/*.js text eol=lf
+scripts/**/*.mjs text eol=lf
+scripts/**/*.html text eol=lf
+scripts/**/*.css text eol=lf
+templates/*.html text eol=lf

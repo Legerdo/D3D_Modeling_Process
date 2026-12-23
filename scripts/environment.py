@@ -117,6 +117,8 @@ def call_blender(task, directory, folder, *args, blend=None):
         command.append(str(safe(directory, blend.relative_to(directory), file=True)))
     worker = "fit_probe.py" if task in ("fit_native","fit_glb") else "worker.py"
     entry = safe(ROOT, "scripts/blender/"+worker, file=True)
+    if task == "candidates" or (task == "stage" and "candidates" in read(directory, "plan.json")):
+        entry = safe(ROOT, "scripts/candidates/worker.py", file=True)
     command += ["--python-exit-code","1","-P",str(entry),"--",task,directory.name,
                 folder.relative_to(directory).as_posix(),*args]
     env = dict(os.environ)

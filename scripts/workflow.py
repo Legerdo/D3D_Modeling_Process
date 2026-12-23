@@ -9,6 +9,7 @@ from .plan import validate, by_id, ordered, parts, coverage
 from .validation.metrics import assess, evidence
 from .validation import inspection, fit
 from .bases import library
+from .deform import contract as deformation
 
 
 def locked(folder):
@@ -16,6 +17,15 @@ def locked(folder):
     verify_hashes(folder,lock["inputs"])
     plan=validate(read(folder,"reference_manifest.json"),read(folder,"plan.json"))
     library.frozen(folder, plan, lock["inputs"])
+    deformation.frozen(folder, plan, lock["inputs"])
+    if "appearance" in plan:
+        from .appearance.contract import frozen
+        frozen(folder, plan, lock["inputs"])
+        need("source_analysis/registration.json" in lock["inputs"],"최초 등록 기록 누락")
+    else:
+        need(not safe(folder, "appearance.json").exists() and "appearance.json" not in lock["inputs"] and
+             not safe(folder,"source_analysis/registration.json").exists(),
+             "잠근 작업에 새 외관 설정을 추가할 수 없습니다.")
     from .validation.functional import profiles
     for profile in profiles(folder,plan):
         if profile:need(profile.name in lock["inputs"],"잠금에 필요한 관절·의상 계획이 없습니다.")
@@ -51,6 +61,9 @@ def source_key(folder,plan,sid):
     # 공통 조형 코드가 변경된 경우도 장면을 재생성한다.
     tools=hashes(ROOT,[ROOT/"scripts/blender"/name for name in ("worker.py","assembly.py")])
     if sid=="assembly":
+        if plan.get("deformation"):
+            from .deform import run
+            tools.update(run.tools())
         tools.update(hashes(ROOT,[ROOT/"scripts/model_pipeline"/n for n in
             ("joint_probe.py","joint_math.py","clothing_probe.py","rig_review.py","bake_volume.py")]))
         tools.update(hashes(ROOT,[ROOT/"scripts/validation/functional.py"]))
@@ -62,16 +75,64 @@ def source_key(folder,plan,sid):
     if plan["version"] >= 3 and safe(folder, library.SELECTED).is_file():
         tools.update(hashes(ROOT, [ROOT / "scripts/bases" / name for name in
                                   ("fit.py", "sections.py", "library.py", "attachment.py")]))
+    if plan.get("deformation") and any(p.name.endswith(".drape.npz") for p in files):
+        tools.update(hashes(ROOT, [ROOT / "scripts/cloth" / name for name in ("bake.py", "transfer.py")]))
+    if "appearance" in plan:
+        from .appearance.contract import tool_hashes
+        tools.update(tool_hashes(sid))
     return {"job_files":hashes(folder,files),"tools":tools}
 
 
 def captured(d, stage, plan, lock):
     files = evidence(d, stage, plan)
+    if plan.get("appearance") and stage["id"]=="assembly":
+        from .appearance import run as appearance
+        files.extend(appearance.files(d))
+    if local_check(plan, stage):
+        files.extend(safe(d, "checks/deformation/" + f, file=True) for f in ("neutral.npz", "index.html"))
     if library.SELECTED in lock["inputs"]:
         path = safe(d, "attachment.json", file=True)
         need(read(d, path.name)["candidate"] == sha(d / "candidate.blend"), "소체 검사와 촬영본 불일치")
         files = [*files, path]
+        if plan.get("appearance") and stage["id"]=="head":
+            from .appearance import proportions
+            files.extend(proportions.check(d.parents[3], d))
     return files
+
+
+def local_check(plan, stage):
+    return stage["id"] == "assembly" and bool(plan.get("deformation"))
+
+
+def review_items(plan, stage):
+    names = dict.fromkeys(stage["checks"], "")
+    if plan.get("appearance") and stage["id"]=="head":
+        names["proportions"]=""
+    if plan.get("appearance") and stage["id"]=="assembly":
+        names["glb/appearance"]=""
+    names.update(dict.fromkeys(inspection.focus(plan, stage), ""))
+    if local_check(plan, stage):
+        names["deformation"] = ""
+    return names
+
+
+def measured(folder, plan, lock, stage, d, *, make=False):
+    data = assess(folder, plan, lock, stage, d, make=make)
+    if plan.get("appearance") and stage["id"]=="assembly":
+        from .appearance import run as appearance
+        visual=appearance.assess(folder,plan,d)
+        data["appearance"]=visual
+        data["functional"]["appearance"]=visual["passed"]
+        data["passed"] &= visual["passed"]
+    if local_check(plan, stage):
+        from .deform import run
+        out = safe(d, "checks/deformation")
+        summary = run.assess(folder, plan, out, d)
+        need(summary == read(out, "summary.json"), "국소 변형 기록과 재측정치 불일치")
+        data["functional"]["deformation"] = summary["passed"]
+        data["passed"] &= summary["passed"]
+        data["deformation"] = {k: summary[k] for k in deformation.MODES}
+    return data
 
 
 def newest(folder,sid):
@@ -90,6 +151,10 @@ def compact(metrics):
     if "details" in metrics:
         summary["details"]={k:("visual_only" if q["visual_only"] else q["passed"])
                             for k,q in metrics["details"].items()}
+    if "deformation" in metrics:
+        summary["deformation"] = metrics["deformation"]
+    if "appearance" in metrics:
+        summary["appearance"]=metrics["appearance"]
     return summary
 
 
@@ -108,13 +173,16 @@ def check_run(folder,plan,lock,stage,previous, *, approved):
     need(r["source"]==source_key(folder,plan,sid),sid+" 제작 코드가 바뀌었습니다. 다시 촬영하세요.")
     verify_hashes(d,r["files"])
     need(set(r["files"])=={p.relative_to(d).as_posix() for p in captured(d,stage,plan,lock)},sid+" 촬영 근거 누락")
-    data=assess(folder,plan,lock,stage,d)
+    data=measured(folder,plan,lock,stage,d)
     need(data==read(d,"measured.json"),sid+" 실측 결과와 기록 불일치")
     if approved:
         report=read(d,"review.json")
         check_notes(report,r,stage,d,plan)
         if inspection.required(plan,stage):
             inspection.confirm(plan,stage,d,report)
+            if plan.get("appearance"):
+                from .appearance import display
+                display.check(d,read(d,"audit.json"))
         need(data["passed"] and report["decision"]=="pass" and not report["defects"],sid+" 재작업이 남았습니다.")
     return data
 
@@ -127,7 +195,7 @@ def check_notes(notes,record,stage,d,plan):
     defects=notes["defects"]
     need(isinstance(defects,list) and all(isinstance(v,str) and v.strip() for v in defects),"결함 목록 오류")
     need(bool(defects)==(notes["decision"]=="hold"),"보류하면 결함을 기입하고 해결되기 전까지 pass로 바꾸지 마세요.")
-    need(isinstance(notes["checks"],dict) and set(notes["checks"])==(set(stage["checks"])|set(inspection.focus(plan,stage))),"검토 질문이 다릅니다.")
+    need(isinstance(notes["checks"],dict) and notes["checks"].keys()==review_items(plan, stage).keys(),"검토 질문이 다릅니다.")
     for key,value in notes["checks"].items():
         need(isinstance(value,str) and len(value.strip())>=8,key+" 관찰을 구체적으로 기록하세요.")
     if plan["version"]>=3:
@@ -177,6 +245,9 @@ def build(folder,sid):
     if library.SELECTED in lock["inputs"]:
         from .bases.maintenance import blender_worker
         blender_worker("attachment", d / "attachment.log", folder.name, d.relative_to(folder).as_posix())
+        if plan.get("appearance") and sid=="head":
+            from .appearance import proportions
+            proportions.run(folder,d)
     if sid=="assembly":
         # 수동 검토할 파일을 먼저 만들어 그 파일 그대로 인계한다.
         from .validation.functional import run
@@ -184,24 +255,36 @@ def build(folder,sid):
         out.mkdir()
         write(out/"exchange.json",exchange(folder,plan,d,out,False))
         run(folder,plan,d)
+        if local_check(plan, stage):
+            from .deform.run import measure
+            measure(folder, plan, safe(d, "checks/deformation"), d)
         if plan["version"]>=3 and plan["quality"]["fits"]:
             fit.run(folder,d)
+        if plan.get("appearance"):
+            from .appearance import run as appearance
+            appearance.run(folder,plan,d/"candidate.blend",out/"asset.glb",d,read(folder,"appearance.json"))
     need(source==source_key(folder,plan,sid),"생성 도중 소스 변경")
     locked(folder)
-    data=assess(folder,plan,lock,stage,d,make=True)
+    data=measured(folder,plan,lock,stage,d,make=True)
     write(d/"measured.json",data)
     if inspection.required(plan,stage):
-        inspection.page(folder,d,stage,plan,lock)
+        if plan.get("appearance"):
+            from .appearance import display
+            display.board(d,folder,plan,lock)
+        else:
+            inspection.page(folder,d,stage,plan,lock)
     files=hashes(d,captured(d,stage,plan,lock))
     capture={"id":sid,"revision":d.name,"created":clock(),"source":source,"files":files,
              "lock":sha(folder/"review_lock.json"),"based_on":prev}
     write(d/"capture.json",capture)
     draft={"stage":sid,"capture":sha(d/"capture.json"),"seen":sorted(k for k in files if k.endswith(".png")),
-           "reviewer":"","decision":"hold","checks":{k:"" for k in stage["checks"]},"defects":[],"differences":[]}
-    draft["checks"].update({k:"" for k in inspection.focus(plan,stage)})
+           "reviewer":"","decision":"hold","checks":review_items(plan,stage),"defects":[],"differences":[]}
     write(d/"review.draft.json",draft)
     if inspection.required(plan,stage):
-        write(d/"audit.draft.json",inspection.draft(plan,stage,d))
+        first=inspection.draft(plan,stage,d)
+        if plan.get("appearance"):
+            display.add_draft(d,first)
+        write(d/"audit.draft.json",first)
         print(json.dumps({"stage":sid,"folder":d.relative_to(folder).as_posix(),
                           "next":"inspection.html에서 먼저 관찰하고 audit.draft.json 작성 후 audit를 실행하세요."},
                          ensure_ascii=False))
@@ -220,7 +303,14 @@ def audit(folder):
     d=newest(folder,"assembly")
     need(d is not None and not (d/"audit.json").exists(),"감사할 미기록 조립 차수가 필요합니다.")
     data=check_run(folder,plan,lock,stage,previous,approved=False)
+    if plan.get("appearance"):
+        from .appearance import display
+        display.check(d,read(d,"audit.draft.json"))
     record=inspection.seal(plan,stage,d)
+    if plan.get("appearance"):
+        print("실제 GLB 표정·재질·경계와 재생 검사",d/"appearance/report.html")
+    if local_check(plan, stage):
+        print("관절의 늘어남·눌림과 좌우 분리 검토", d/"checks/deformation/index.html")
     from .validation.gallery import gallery
     gallery(folder,d,stage,plan,lock,data,approved=False)
     print(json.dumps({"audit":record["decision"],"mode":record["mode"],**compact(data),
@@ -242,6 +332,9 @@ def review(folder,sid):
     if inspection.required(plan,stage):
         need((d/"audit.json").is_file(),"점수 대조 전에 audit를 먼저 실행하세요.")
         inspection.confirm(plan,stage,d,notes,saving=True)
+        if plan.get("appearance"):
+            from .appearance import display
+            display.check(d,read(d,"audit.json"))
     need(notes["decision"]!="pass" or data["passed"],"수치 또는 구조 미달을 승인할 수 없습니다.")
     notes["reviewed"]=clock()
     write(d/"review.json",notes)
@@ -287,6 +380,9 @@ def status(folder,final=False):
         need(meta["review_sha256"]==last,"인계 이후 승인 내용이 바뀌었습니다.")
         verify_hashes(folder,meta["files"])
         need(set(outputs(plan))<=set(meta["files"]),"인계 파일 목록 오류")
+        if plan.get("appearance"):
+            from .appearance import run as appearance
+            appearance.delivery(folder,plan,d,meta,lock)
         result["published"]=True
     else:
         result["passed"]=not final
@@ -419,8 +515,24 @@ def publish(folder,video):
     memo+=["","[재개방과 GLB 대조]("+out.relative_to(folder).as_posix()+"/exchange.json)"]
     if plan["rig"] or plan["wardrobe"]:
         memo+=["","[관절·의상 수치와 실패 여부]("+d.relative_to(folder).as_posix()+"/checks/result.json)"]
+    if local_check(plan, stage):
+        evidence_dir = d/"checks/deformation"
+        records.extend(evidence_dir/f for f in ("index.html","summary.json","native.json","glb.json","settings.json"))
+        memo+=["","[국소 변형과 좌우 분리 검사]("+evidence_dir.relative_to(folder).as_posix()+"/index.html)"]
     records.extend(out/k for k in ("shots.json","roundtrip.json","exchange.json","reopen.json"))
     records.extend(out.glob("*.png"))
+    if plan.get("appearance"):
+        from .appearance import run as appearance
+        records.extend(appearance.files(d))
+        records.append(folder/"appearance.json")
+        if library.SELECTED in lock["inputs"]:
+            first=newest(folder,"head")
+            records.extend([first/"proportions.json",first/"proportions.html"])
+            memo.append(f'[선정한 소체의 전신 비례]({first.relative_to(folder).as_posix()}/proportions.html)')
+        proof=read(d,"audit.json").get("target_proof",{})
+        records.extend(safe(d,"target/"+k,file=True) for k in proof.get("images",{}))
+        memo.extend(["",f"[실제 GLB 외관 검사 기록]({rel}/appearance/report.html)",
+                     "지정 사용 뷰어 · "+(read(folder,"appearance.json")["target_viewer"] or "미지정 · 기준 렌더러만 확인")])
     write(folder/"README.md","\n".join(memo))
     record={"created":created,"review_sha256":signature,"scope":lock["coverage"],
             "exchange":out.relative_to(folder).as_posix(),"files":hashes(folder,records+[folder/k for k in names])}

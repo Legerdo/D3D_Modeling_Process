@@ -43,6 +43,7 @@ def template(name, fields):
 
 def initialize(args):
     name=title_name(args.name)
+    need(getattr(args,"style","neutral")=="neutral" or args.kind=="character","체형 스타일은 사람형 전용입니다.")
     day=date.today() if not args.date else datetime.strptime(args.date,"%Y%m%d").date()
     need(not args.date or len(args.date)==8,"날짜는 YYYYMMDD 형식입니다.")
     paths=[Path(n).expanduser().resolve(strict=True) for n in args.images]
@@ -51,6 +52,11 @@ def initialize(args):
     rig=args.rig if args.rig is not None else args.kind in ("character","animal")
     manifest={"version":SCHEMA,"name":name,"date":day.strftime("%Y%m%d"),"kind":args.kind,
               "rig":rig,"sources":sources,"started":clock()}
+    if rig:
+        from ..deform import contract
+        manifest["deformation"] = contract.REV
+    from ..appearance import contract as visual
+    manifest["appearance"] = visual.REV
     plan=defaults(manifest)
     safe(ROOT,"models").mkdir(exist_ok=True)
     base=name+"_"+manifest["date"]+"_Blender"
@@ -78,17 +84,29 @@ def initialize(args):
     fields={"name":name,"kind":args.kind,"time":manifest["started"],"rig":"리그 포함" if rig else "고정 모델",
             "references":"\n".join(listing),"stages":" → ".join(s["title"] for s in plan["stages"])}
     write(dest/"reference_manifest.json",manifest)
+    write(dest/"source_analysis/registration.json",
+          dict(appearance=visual.REV,manifest=sha(dest/"reference_manifest.json")))
+    inspect=visual.defaults()
+    inspect["style"]=getattr(args,"style","neutral")
+    write(dest/visual.FILE, inspect)
+    if rig:
+        write(dest / contract.FILE, contract.defaults())
     write(dest/"plan.json",plan)
     for file in ("PRODUCTION","PARTS","VALIDATION","REFERENCES"):
         rel=file+".md" if file!="REFERENCES" else "reference/README.md"
         write(dest/rel, template(file+".md", fields))
     print(json.dumps({"job":dest.relative_to(ROOT).as_posix(),"sources":sources,
-                      "next":"bases --kind "+args.kind+"로 소체를 검토하고 자료가 없으면 조사해 reference로 남기세요. docs/BASES.md, docs/QUALITY.md 참조."},ensure_ascii=False,indent=2))
+                      "next":"bases --kind "+args.kind+"로 소체를 검토하고 자료가 없으면 조사해 reference로 남기세요. appearance.json과 docs/APPEARANCE.md도 확인하세요."},ensure_ascii=False,indent=2))
     return 0
 
 
 def originals(folder):
     manifest=read(folder,"reference_manifest.json")
+    registration=safe(folder,"source_analysis/registration.json")
+    if registration.exists() or "appearance" in manifest:
+        need("appearance" in manifest and read(folder,"source_analysis/registration.json")==
+             dict(appearance=manifest["appearance"],manifest=sha(folder/"reference_manifest.json")),
+             "최초 등록한 대장과 외관 검사 버전이 다릅니다.")
     checked=set()
     for i,entry in enumerate(manifest["sources"],1):
         p=safe(folder,entry["path"],file=True)
@@ -129,7 +147,15 @@ def isolate(folder, key, rgba, config):
 
 def input_files(folder, manifest, plan):
     from ..bases import library
+    from ..deform import contract
     refs=[folder/"reference_manifest.json", folder/"plan.json", *library.assets(folder, plan, require_catalog=True)]
+    refs.extend(contract.frozen(folder, plan))
+    if "appearance" in plan:
+        from ..appearance.contract import frozen
+        refs.extend(frozen(folder, plan))
+        refs.append(safe(folder,"source_analysis/registration.json",file=True))
+    else:
+        need(not safe(folder,"appearance.json").exists(), "이전 작업에 외관 설정을 추가할 수 없습니다.")
     refs.extend(folder/src["path"] for src in manifest["sources"])
     refs.extend(folder/"masks"/(v["id"]+".png") for v in plan["views"] if v["mask"]["mode"]=="manual")
     from ..validation.functional import profiles
@@ -218,6 +244,13 @@ def lock(folder, observation=None):
     verify_hashes(folder,p["inputs"])
     from ..bases import library
     library.frozen(folder, plan, p["inputs"])
+    from ..deform import contract
+    contract.frozen(folder, plan, p["inputs"])
+    if "appearance" in plan:
+        from ..appearance.contract import frozen
+        frozen(folder, plan, p["inputs"])
+    else:
+        need(not safe(folder,"appearance.json").exists(), "과거 작업의 외관 설정 불일치")
     need(isinstance(observation,str) and len(observation.strip())>=8,"--observed에 원화·전경·방향을 확인한 내용을 적으세요.")
     out=next_folder(safe(folder,"source_analysis"),"camera-")
     call_blender("lock",folder,out)

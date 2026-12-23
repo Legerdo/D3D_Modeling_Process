@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from scripts.base import ROOT, need, safe, write
 from scripts.bases.sections import correspondence, measure, topology, unit, track_band
 from scripts.bases.tune import contacts
+from scripts.bases.laterality import supports
 
 
 STEPS = (("_025", .25), ("_050", .5), ("_075", .75), ("_100", 1.))
@@ -123,6 +124,31 @@ def sample_poses(obj, rig, tests, keys):
     return frames, motion
 
 
+def isolated_motion(body, rig, tests, bones):
+    """동일 자세에서 한쪽만 굽혀 반대쪽 지지 정점과 말단 전체의 잔류 운동을 확인한다."""
+    start = world(body)
+    groups = {g.index: g.name for g in body.vertex_groups}
+    weights = [[(groups[g.group], g.weight) for g in v.groups] for v in body.data.vertices]
+    output = {}
+    for fixed, moving, far, mask, _ in supports(start, bones, weights):
+        indices = np.flatnonzero(mask)
+        need(indices.size > 0, "반대쪽 검사 정점 없음 " + fixed)
+        maximum = max((w for i in indices for n, w in weights[i] if n in far), default=0.)
+        axis, angle = tests["bend"][moving]
+        b = rig.pose.bones[moving]
+        ori = (rig.matrix_world @ rig.data.bones[moving].matrix_local).to_quaternion()
+        b.rotation_mode = "QUATERNION"
+        b.rotation_quaternion = Quaternion(ori.inverted() @ Vector(axis), radians(angle))
+        movement = np.linalg.norm(world(body) - start, axis=1) * 1000.
+        b.rotation_quaternion = Quaternion()
+        need(movement.max() > .3, moving + " 정지 상태의 분리 검사는 무효입니다.")
+        shift = float(movement[indices].max())
+        output[fixed] = dict(moving=moving, samples=len(indices), max_weight=maximum,
+                             max_mm=round(shift, 7), passed=maximum <= 1e-6 and shift <= .01)
+    need(len(output) == 4 and np.allclose(start, world(body), atol=2e-6, rtol=0), "소체 좌우 시험 누락 또는 복귀 실패")
+    return output
+
+
 def inventory(body, rig):
     data = body.data
     groups = {g.index for g in body.vertex_groups if g.name in rig.data.bones}
@@ -146,6 +172,7 @@ def audit(folder, capture=None):
     faces = np.array([p.vertices[:] for p in body.data.polygons])
     native["topology"] = topology(faces)
     tests = exercises(bones)
+    native["isolation"] = isolated_motion(body, rig, tests, bones)
     first, native["travel_mm"] = sample_poses(body, rig, tests, native["keys"])
     xyz = first["rest"]
     native["height_m"] = round(float(np.ptp(xyz[:, 2])), 6)
@@ -159,6 +186,7 @@ def audit(folder, capture=None):
                             elbow_faces=coverage[faces].mean(axis=1) > .5, **points, **first)
     body, rig = open_body(folder / "base.glb")
     exchange = inventory(body, rig)
+    exchange["isolation"] = isolated_motion(body, rig, tests, bones)
     need(set(bones) == set(rig.data.bones.keys()) and native["triangles"] == exchange["triangles"]
          and native["keys"] == exchange["keys"], "GLB 뼈·삼각형·표정 목록 변경")
     second, exchange["travel_mm"] = sample_poses(body, rig, tests, native["keys"])
@@ -193,6 +221,8 @@ def audit(folder, capture=None):
             if (min(band["area_min"], band["width_min"]) < .8 or min(band["volume"]) < .85
                     or max(band["volume"]) > 1.2) and name not in warnings:
                 warnings.append(name)
+    for table in (native, exchange):
+        warnings.extend(k + "-isolation" for k, r in table["isolation"].items() if not r["passed"])
     return {"id": folder.name, "blender": bpy.app.version_string, "native": native, "glb": exchange,
             "angles_deg": {k: round(a, 3) for row in tests.values() for k, (_, a) in row.items()},
             "max_drift_mm": round(error * 1000, 6), "section_warnings": warnings}

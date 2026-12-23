@@ -1,5 +1,7 @@
 # 기준 메시 선택과 변형
 
+신규 사람형은 [검수 설정과 스타일](APPEARANCE.md)에서 일반 체형과 머리 변위를 구분한다. `human_female`, `human_male`, `human_child`는 같은 연결에서 애니형·반실사형·실사형으로 시작할 수 있다. 선택한 작업에는 `scripts.appearance.shape.attach`를 사용한다. 아래 기존 방식은 원형을 쓸 때 유지한다.
+
 [소체와 와이어프레임](../bases/README.md) · [원화 등록](FORMAT.md) · [조형 도구](BLENDER.md) · [시험 범위](../validation/bases.md)
 
 원화가 목표 외형과 치수를 정한다. 소체는 얼굴, 몸, 손발의 정점 연결과 가중치를 유지하며 조형하는 출발점이다. 사용자는 평소처럼 원화와 요청을 보낸다. 아래 명령과 코드 작성은 작업하는 Codex가 맡는다.
@@ -96,6 +98,8 @@ info = bind_layer(ctx, "SleeveL", max_gap_m=0.008,
 - [편집본과 GLB](09-motion.md)에 같은 시험을 수행하고 [외관 감사](09-1-audit.md)와 [인계](10-delivery.md)를 따른다. 소체만의 시험 통과가 새 모델의 승인을 대신할 수 없다.
 
 ## 5. 소체 자체의 재시험과 추가
+
+소체를 생성할 때 좌우 말단 사이에 남은 작은 가중치를 이웃 정점과 계보에 근거해 정리한다. 재시험에서는 한쪽만 돌리고 반대쪽의 이동량과 직접 영향을 측정한다. 결과는 `probe.json`의 `native.isolation`, `glb.isolation`에서 본다. [국소 변형 검사](DEFORMATION.md)에서 개인 작업의 관절 분리와 다른 외피도 별도로 확인한다.
 
 ```powershell
 python pipeline.py check-bases

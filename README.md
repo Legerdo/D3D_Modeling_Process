@@ -6,6 +6,8 @@
 
 ## 준비할 항목
 
+공정 1.4의 [실제 GLB 검수](docs/APPEARANCE.md)는 소체와 착장을 45° 간격으로 돌리고 얼굴·목, 표정과 재질을 확대해 본다. 새 조립과 인계본 진단은 Node.js·npm과 WebGL 2를 지원하는 Chrome 또는 Edge 계열 브라우저를 사용한다. Codex가 첫 준비 때 `python -B pipeline.py render-setup`과 `doctor`로 로컬 환경을 확인한다. [설치 방법](BUILD_GUIDE.md) · [검증한 범위](validation/appearance.md)
+
 1. **이미지를 생성할 수 있는 AI** — 레퍼런스를 새로 그릴 때는 [Google Flow](https://labs.google/fx/tools/flow)에서 [나노바나나 3](https://blog.google/innovation-and-ai/models-and-research/google-labs/google-flow-nano-banana-3/)를 사용하는 것을 추천한다. 준비된 사진이나 도면이 있다면 그대로 사용할 수 있다.
 2. **[Blender 5.x](https://www.blender.org/download/)** — 최신 5.x 버전을 사용해도 된다. 이 프로젝트에서 검증한 버전은 **5.2.1 LTS**다. 다른 버전에서는 아래 환경 확인 명령을 먼저 실행한다.
 3. **[Codex](https://developers.openai.com/codex/)** — 정밀 조형과 렌더링 검수를 반복하면 **ChatGPT Plus의 사용 한도가 부족할 수 있다**. 실제 소모량은 모델과 작업 규모에 따라 달라진다. [Codex 사용 한도 안내](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan)를 참고한다.
@@ -103,6 +105,14 @@ python pipeline.py doctor
 - 같은 그림 안의 확대도도 전체도와 배율을 대조한다. 구조용 구체·격자·축 표시는 완성 외형에 필요한 경우에만 남긴다.
 - 얼굴은 눈 간격과 볼·턱의 여러 폭, 사물은 렌즈나 조작부, 장비는 축과 결합부처럼 대상을 구별하는 부분을 따로 측정한다. 조립 후에는 가려진 면과 겉에서 보이는 인상을 다시 확인한다.
 - 피부나 호스가 굽을 때 생기는 홈과 틈, 띠나 슬리브의 막힌 끝과 움직일 때의 교차를 검사한다. 전체 점수가 높아도 한 부위가 기준을 벗어나면 보류한다.
+
+## 리깅 비교와 의상 물리
+
+새 리그는 손발·관절의 모서리 늘어남, 눌림, 주변 면적, 한쪽만 움직일 때 반대편이 따라오는 현상을 BLEND와 GLB에서 따로 검사한다. 최초 외관 검토 후 조립 차수의 `checks/deformation/index.html`에서 위치를 돌려 보며 확인할 수 있다. 원래 단면·부피 검사는 계속 적용한다.
+
+- [국소 변형과 전후 비교](docs/DEFORMATION.md) · `python pipeline.py strain 새작업폴더명 --compare 이전작업폴더명`으로 인계본을 바꾸지 않고 비교한다.
+- [선택형 NeDO Cloth](docs/CLOTH.md) · 천의 움직임이 필요할 때만 로컬 CPU 또는 WebGPU로 대리면을 계산한다. 기존 모델 생성과 관절 검사에는 설치할 필요가 없다.
+- [교정 전후 시험과 확인 범위](validation/deformation.md)
 
 ## 사용 환경과 결과 위치
 

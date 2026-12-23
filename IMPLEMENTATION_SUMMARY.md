@@ -5,6 +5,8 @@
 | 위치 | 역할 |
 |---|---|
 | AGENTS.md, standards/ | 프로젝트를 열었을 때의 행동, 원문 D3D 규칙과 설계·코딩·검수 기본 표준 |
+| scripts/appearance/, bases/shape_profiles/ | 신규 외관 검사, 공통 망의 머리·치수 변위, 두상 단계 비례표, 실제 GLB 외부 촬영과 재생 대조 |
+| docs/APPEARANCE.md, validation/appearance.md, templates/APPEARANCE_TRIAL.md | [작업 방법](docs/APPEARANCE.md), [시편과 호환 시험](validation/appearance.md), [기존·신규 실사용 확인표](templates/APPEARANCE_TRIAL.md) |
 | spec.md, designs.md, docs/ | 판단 기준, 단계별 제작과 실패 원인, 원화·리그·의상 계약 |
 | bases/, scripts/bases/ | [기준 소체 5종](bases/README.md), 공개 원자료의 변환, 사본 선정·고정, 위상 유지와 변형 검증 |
 | templates/ | 문서, 시점과 단계 코드 양식, 인터넷 없이 열리는 비교 화면 |
@@ -42,3 +44,12 @@
 - 선정과 배포 근거는 [목록](bases/README.md)과 [운영 절차](docs/BASES.md)에 있다. 일반형 3종은 MPFB의 사각면과 표정 키, 슈퍼히어로형 2종은 Quaternius의 경량 삼각면을 사용한다. 공용 제작 코드는 소체별 배율이나 좌표를 사용자 작업에 기본값으로 주입하지 않는다.
 - `bases`, `base`, `reference`, `check-bases`가 각각 조회, 선정 사본, 참조 근거, 배포본 재시험을 처리한다. 파일을 선택한 작업만 해당 입력과 변형 도구의 해시를 추가한다. `attach`, `refit`은 본체·표정·관절을 맞추고 `bind_layer`는 가까운 별도 외피에 가중치를 전달한다.
 - [검증 기록](validation/bases.md)에 변형 전후 실측, 발견한 결함, 보정과 한계, 재현 명령을 남겼다. 코드와 데이터는 이 저장소 아래에서만 읽으며 유지보수자의 명시적인 원자료 취득 명령만 네트워크를 사용한다.
+
+## 1.3 · 국소 변형, 이전본 대조와 원단 전달
+
+- `scripts/bases/laterality.py`는 소체 생성 중 독립 사지의 작은 교차 영향을 정리한다. `make.py`가 호출하고 `probe.py`가 편집본·GLB에서 단독 회전으로 검증한다. 공용 소체 3종의 가중치, 5종 검사와 목록 해시를 갱신했다. 잠긴 사본에는 적용하지 않는다.
+- `scripts/reference/inputs.py`와 `scripts/plan.py`가 새 리그의 변형 설정을 준비한다. `scripts/deform/`이 각 형식의 실제 모서리·인접 면·좌우 영향과 등록된 동작을 검사한다. `scripts/workflow.py`는 설정, 구현과 결과 파일을 기존 조립 차수에 묶고 검토 답변을 요구한다. 최초 관찰 뒤에 수치와 검토 화면을 안내한다.
+- `pipeline.py strain`은 과거 인계본을 수정하지 않고 재측정한다. 비교 명령은 구도와 마스크가 다르면 원화 점수 대조를 생략하고 공통된 가동 표본만 따로 표시한다.
+- `scripts/cloth/`의 선택 설치만 고정한 해석기와 가중치를 받아들인다. Blender가 장면을 추출하고 별도 Python이 계산한다. 교환과 재생을 확인한 차수만 새 캐시로 채택할 수 있다. 표시용 메시는 계산 전후 차이를 선형 스키닝의 역변환으로 옮긴다. 해석기 패키지·원단 시험·개인 작업은 저장소에 넣지 않는다.
+- [판단 근거](DESIGN_DECISIONS.md) · [사용법](docs/DEFORMATION.md) · [선택형 원단](docs/CLOTH.md) · [검증과 재현](validation/deformation.md)
+- 단위 시험 40개, 소체 5종, 분리 환경의 가중치 간섭 검출과 채택 거부, CPU·WebGPU 원단, 스킨·모프 재생 검증을 마쳤다. 신규 캐릭터에 대한 실제 개선 폭은 같은 원화와 동작을 사용해 다음 제작에서 측정한다.

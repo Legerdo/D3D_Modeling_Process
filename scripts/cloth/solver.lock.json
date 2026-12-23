@@ -1,0 +1,47 @@
+{
+  "package": "sagwl96/nedo-cloth",
+  "release": "0.4.0",
+  "commit": "5512cf1e3322c80db33124a8f38995ddf99f1625",
+  "files": {
+    "LICENSE": {
+      "bytes": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    "nedo_solver/__init__.py": {
+      "bytes": 102,
+      "sha256": "9dcfc1f56b637cd87ec102cee5554452ea0675d6ef2c9b4c5d8a423d7f8572b2"
+    },
+    "nedo_solver/config.py": {
+      "bytes": 2998,
+      "sha256": "a64ddf5dd4a6f459f9dadbe243c983c7b66470f749942bf7ef603707001a63b8"
+    },
+    "nedo_solver/cpu.py": {
+      "bytes": 32586,
+      "sha256": "c4829e7f5dd883e4403bacb42622d7651b01e5cb1e058f05670a4d74e94728bc"
+    },
+    "nedo_solver/geometry.py": {
+      "bytes": 11459,
+      "sha256": "e6527eb06bc536979b01ffd67977bace1cab59fe487951b6ba6f4a5a59f1e479"
+    },
+    "nedo_solver/gpu.py": {
+      "bytes": 38930,
+      "sha256": "f0ac03aaf3efb6b4bb68b4a1ddd4117a524670782b7fb775f49eef684b8887b4"
+    },
+    "nedo_solver/model.py": {
+      "bytes": 15217,
+      "sha256": "5a0ac21e45f1368e83e1ae6787e35e4afcb6579bd85e372fa6c4d0de1c6f93ec"
+    },
+    "nedo_solver/shaders.py": {
+      "bytes": 51806,
+      "sha256": "5ac25d61a88ef986b36b980e46c13c487a6a79c4ed5a52724b9d919640c7a740"
+    },
+    "nedo_solver/solver.py": {
+      "bytes": 6693,
+      "sha256": "2432bdd1ea12883cdab4b5c78d97865c7e232e7cbbb573d7a5595331c5a7998e"
+    },
+    "nedo_solver/weights/2026-12-05.npz": {
+      "bytes": 461316,
+      "sha256": "02213395f57d43e1cda60b6e1bd0aaddaf8114ce38886c9d3a0876b85478a4ac"
+    }
+  }
+}

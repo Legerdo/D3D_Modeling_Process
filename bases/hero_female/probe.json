@@ -9,6 +9,36 @@
     "max_influences": 4,
     "keys": [],
     "topology": "2d97aab772d9ad235263b100c2d9645c25b3d52a6af4e6355392dcb2e39d2e65",
+    "isolation": {
+      "calf_l": {
+        "moving": "calf_r",
+        "samples": 603,
+        "max_weight": 0.0,
+        "max_mm": 0.0,
+        "passed": true
+      },
+      "calf_r": {
+        "moving": "calf_l",
+        "samples": 603,
+        "max_weight": 0.0,
+        "max_mm": 0.0,
+        "passed": true
+      },
+      "lowerarm_l": {
+        "moving": "lowerarm_r",
+        "samples": 995,
+        "max_weight": 0.0,
+        "max_mm": 0.0,
+        "passed": true
+      },
+      "lowerarm_r": {
+        "moving": "lowerarm_l",
+        "samples": 995,
+        "max_weight": 0.0,
+        "max_mm": 0.0,
+        "passed": true
+      }
+    },
     "travel_mm": {
       "lowerarm_l": 610.548,
       "calf_l": 647.096,
@@ -297,6 +327,36 @@
     "bones": 65,
     "max_influences": 4,
     "keys": [],
+    "isolation": {
+      "calf_l": {
+        "moving": "calf_r",
+        "samples": 687,
+        "max_weight": 0.0,
+        "max_mm": 0.0,
+        "passed": true
+      },
+      "calf_r": {
+        "moving": "calf_l",
+        "samples": 687,
+        "max_weight": 0.0,
+        "max_mm": 0.0,
+        "passed": true
+      },
+      "lowerarm_l": {
+        "moving": "lowerarm_r",
+        "samples": 1227,
+        "max_weight": 0.0,
+        "max_mm": 0.0,
+        "passed": true
+      },
+      "lowerarm_r": {
+        "moving": "lowerarm_l",
+        "samples": 1227,
+        "max_weight": 0.0,
+        "max_mm": 0.0001201,
+        "passed": true
+      }
+    },
     "travel_mm": {
       "lowerarm_l": 610.548,
       "calf_l": 647.094,

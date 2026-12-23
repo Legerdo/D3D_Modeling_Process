@@ -1,5 +1,7 @@
 # 작업 폴더와 입력 형식
 
+신규 공정 1.4는 작업 형식 3에 [외관 검사 형식 1](APPEARANCE.md)을 포함한다. `reference_manifest.json`과 `plan.json`의 `appearance`는 정수 1이다. `source_analysis/registration.json`, `appearance.json`은 `init`으로 생성하고 `prepare`와 `lock`에서 고정한다. 구형 2·3형식은 원래 등록한 표식과 파일을 유지한다.
+
 `init`이 만드는 작업 폴더 하나가 한 작업의 기준이다. 이름이 같아도 기존 폴더의 원본과 검토 기록은 유지한다. 아래의 모양은 최종 단계까지 진행한 경우다.
 
 ```text

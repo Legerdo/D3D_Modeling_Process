@@ -14,6 +14,36 @@
       "Smile"
     ],
     "topology": "2ed8e59ff91b3382f114a8a2a380b66a9ced585d606f7b13e3f1e69b792bdc1b",
+    "isolation": {
+      "calf_l": {
+        "moving": "calf_r",
+        "samples": 1373,
+        "max_weight": 0.0,
+        "max_mm": 0.0,
+        "passed": true
+      },
+      "calf_r": {
+        "moving": "calf_l",
+        "samples": 1371,
+        "max_weight": 0.0,
+        "max_mm": 0.0,
+        "passed": true
+      },
+      "lowerarm_l": {
+        "moving": "lowerarm_r",
+        "samples": 1939,
+        "max_weight": 0.0,
+        "max_mm": 0.0,
+        "passed": true
+      },
+      "lowerarm_r": {
+        "moving": "lowerarm_l",
+        "samples": 1940,
+        "max_weight": 0.0,
+        "max_mm": 0.0,
+        "passed": true
+      }
+    },
     "travel_mm": {
       "lowerarm_l": 258.21,
       "calf_l": 438.256,
@@ -106,7 +136,7 @@
           0.99285,
           0.97066,
           0.93549,
-          0.89058
+          0.89059
         ]
       },
       "lowerarm_r": {
@@ -125,8 +155,8 @@
         "volume": [
           0.99323,
           0.97173,
-          0.93749,
-          0.89369
+          0.9375,
+          0.8937
         ]
       }
     },
@@ -327,10 +357,40 @@
       "JawOpen",
       "Smile"
     ],
+    "isolation": {
+      "calf_l": {
+        "moving": "calf_r",
+        "samples": 1549,
+        "max_weight": 0.0,
+        "max_mm": 0.0,
+        "passed": true
+      },
+      "calf_r": {
+        "moving": "calf_l",
+        "samples": 1546,
+        "max_weight": 0.0,
+        "max_mm": 0.0,
+        "passed": true
+      },
+      "lowerarm_l": {
+        "moving": "lowerarm_r",
+        "samples": 2226,
+        "max_weight": 0.0,
+        "max_mm": 0.0,
+        "passed": true
+      },
+      "lowerarm_r": {
+        "moving": "lowerarm_l",
+        "samples": 2227,
+        "max_weight": 0.0,
+        "max_mm": 0.0001333,
+        "passed": true
+      }
+    },
     "travel_mm": {
       "lowerarm_l": 258.21,
       "calf_l": 438.256,
-      "lowerarm_r": 258.211,
+      "lowerarm_r": 258.21,
       "calf_r": 438.256,
       "hand_l": 73.532,
       "hand_r": 73.532,
@@ -344,7 +404,7 @@
       "ring_02_l": 34.415,
       "ring_03_l": 11.289,
       "pinky_01_l": 23.189,
-      "pinky_02_l": 24.203,
+      "pinky_02_l": 24.202,
       "pinky_03_l": 8.693,
       "thumb_01_l": 36.396,
       "thumb_02_l": 20.99,
@@ -417,7 +477,7 @@
         "volume": [
           0.99285,
           0.97066,
-          0.93548,
+          0.93549,
           0.89058
         ]
       },
@@ -437,7 +497,7 @@
         "volume": [
           0.99323,
           0.97173,
-          0.93749,
+          0.9375,
           0.89369
         ]
       }

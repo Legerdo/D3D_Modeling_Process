@@ -14,6 +14,36 @@
       "Smile"
     ],
     "topology": "2ed8e59ff91b3382f114a8a2a380b66a9ced585d606f7b13e3f1e69b792bdc1b",
+    "isolation": {
+      "calf_l": {
+        "moving": "calf_r",
+        "samples": 1373,
+        "max_weight": 0.0,
+        "max_mm": 0.0,
+        "passed": true
+      },
+      "calf_r": {
+        "moving": "calf_l",
+        "samples": 1372,
+        "max_weight": 0.0,
+        "max_mm": 0.0,
+        "passed": true
+      },
+      "lowerarm_l": {
+        "moving": "lowerarm_r",
+        "samples": 1931,
+        "max_weight": 0.0,
+        "max_mm": 0.0,
+        "passed": true
+      },
+      "lowerarm_r": {
+        "moving": "lowerarm_l",
+        "samples": 1932,
+        "max_weight": 0.0,
+        "max_mm": 0.0,
+        "passed": true
+      }
+    },
     "travel_mm": {
       "lowerarm_l": 323.226,
       "calf_l": 533.615,
@@ -101,11 +131,11 @@
       },
       "calf_l": {
         "area_min": 0.87114,
-        "width_min": 0.8847,
+        "width_min": 0.88508,
         "volume": [
           0.99174,
-          0.96899,
-          0.93387,
+          0.969,
+          0.93388,
           0.88963
         ]
       },
@@ -121,12 +151,12 @@
       },
       "calf_r": {
         "area_min": 0.87515,
-        "width_min": 0.88536,
+        "width_min": 0.88575,
         "volume": [
           0.99196,
-          0.96972,
+          0.96973,
           0.93536,
-          0.89204
+          0.89205
         ]
       }
     },
@@ -327,6 +357,36 @@
       "JawOpen",
       "Smile"
     ],
+    "isolation": {
+      "calf_l": {
+        "moving": "calf_r",
+        "samples": 1549,
+        "max_weight": 0.0,
+        "max_mm": 0.0,
+        "passed": true
+      },
+      "calf_r": {
+        "moving": "calf_l",
+        "samples": 1548,
+        "max_weight": 0.0,
+        "max_mm": 0.0,
+        "passed": true
+      },
+      "lowerarm_l": {
+        "moving": "lowerarm_r",
+        "samples": 2219,
+        "max_weight": 0.0,
+        "max_mm": 0.0,
+        "passed": true
+      },
+      "lowerarm_r": {
+        "moving": "lowerarm_l",
+        "samples": 2220,
+        "max_weight": 0.0,
+        "max_mm": 0.0,
+        "passed": true
+      }
+    },
     "travel_mm": {
       "lowerarm_l": 323.226,
       "calf_l": 533.615,
@@ -413,12 +473,12 @@
       },
       "calf_l": {
         "area_min": 0.87114,
-        "width_min": 0.8847,
+        "width_min": 0.88509,
         "volume": [
           0.99174,
-          0.96899,
-          0.93387,
-          0.88963
+          0.969,
+          0.93388,
+          0.88964
         ]
       },
       "lowerarm_r": {
@@ -433,12 +493,12 @@
       },
       "calf_r": {
         "area_min": 0.87515,
-        "width_min": 0.88536,
+        "width_min": 0.88575,
         "volume": [
           0.99196,
-          0.96972,
+          0.96973,
           0.93536,
-          0.89204
+          0.89205
         ]
       }
     },

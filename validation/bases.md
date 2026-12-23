@@ -1,5 +1,7 @@
 # 1.2 · 기준 메시 시험 기록
 
+이 문서는 최초 소체의 시험 기록이다. 이후의 가중치 교정과 좌우 분리 검사는 [추가 검증](deformation.md)에 남겼다.
+
 2026-12-20 KST · Windows · Python 3.14.3 · Blender 5.2.1 LTS · NumPy 2.4.6 · Pillow 13.0.0
 
 [기준 메시와 파일](../bases/README.md) · [사용 절차](../docs/BASES.md) · [손가락 비교](../bases/hands.jpg) · [표정 비교](../bases/expressions.jpg)

@@ -14,6 +14,36 @@
       "Smile"
     ],
     "topology": "2ed8e59ff91b3382f114a8a2a380b66a9ced585d606f7b13e3f1e69b792bdc1b",
+    "isolation": {
+      "calf_l": {
+        "moving": "calf_r",
+        "samples": 1372,
+        "max_weight": 0.0,
+        "max_mm": 0.0,
+        "passed": true
+      },
+      "calf_r": {
+        "moving": "calf_l",
+        "samples": 1371,
+        "max_weight": 0.0,
+        "max_mm": 0.0,
+        "passed": true
+      },
+      "lowerarm_l": {
+        "moving": "lowerarm_r",
+        "samples": 1932,
+        "max_weight": 0.0,
+        "max_mm": 0.0,
+        "passed": true
+      },
+      "lowerarm_r": {
+        "moving": "lowerarm_l",
+        "samples": 1932,
+        "max_weight": 0.0,
+        "max_mm": 0.0,
+        "passed": true
+      }
+    },
     "travel_mm": {
       "lowerarm_l": 367.694,
       "calf_l": 611.93,
@@ -103,10 +133,10 @@
         "area_min": 0.83406,
         "width_min": 0.9623,
         "volume": [
-          0.98833,
+          0.98834,
           0.96194,
           0.92325,
-          0.87585
+          0.87586
         ]
       },
       "lowerarm_r": {
@@ -125,7 +155,7 @@
         "volume": [
           0.98895,
           0.96348,
-          0.92593,
+          0.92594,
           0.8798
         ]
       }
@@ -327,6 +357,36 @@
       "JawOpen",
       "Smile"
     ],
+    "isolation": {
+      "calf_l": {
+        "moving": "calf_r",
+        "samples": 1548,
+        "max_weight": 0.0,
+        "max_mm": 0.0,
+        "passed": true
+      },
+      "calf_r": {
+        "moving": "calf_l",
+        "samples": 1546,
+        "max_weight": 0.0,
+        "max_mm": 0.0,
+        "passed": true
+      },
+      "lowerarm_l": {
+        "moving": "lowerarm_r",
+        "samples": 2219,
+        "max_weight": 0.0,
+        "max_mm": 0.0,
+        "passed": true
+      },
+      "lowerarm_r": {
+        "moving": "lowerarm_l",
+        "samples": 2219,
+        "max_weight": 0.0,
+        "max_mm": 0.0002384,
+        "passed": true
+      }
+    },
     "travel_mm": {
       "lowerarm_l": 367.694,
       "calf_l": 611.931,
@@ -415,10 +475,10 @@
         "area_min": 0.83406,
         "width_min": 0.9623,
         "volume": [
-          0.98833,
+          0.98834,
           0.96194,
           0.92325,
-          0.87585
+          0.87586
         ]
       },
       "lowerarm_r": {
@@ -437,7 +497,7 @@
         "volume": [
           0.98895,
           0.96348,
-          0.92593,
+          0.92594,
           0.8798
         ]
       }

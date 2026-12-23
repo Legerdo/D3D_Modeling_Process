@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from scripts.base import ROOT, safe, read, need
 from scripts.bases.convert import mpfb, quaternius
 from scripts.bases.tune import tune
+from scripts.bases.laterality import clean_weights
 
 
 def smooth_suit(data):
@@ -60,6 +61,8 @@ def outfit(mesh, data):
 
 def rigged(data, key):
     tune(data, key)
+    edits = clean_weights(data)
+    print("반대편 가중치 교정", key, len(edits), edits, flush=True)
     smooth_suit(data)
     mesh = bpy.data.meshes.new("Surface")
     mesh.from_pydata(data.xyz.tolist(), [], data.faces.tolist())

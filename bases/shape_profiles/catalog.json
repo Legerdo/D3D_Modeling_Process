@@ -1,0 +1,357 @@
+{
+  "version": 1,
+  "topology": "2ed8e59ff91b3382f114a8a2a380b66a9ced585d606f7b13e3f1e69b792bdc1b",
+  "source": "makehumancommunity/mpfb2/232321450cb8f1090efb30dd70465c6749dc94d6/src/mpfb/data/",
+  "rig": [
+    "Root",
+    "ball_l",
+    "ball_r",
+    "calf_l",
+    "calf_r",
+    "clavicle_l",
+    "clavicle_r",
+    "foot_l",
+    "foot_r",
+    "hand_l",
+    "hand_r",
+    "head",
+    "index_01_l",
+    "index_01_r",
+    "index_02_l",
+    "index_02_r",
+    "index_03_l",
+    "index_03_r",
+    "lowerarm_l",
+    "lowerarm_r",
+    "middle_01_l",
+    "middle_01_r",
+    "middle_02_l",
+    "middle_02_r",
+    "middle_03_l",
+    "middle_03_r",
+    "neck_01",
+    "pelvis",
+    "pinky_01_l",
+    "pinky_01_r",
+    "pinky_02_l",
+    "pinky_02_r",
+    "pinky_03_l",
+    "pinky_03_r",
+    "ring_01_l",
+    "ring_01_r",
+    "ring_02_l",
+    "ring_02_r",
+    "ring_03_l",
+    "ring_03_r",
+    "spine_01",
+    "spine_02",
+    "spine_03",
+    "thigh_l",
+    "thigh_r",
+    "thumb_01_l",
+    "thumb_01_r",
+    "thumb_02_l",
+    "thumb_02_r",
+    "thumb_03_l",
+    "thumb_03_r",
+    "upperarm_l",
+    "upperarm_r"
+  ],
+  "sha256": "7f79b20c364a0cf2f4a38a1ce15b6536883bfa065a8faacd884b8ae15eebed50",
+  "targets": {
+    "anime": {
+      "name": "spamrakuen_anime_stylized_enhanced_head_only",
+      "license": "CC0-1.0",
+      "sha256": "44c1095f6455ca71b9bfdf7651e5d1382a07248bbb5951732e9edf1dd7e25fe6",
+      "archive_sha256": "5d26425ba1266218e453e2f378fc432706554180a1fd1c6d1af0a6395d8f8c29",
+      "url": "https://files2.makehumancommunity.org/asset_packs/cartoon01/cartoon01_cc0.zip"
+    },
+    "toon": {
+      "name": "spamrakuen_toon_eyes_and_slim_body_head_only",
+      "license": "CC0-1.0",
+      "sha256": "583b29527104df32271b9d0c510a2bd80261d5ecb950acc88146bbf07edfcf8e",
+      "archive_sha256": "5d26425ba1266218e453e2f378fc432706554180a1fd1c6d1af0a6395d8f8c29",
+      "url": "https://files2.makehumancommunity.org/asset_packs/cartoon01/cartoon01_cc0.zip"
+    },
+    "lowerarm-length-decr": {
+      "name": "arms/measure-lowerarm-length-decr",
+      "license": "CC0-1.0",
+      "sha256": "c857fd28b3d828de76519d7c137556a3c8bfbf4b3f526f437dd569d8da651176",
+      "archive_sha256": "c2ebdaf38b9fedc6db399039d95303adc6bc7614f007416f4ace0b573ecfd4c2",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/232321450cb8f1090efb30dd70465c6749dc94d6/src/mpfb/data/targets/arms/measure-lowerarm-length-decr.target.gz"
+    },
+    "lowerarm-length-incr": {
+      "name": "arms/measure-lowerarm-length-incr",
+      "license": "CC0-1.0",
+      "sha256": "e39820682d2eb34ffa7b550ad28a26d46b9540ae1c1e3890c85da5836c00cd2a",
+      "archive_sha256": "d725e5b7a35dad30a2a68fae52ea0efad72ed8ac77b186409a2cdc59d3e2368d",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/232321450cb8f1090efb30dd70465c6749dc94d6/src/mpfb/data/targets/arms/measure-lowerarm-length-incr.target.gz"
+    },
+    "upperarm-circ-decr": {
+      "name": "arms/measure-upperarm-circ-decr",
+      "license": "CC0-1.0",
+      "sha256": "8f6ba849442be194721f1dbaa3c8f61d5d384958dbd65790722d095425230b98",
+      "archive_sha256": "0f915952a09af9e7fc534c753dc5d57076425d459bf3771afcf56d8f64fb78b1",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/232321450cb8f1090efb30dd70465c6749dc94d6/src/mpfb/data/targets/arms/measure-upperarm-circ-decr.target.gz"
+    },
+    "upperarm-circ-incr": {
+      "name": "arms/measure-upperarm-circ-incr",
+      "license": "CC0-1.0",
+      "sha256": "1f746c4b10f59d1fcfb3805e8567bcd485f9c0e8778e0f19e2bf0c2f436c403d",
+      "archive_sha256": "fb7eafc4c8887700b7091a1bbdf402e47c768f4589e1cf50bc2976e6379f406f",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/232321450cb8f1090efb30dd70465c6749dc94d6/src/mpfb/data/targets/arms/measure-upperarm-circ-incr.target.gz"
+    },
+    "upperarm-length-decr": {
+      "name": "arms/measure-upperarm-length-decr",
+      "license": "CC0-1.0",
+      "sha256": "ae6b85b15ff05b4cb8160a7926e1d39d7f7898780a57f9afca32ee14a9bca85b",
+      "archive_sha256": "8f9b7a3494ce54b7560c10cf2ae5b350752a56c6918e28230b9035d43b139afc",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/232321450cb8f1090efb30dd70465c6749dc94d6/src/mpfb/data/targets/arms/measure-upperarm-length-decr.target.gz"
+    },
+    "upperarm-length-incr": {
+      "name": "arms/measure-upperarm-length-incr",
+      "license": "CC0-1.0",
+      "sha256": "59cb73996d27fdd7d23e50386ea6a1b2b8b4589b03e8df11dbfc9fd9f19b1484",
+      "archive_sha256": "72890d3448778f6d25e3c9abd540582ad36598a832c28fd0b1e16073b1b3f962",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/232321450cb8f1090efb30dd70465c6749dc94d6/src/mpfb/data/targets/arms/measure-upperarm-length-incr.target.gz"
+    },
+    "ankle-circ-decr": {
+      "name": "feet/measure-ankle-circ-decr",
+      "license": "CC0-1.0",
+      "sha256": "f94aa66371e38c834ab69baa5987829e55240f8525e2b538bc2e62578752b918",
+      "archive_sha256": "f290cd8bcc65583050108008eb4b009b86741ced6000eb5f96f3dd1e61cb735d",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/232321450cb8f1090efb30dd70465c6749dc94d6/src/mpfb/data/targets/feet/measure-ankle-circ-decr.target.gz"
+    },
+    "ankle-circ-incr": {
+      "name": "feet/measure-ankle-circ-incr",
+      "license": "CC0-1.0",
+      "sha256": "55d7ffc55d5830adaa943d7fb5a422ac3ff344c94e0ac1880edb94f6a42f2e4e",
+      "archive_sha256": "b32190489fe472e0cd72b4c569ce231641ca231b2aeb362307832dfcfad635cd",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/232321450cb8f1090efb30dd70465c6749dc94d6/src/mpfb/data/targets/feet/measure-ankle-circ-incr.target.gz"
+    },
+    "wrist-circ-decr": {
+      "name": "hands/measure-wrist-circ-decr",
+      "license": "CC0-1.0",
+      "sha256": "f5f3f8e9ebe03227c1ac25542464a2ae9d6be9e952fb323f0ba344b74d35dc12",
+      "archive_sha256": "3b6cbb6d8e4854c3d09fccc527174b02be1f32e8400cd7c7157361038d3cce21",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/232321450cb8f1090efb30dd70465c6749dc94d6/src/mpfb/data/targets/hands/measure-wrist-circ-decr.target.gz"
+    },
+    "wrist-circ-incr": {
+      "name": "hands/measure-wrist-circ-incr",
+      "license": "CC0-1.0",
+      "sha256": "79484f20c91b838d7c2bb46341139c2364240cc0362dcaae0c3b287f88d523ab",
+      "archive_sha256": "a765624157b4e061a62fc2e02b44b0021c38246fce5cb54bff4b3cfb2e67d42d",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/232321450cb8f1090efb30dd70465c6749dc94d6/src/mpfb/data/targets/hands/measure-wrist-circ-incr.target.gz"
+    },
+    "calf-circ-decr": {
+      "name": "legs/measure-calf-circ-decr",
+      "license": "CC0-1.0",
+      "sha256": "02fbf0ec14250766b7146eaef52fab692f77fe197c34e57fbfbfbc5bd9d5ec5d",
+      "archive_sha256": "1781b4f0b61f1b92cd5b666aef189dc2ec42dcba43d57c23d707bda2b0c77edf",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/232321450cb8f1090efb30dd70465c6749dc94d6/src/mpfb/data/targets/legs/measure-calf-circ-decr.target.gz"
+    },
+    "calf-circ-incr": {
+      "name": "legs/measure-calf-circ-incr",
+      "license": "CC0-1.0",
+      "sha256": "757aeea2c78392c30cb1888dddd1e2a591350395f667581a4139179c970ad648",
+      "archive_sha256": "f8501849f3d41a66d80dced86c6a50f30064e657fb86cac203f2584450fd5eda",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/232321450cb8f1090efb30dd70465c6749dc94d6/src/mpfb/data/targets/legs/measure-calf-circ-incr.target.gz"
+    },
+    "knee-circ-decr": {
+      "name": "legs/measure-knee-circ-decr",
+      "license": "CC0-1.0",
+      "sha256": "18d4bf44fd78622b75e6c0d0a39ff564e2e70ecca146547d3fbf8c31475fb03d",
+      "archive_sha256": "e45e39a0bce7e85cee0c094cf28e320924b5e3e8efa5fdbfe36247a6300027b9",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/232321450cb8f1090efb30dd70465c6749dc94d6/src/mpfb/data/targets/legs/measure-knee-circ-decr.target.gz"
+    },
+    "knee-circ-incr": {
+      "name": "legs/measure-knee-circ-incr",
+      "license": "CC0-1.0",
+      "sha256": "287ff1b1aaa82785d2a90aea9ae7ca9a1230343eb609e54a703cf1e3ef72877b",
+      "archive_sha256": "339b3926727806b77f82039749d6e2d01a8c737778d08d9dd159963b055898b6",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/232321450cb8f1090efb30dd70465c6749dc94d6/src/mpfb/data/targets/legs/measure-knee-circ-incr.target.gz"
+    },
+    "lowerleg-height-decr": {
+      "name": "legs/measure-lowerleg-height-decr",
+      "license": "CC0-1.0",
+      "sha256": "0fca6eb456e7d96f9d6334d7d2351ef3a411777c509d55a7b6385f964e118660",
+      "archive_sha256": "f9dfdad1d34966804da611eeccad4aace5e03fec3006eef58ba40148a1a93054",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/232321450cb8f1090efb30dd70465c6749dc94d6/src/mpfb/data/targets/legs/measure-lowerleg-height-decr.target.gz"
+    },
+    "lowerleg-height-incr": {
+      "name": "legs/measure-lowerleg-height-incr",
+      "license": "CC0-1.0",
+      "sha256": "2f4610d165285578afb60382e4788094655c9bafddf1fb50fc533f19fcb75475",
+      "archive_sha256": "82a085a996d2c5a7fd9e44e0333801127992edee9aae7fdac5f17e1f6522a635",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/232321450cb8f1090efb30dd70465c6749dc94d6/src/mpfb/data/targets/legs/measure-lowerleg-height-incr.target.gz"
+    },
+    "thigh-circ-decr": {
+      "name": "legs/measure-thigh-circ-decr",
+      "license": "CC0-1.0",
+      "sha256": "741d0d267786ac564d618f8978b9f611af401bf23042453f2164be9be7df8aee",
+      "archive_sha256": "c2d3443faab27d443dc7396e118837ea1da587bb81875fa8cdc20dc7721d62bd",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/232321450cb8f1090efb30dd70465c6749dc94d6/src/mpfb/data/targets/legs/measure-thigh-circ-decr.target.gz"
+    },
+    "thigh-circ-incr": {
+      "name": "legs/measure-thigh-circ-incr",
+      "license": "CC0-1.0",
+      "sha256": "fd26c65fed778940f65ea525b1f412bae3b846c1b9735cbb7e1643061b1c385f",
+      "archive_sha256": "4647cb6dae7ed984712e81c5b394cfa545ca6a27d938903ba6cca1b410450cc1",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/232321450cb8f1090efb30dd70465c6749dc94d6/src/mpfb/data/targets/legs/measure-thigh-circ-incr.target.gz"
+    },
+    "upperleg-height-decr": {
+      "name": "legs/measure-upperleg-height-decr",
+      "license": "CC0-1.0",
+      "sha256": "c51c810ae2aa8cc448816f4b59624686c13e2fbde52644e26e6d07661094cd85",
+      "archive_sha256": "a0a5390594d3f33fc9f3688af6323e50fbe358bcb46ca5363f24b3fcdea23d07",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/232321450cb8f1090efb30dd70465c6749dc94d6/src/mpfb/data/targets/legs/measure-upperleg-height-decr.target.gz"
+    },
+    "upperleg-height-incr": {
+      "name": "legs/measure-upperleg-height-incr",
+      "license": "CC0-1.0",
+      "sha256": "5659cc5dbf3a26b986ef137611373798e5dbe952c7c1459db37ae42f2845d8da",
+      "archive_sha256": "97b2de6960da43cdcce12d5139db868d96764faba6c8ba454635789b423d8180",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/232321450cb8f1090efb30dd70465c6749dc94d6/src/mpfb/data/targets/legs/measure-upperleg-height-incr.target.gz"
+    },
+    "neck-circ-decr": {
+      "name": "neck/measure-neck-circ-decr",
+      "license": "CC0-1.0",
+      "sha256": "cd3bba63e86e8e2eda103d0bf9376730c386993a06a3f21ddf8eee9e18de06bf",
+      "archive_sha256": "dd21174568f6b9c5914cf7978ab046cd15425f5d5feb853fa281c39c2a59c21d",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/232321450cb8f1090efb30dd70465c6749dc94d6/src/mpfb/data/targets/neck/measure-neck-circ-decr.target.gz"
+    },
+    "neck-circ-incr": {
+      "name": "neck/measure-neck-circ-incr",
+      "license": "CC0-1.0",
+      "sha256": "b3392c26a2e86ade614c0d479502e3ee06663ba353391e9aac09a972f4bf308f",
+      "archive_sha256": "17c6cd87a9de589706ea5fc3047aead3e28d1d7ffdd13788ef7546cdb7df741e",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/232321450cb8f1090efb30dd70465c6749dc94d6/src/mpfb/data/targets/neck/measure-neck-circ-incr.target.gz"
+    },
+    "neck-height-decr": {
+      "name": "neck/measure-neck-height-decr",
+      "license": "CC0-1.0",
+      "sha256": "88e6b2895d5f540b971dc87ad1663c4ceb74276ec1b267ed138f1eb5aa8686ca",
+      "archive_sha256": "a52bc3df37722ffb1cb4b9ab5e57a0d760d8ff3fc8c32047c79dac291b82ae6b",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/232321450cb8f1090efb30dd70465c6749dc94d6/src/mpfb/data/targets/neck/measure-neck-height-decr.target.gz"
+    },
+    "neck-height-incr": {
+      "name": "neck/measure-neck-height-incr",
+      "license": "CC0-1.0",
+      "sha256": "d6037ea94351669531dc6bfe75e0c9475df88618e98cdfa298bc1d4a4b5a33dd",
+      "archive_sha256": "a8a742d8752e29df405aa92c06be6288c8de28aa68e5a5a6e051fa863d4da0af",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/232321450cb8f1090efb30dd70465c6749dc94d6/src/mpfb/data/targets/neck/measure-neck-height-incr.target.gz"
+    },
+    "bust-circ-decr": {
+      "name": "torso/measure-bust-circ-decr",
+      "license": "CC0-1.0",
+      "sha256": "21de0ff456445de9844ed3aa97fb6a08c38d0d73c7104ada4f26b12c018c6e0d",
+      "archive_sha256": "459c9bf4e043669490be8e7d37ea4679397d7b72662f85c2678881552dc2c320",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/232321450cb8f1090efb30dd70465c6749dc94d6/src/mpfb/data/targets/torso/measure-bust-circ-decr.target.gz"
+    },
+    "bust-circ-incr": {
+      "name": "torso/measure-bust-circ-incr",
+      "license": "CC0-1.0",
+      "sha256": "96dfb56dbecc2b76d8dae0053a3c0642ada20de828e16a99d8985be19121ec0b",
+      "archive_sha256": "d80557578cb087287e299025e1c4aa60d9b119fb8ab003d42e34bba0d01c92ff",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/232321450cb8f1090efb30dd70465c6749dc94d6/src/mpfb/data/targets/torso/measure-bust-circ-incr.target.gz"
+    },
+    "frontchest-dist-decr": {
+      "name": "torso/measure-frontchest-dist-decr",
+      "license": "CC0-1.0",
+      "sha256": "de0c284c5381fbe7af1b1a1e510f194ca9465a8c9b51c107f7c7a0ea4671cb5f",
+      "archive_sha256": "b6cfd865acd24d41bfe15c4883d586d56fae3aade5c4931c95e09916ade2ee13",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/232321450cb8f1090efb30dd70465c6749dc94d6/src/mpfb/data/targets/torso/measure-frontchest-dist-decr.target.gz"
+    },
+    "frontchest-dist-incr": {
+      "name": "torso/measure-frontchest-dist-incr",
+      "license": "CC0-1.0",
+      "sha256": "1558163d1eb25d863b442836c606558ce40ea0deb0ca848fb3295cd7a9d279ce",
+      "archive_sha256": "7ce12290327713c57be5261e6b400535e44a1ee3d4ecc4caa90e504fb837614b",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/232321450cb8f1090efb30dd70465c6749dc94d6/src/mpfb/data/targets/torso/measure-frontchest-dist-incr.target.gz"
+    },
+    "hips-circ-decr": {
+      "name": "torso/measure-hips-circ-decr",
+      "license": "CC0-1.0",
+      "sha256": "3ac213d3c93eb9f6daa11126aa5aeaa83af61b63e9f26891445c001d3c03efde",
+      "archive_sha256": "326177958c09515f4c3612e270eb4a9e7670289a6c5de3a2c6ca6557aafd3c7b",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/232321450cb8f1090efb30dd70465c6749dc94d6/src/mpfb/data/targets/torso/measure-hips-circ-decr.target.gz"
+    },
+    "hips-circ-incr": {
+      "name": "torso/measure-hips-circ-incr",
+      "license": "CC0-1.0",
+      "sha256": "379986cd3c0a441599bb69782e2a621d7c5f4a8f6bb400dbc9ead71aae73d833",
+      "archive_sha256": "fe642001634d6c63080e0d75d8d835aeb406f04ee8e7ec3eaf7a6f085c8dd9db",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/232321450cb8f1090efb30dd70465c6749dc94d6/src/mpfb/data/targets/torso/measure-hips-circ-incr.target.gz"
+    },
+    "napetowaist-dist-decr": {
+      "name": "torso/measure-napetowaist-dist-decr",
+      "license": "CC0-1.0",
+      "sha256": "375220b55b09108570ecf330941e6ee56981f72112537d2fbdd148bf0213b612",
+      "archive_sha256": "28d34163dd8aae0cb89e1c5b1837ffc4b1e91c31f29d0f1a6efb4ef1ea6341f7",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/232321450cb8f1090efb30dd70465c6749dc94d6/src/mpfb/data/targets/torso/measure-napetowaist-dist-decr.target.gz"
+    },
+    "napetowaist-dist-incr": {
+      "name": "torso/measure-napetowaist-dist-incr",
+      "license": "CC0-1.0",
+      "sha256": "0a0d2655631a9baec88e732d5f0dc9225a6bcecc14beebf08f054b8a56948d68",
+      "archive_sha256": "165dc185743f8a782fd72c9e78f8ec8f7253587aae60728c8117cf9e0cc84bbf",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/232321450cb8f1090efb30dd70465c6749dc94d6/src/mpfb/data/targets/torso/measure-napetowaist-dist-incr.target.gz"
+    },
+    "shoulder-dist-decr": {
+      "name": "torso/measure-shoulder-dist-decr",
+      "license": "CC0-1.0",
+      "sha256": "3b59a8618438b374b6f86e677ea9ff0d59def5781537e1201c5950cc94817dba",
+      "archive_sha256": "6eef8cfafd4021579645565040f14113b5156d6c1d9069d39c76b732527a1709",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/232321450cb8f1090efb30dd70465c6749dc94d6/src/mpfb/data/targets/torso/measure-shoulder-dist-decr.target.gz"
+    },
+    "shoulder-dist-incr": {
+      "name": "torso/measure-shoulder-dist-incr",
+      "license": "CC0-1.0",
+      "sha256": "a38c8e5380a2d6e6ccb4ef535406598a0c140576cfca871b33344cc1ea347a96",
+      "archive_sha256": "d9508362063fee6f697bee2d7204cb6a799d9711fb2436f93f781242a104494f",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/232321450cb8f1090efb30dd70465c6749dc94d6/src/mpfb/data/targets/torso/measure-shoulder-dist-incr.target.gz"
+    },
+    "underbust-circ-decr": {
+      "name": "torso/measure-underbust-circ-decr",
+      "license": "CC0-1.0",
+      "sha256": "b9a1f37b0c0c5e87e293f3299515fffea408701c9ec6c3be16e87e508ebb0435",
+      "archive_sha256": "28a34f1d3e455e8ca72764c5d4e6d936ca67c7fd2f3fb37c2affe04639460e7e",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/232321450cb8f1090efb30dd70465c6749dc94d6/src/mpfb/data/targets/torso/measure-underbust-circ-decr.target.gz"
+    },
+    "underbust-circ-incr": {
+      "name": "torso/measure-underbust-circ-incr",
+      "license": "CC0-1.0",
+      "sha256": "e8918fe2fa6105bd0ee8e049be90346513256359a1d69a595572b42dcdf8c18b",
+      "archive_sha256": "6d1e86d9a86744f2ee4adb5f2791a27f8f397e621c181aaada47c45aa3bc6dc0",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/232321450cb8f1090efb30dd70465c6749dc94d6/src/mpfb/data/targets/torso/measure-underbust-circ-incr.target.gz"
+    },
+    "waist-circ-decr": {
+      "name": "torso/measure-waist-circ-decr",
+      "license": "CC0-1.0",
+      "sha256": "e0c8bd8894e44a704627650a5023faa8a8b78e9ab365b20143ec7a9aee31985a",
+      "archive_sha256": "be10c1d44a229f1faf302f7d51f45a0146e70a1912d3f9022c0ce5a3761ebb88",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/232321450cb8f1090efb30dd70465c6749dc94d6/src/mpfb/data/targets/torso/measure-waist-circ-decr.target.gz"
+    },
+    "waist-circ-incr": {
+      "name": "torso/measure-waist-circ-incr",
+      "license": "CC0-1.0",
+      "sha256": "fc622241d5a985bdec45afae004c23828fda0ea493c4ab377f356a1ebfe3298b",
+      "archive_sha256": "dcbca91a872f64c9015ecc3473a6769e2ccbb2ad551dce1a7692d277a88d39a1",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/232321450cb8f1090efb30dd70465c6749dc94d6/src/mpfb/data/targets/torso/measure-waist-circ-incr.target.gz"
+    },
+    "waisttohip-dist-decr": {
+      "name": "torso/measure-waisttohip-dist-decr",
+      "license": "CC0-1.0",
+      "sha256": "c3380caede1be1aa91d5c2c065415e0558dd532b27ad19c693a9147ac7459637",
+      "archive_sha256": "269183d8f2711c2072c956a183c7b79c03efe73c311aa66a2dff5c1cee4ca395",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/232321450cb8f1090efb30dd70465c6749dc94d6/src/mpfb/data/targets/torso/measure-waisttohip-dist-decr.target.gz"
+    },
+    "waisttohip-dist-incr": {
+      "name": "torso/measure-waisttohip-dist-incr",
+      "license": "CC0-1.0",
+      "sha256": "155647c25b1209d677989945e56a6e43daf98279124ae59696fbaa0544f1469d",
+      "archive_sha256": "ece019b645530a37b8ea000c1a1e12d90449340155ab4919271117674ab60b28",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/mpfb2/232321450cb8f1090efb30dd70465c6749dc94d6/src/mpfb/data/targets/torso/measure-waisttohip-dist-incr.target.gz"
+    }
+  }
+}

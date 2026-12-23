@@ -1,5 +1,7 @@
 # Blender에서 부품을 만드는 법
 
+새 작업에 일반 사람형의 치수나 머리 변위를 지정했다면 [체형 적용 예](APPEARANCE.md)를 따른다. `source/head.py`에서 `from scripts.appearance.shape import attach`로 불러와 `attach(ctx, __file__)`를 한 번 실행한다. 이후 부품을 추가한 뒤 강체와 표정을 다시 확인한다.
+
 [제작 사양](../spec.md)에 맞춰 조형 전에 [작업 폴더와 계획](FORMAT.md)을 먼저 준비한다. 실제 부품은 해당 작업의 `source/<단계>.py`에 작성한다. `prepare`는 비어 있는 파일에만 [기본 함수](../templates/stage.py)를 넣는다. 자동으로 캐릭터 형상을 추정하는 프로그램은 포함하지 않는다.
 
 ## 호출 구조

@@ -6,6 +6,8 @@
 
 ## What you need
 
+Process 1.4 adds a [local GLB inspection](docs/APPEARANCE.md) with paired 45° views, face and neck close-ups, morph checks and before-and-after comparisons. For new final assemblies and optional diagnostics of existing deliveries, use Node.js, npm and a WebGL 2 browser such as Chrome or Edge. Codex runs `python -B pipeline.py render-setup` for the project and checks `appearance.ready` in `doctor`. Existing approvals keep their original verification path. See the [setup guide](BUILD_GUIDE.md) and [validation record](validation/appearance.md).
+
 1. **An AI image generator** — To create new references, we recommend [Nano Banana 3](https://blog.google/innovation-and-ai/models-and-research/google-labs/google-flow-nano-banana-3/) in [Google Flow](https://labs.google/fx/tools/flow). You can also use photos or drawings you already have.
 2. **[Blender 5.x](https://www.blender.org/download/)** — You can use the latest 5.x release. We tested **5.2.1 LTS** with this project. For other versions, run the environment check below first.
 3. **[Codex](https://developers.openai.com/codex/)** — Detailed modeling and repeated render reviews **may exceed your ChatGPT Plus usage allowance**. Usage depends on the model and the scope of the task. See [Codex usage limits](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan).
@@ -103,6 +105,14 @@ Approval requires a foreground IoU of at least 95% for the primary front view an
 - Codex checks the scale of each close-up against the full view, even on the same sheet. Joint markers, grids, and axes appear in the final model only when the design calls for them.
 - Local measurements cover defining features such as eye spacing, cheek and jaw widths, lenses, controls, and mechanical joints. After assembly, Codex checks hidden surfaces and the overall appearance again.
 - Checks cover grooves and gaps in bending skin or hoses, blocked ends on bands or sleeves, and intersections during motion. A failed local check puts approval on hold even when the overall score is high.
+
+## Rig comparisons and optional cloth simulation
+
+New rigged jobs measure local edge stretch, compression, area changes and unwanted movement on the opposite side in both the editable BLEND and the reimported GLB. The cross-section and volume checks still apply. After the initial visual review, open `checks/deformation/index.html` in the assembly revision to inspect the affected regions.
+
+- [Compare two deliveries](docs/DEFORMATION.md) with `python pipeline.py strain NewJob --compare EarlierJob`. The command leaves both models intact.
+- [Optional NeDO Cloth integration](docs/CLOTH.md) runs a proxy garment locally on CPU or WebGPU. Ordinary modeling and rig checks require no extra solver installation.
+- [Validation results and limits](validation/deformation.md)
 
 ## Runtime and output location
 

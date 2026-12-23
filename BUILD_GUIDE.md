@@ -2,9 +2,13 @@
 
 ## 복사 범위
 
+공정 사용법과 시험 결과는 [외관 검수 안내](docs/APPEARANCE.md), [구현 로드맵](audit_roadmap.md), [기술 검증 기록](validation/appearance.md)에서 확인한다. `output/`의 PDF와 HTML은 별도로 보관하는 로컬 열람 자료다. 공정 설치와 검증에는 필요하지 않다.
+
 `D3D_Modeling_Process` 안의 문서, `standards/`, `docs/`, `scripts/`, `bases/`, `templates/`, `tests/`, `validation/`, `pipeline.py`, `requirements.txt`, `.gitignore`와 비어 있는 `models/`를 함께 옮긴다. `models/`가 없어도 새 작업을 만들 때 생성한다. 사용 후 공정만 다시 복사할 때는 `.work/`, `__pycache__/`, 기존 `models/` 아래의 작업 폴더를 뺀다. 작업을 이어가는 경우에는 해당 모델 폴더를 모든 하위 파일과 함께 복사한다.
 
 ## 도구 확인
+
+새 작업의 최종 조립과 인계본 진단에는 [실제 GLB 검수](docs/APPEARANCE.md)가 포함된다. 일반 환경의 `ready`와 별도로 `appearance.ready`를 확인한다. 로컬 Node.js와 npm, WebGL 2가 되는 Chrome·Edge 등 Chromium 계열 브라우저를 사용한다. 확인한 조합은 Windows, Node.js 24.22.1, Chrome 159.0.8154.113, ANGLE D3D11이다. 고정한 모듈·렌더러 자료는 [프로젝트용 목록](scripts/appearance/package-lock.json)에 있다. 특정 브라우저 버전을 전역으로 강제하지 않는다.
 
 - 일반 Python 3.11 이상을 사용한다. 시험 환경은 Windows, Python 3.14와 Blender 5.2.1이다. 일반 Python에서 bpy를 설치할 필요가 없다. Blender는 자체 Python과 NumPy를 사용한다.
 - 이미지 작업은 [고정 버전 목록](requirements.txt)을 따른다. 현재 Python에서 사용할 수 없으면 아래 setup으로 프로젝트 안에 설치한다. 네트워크가 없는 곳은 대상 Python과 운영체제에 맞는 두 패키지의 wheel을 준비한다.
@@ -14,12 +18,24 @@
 ```powershell
 python pipeline.py doctor
 python pipeline.py setup
+python -B pipeline.py render-setup
 python pipeline.py doctor
 ```
 
 환경에서 이미 정상적으로 불러오는 경우 setup을 생략할 수 있다. 오프라인 설치는 `python pipeline.py setup --wheels "wheel 폴더"`다. Blender 실행 파일을 자동으로 찾지 못하면 현재 세션에만 `$env:D3D_BLENDER = "Blender 실행 파일의 전체 경로"`를 지정한다. 다른 위치에서 명령을 호출할 때는 pipeline.py의 경로를 명시한다. 원본 이미지는 호출 위치를 기준으로 해석하고, 결과는 도구를 복사한 프로젝트에만 만든다.
 
+### 외부 렌더러 준비와 재현
+
+- 담당 Codex가 `appearance.ready`가 거짓이면 사유를 확인한다. 설치 시 프로젝트 안의 `.work/appearance-engine/`에 잠금 목록과 일치하는 모듈을 npm ci로 설치한다. 설치 스크립트와 전역 설치는 사용하지 않는다. 조명용 표는 고정 해시를 대조하고 스튜디오 HDR은 코드로 생성한다. 이후 모델 검사에는 네트워크가 필요 없다.
+- 오프라인으로 옮길 때는 설치된 쪽의 `.work/appearance-engine/npm-cache/`와 `current.json`이 가리키는 설치 폴더의 `lut.png`를 한 준비 폴더에 담는다. `python -B pipeline.py render-setup --offline "준비 폴더"`로 그 안의 캐시를 복사해 설치한다. 다른 운영체제·Node.js·잠금 목록의 조합은 다시 점검한다.
+- 자동 탐색이 되지 않으면 현재 세션의 `D3D_BROWSER`에 실행 파일 경로를 지정한다. `D3D_RENDER_BACKEND` 값은 `default`가 기본이며 `d3d11`, `vulkan`, `swiftshader`를 명시할 수 있다. 실제 장치와 일치해야 한다. 새 환경에서 작성한 자료와 과거 환경의 촬영 결과를 섞지 않는다. 손상된 로컬 설치는 `render-setup`으로 새 번호에 다시 준비한다.
+- `verify`는 저장된 결과가 고정된 이후 바뀌었는지 확인한다. 브라우저를 다시 띄우지 않는다. 최초 관찰과 실사용 뷰어 대조는 [감사 절차](docs/09-1-audit.md)를 따른다.
+
 ## 실제 작업
+
+기존 인계본은 `python -B pipeline.py inspect-glb 기존ID`, 같은 카메라로 전후를 보려면 `python -B pipeline.py inspect-glb 새ID --compare 기존ID`를 사용한다. 의상 없는 작업은 회전을 한 번만 촬영한다. 관절 변형 전후는 `python -B pipeline.py strain 새ID --compare 기존ID`로 대조한다. [전후 비교 기준](docs/DEFORMATION.md)을 참조한다.
+
+선택한 원단만 물리 계산할 때는 [NeDO Cloth 안내](docs/CLOTH.md)를 따른다. CPU는 `python -B pipeline.py cloth-setup`, GPU 후보까지 설치하려면 `python -B pipeline.py cloth-setup --webgpu`를 실행한다. `python -B pipeline.py cloth-test --device webgpu`로 실제 장치에서 확인한다. 장치를 생략하면 CPU를 사용한다. 기본 `doctor`는 선택 솔버의 동작을 보증하지 않는다.
 
 아래의 이름·날짜·파일은 자리표시자다. 작업명은 문자·숫자·공백·밑줄·하이픈·마침표를 사용할 수 있다. 작업 ID는 init이 출력한 값으로 설정한다. PNG, JPEG, WebP, BMP, TIFF의 단일 정지 이미지를 받는다. 동일한 파일을 여러 원본으로 중복 등록하지 않는다.
 
@@ -29,6 +45,8 @@ $job = "대상명_YYYYMMDD_Blender"
 ```
 
 유형은 character, animal, prop, custom이다. 앞 두 유형은 기본적으로 리그를 만든다. `--rig` 또는 `--no-rig`로 초기 계획을 정한다. 첫 제작일을 정할 근거가 있으면 `--date YYYYMMDD`를 준다. 중복 작업에는 `_02`처럼 새 번호가 붙는다.
+
+일반 사람형인 경우 `init`에 `--style anime`, `--style semi_real`, `--style realistic` 중 하나를 줄 수 있다. 기본값은 `neutral`이다. `python -B pipeline.py shapes`의 체형 목록을 확인한다. `appearance.json`에서 표시 부품·접지·위험 구간과 복합 자세, 의도한 틈을 지정하고 [체형 적용 경로](docs/APPEARANCE.md)를 사용한다.
 
 [소체 목록과 와이어프레임](bases/README.md)을 먼저 확인한다. 사람형에 맞는 후보가 있으면 아래처럼 사본을 하나 선택한다. 작업을 시작한 Codex가 원화에 따라 ID와 선정 이유를 정한다. 다른 유형과 후보가 없는 경우의 조사·기록, 선택한 메시의 실제 조형 방법은 [소체 사용법](docs/BASES.md)을 따른다.
 

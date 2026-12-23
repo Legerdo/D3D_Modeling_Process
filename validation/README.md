@@ -1,5 +1,9 @@
 # 분리 및 재현 검증 기록
 
+[공정 1.4 · GLB 외관 검수와 사람형 조형 시험](appearance.md) · [실사용 확인표](../templates/APPEARANCE_TRIAL.md)
+
+[국소 변형·좌우 분리·NeDO Cloth 추가 검증](deformation.md) · 아래는 최초 분리 당시의 기록이다.
+
 2026-12-19 KST · Windows · Python 3.14.3 · Blender 5.2.1 LTS · NumPy 2.4.6 · Pillow 13.0.0
 
 [기존 자료 대조](compatibility.json)와 [독립 실행 기록](run.json)은 확인한 값만 보관한다. 기존 프로젝트 이름, 인물·작품명과 로컬 경로, 그림, 제작 소스와 결과 모델은 이식용 프로젝트에 포함하지 않는다. `tests/`에는 다른 프로젝트가 없어도 실행할 수 있는 별도 기하 시험이 있다.

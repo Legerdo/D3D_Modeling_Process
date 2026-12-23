@@ -12,12 +12,21 @@ def parser():
     p = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     sub = p.add_subparsers(dest="action", required=True)
     sub.add_parser("doctor", help="설치 상태 확인")
+    sub.add_parser("shapes", help="일반 사람형의 스타일·체형 조절 목록")
+    q = sub.add_parser("render-setup", help="프로젝트 안에 외부 GLB 검수 도구 준비")
+    q.add_argument("--offline", help="lut.png와 npm-cache가 들어 있는 오프라인 폴더")
+    q = sub.add_parser("inspect-glb", help="기존 인계본을 변경하지 않고 GLB 외관 진단")
+    q.add_argument("job")
+    q.add_argument("--compare", help="이전 인계 작업 ID 또는 보존한 inspect-0001 진단 ID. 같은 구도로 비교")
+    q.add_argument("--settings", help="구형 인계본 진단에만 추가할 부위·접촉·구도 설정 JSON")
     q = sub.add_parser("setup", help="이 폴더에만 Python 이미지 도구 준비")
     q.add_argument("--wheels", help="오프라인 wheel 폴더")
     q = sub.add_parser("init", help="원본을 보존하고 작업지와 계획을 엽니다")
     q.add_argument("name")
     q.add_argument("images", nargs="+")
     q.add_argument("--kind", choices=("character","animal","prop","custom"), default="custom")
+    q.add_argument("--style",choices=("neutral","anime","semi_real","realistic"),default="neutral",
+                   help="hm08 시작 형태, 신규 사람형에만 지정")
     q.add_argument("--date", help="최초 제작일 YYYYMMDD, 생략하면 현지 오늘")
     q.add_argument("--rig", action=argparse.BooleanOptionalAction, default=None, help="아마추어 필요 여부")
     q = sub.add_parser("bases", help="동작을 시험한 소체 목록과 체형·표정 조건 조회")
@@ -36,6 +45,11 @@ def parser():
         q.add_argument("--" + field, required=True)
     q = sub.add_parser("check-bases", help="동봉한 BLEND와 GLB를 열어 소체 동작 재시험")
     q.add_argument("ids", nargs="*")
+    q = sub.add_parser("strain", help="기존 인계본을 수정하지 않고 두 형식의 국소 변형을 측정")
+    q.add_argument("job")
+    q.add_argument("--compare", help="동일 조건으로 대조할 이전 작업 폴더명")
+    from scripts.cloth import commands
+    commands.arguments(sub)
     for name,desc in [
         ("prepare","원화 영역과 마스크 준비, 변경 시 새 차수 생성"),
         ("lock","조형 전 카메라와 입력을 잠급니다"),
@@ -64,8 +78,16 @@ def main():
     environment.use_library()
     if a.action == "doctor":
         return environment.doctor()
+    if a.action == "render-setup":
+        from scripts.appearance.runtime import setup
+        setup(a.offline)
+        return 0
     if a.action == "setup":
         environment.setup(a.wheels)
+        return 0
+    if a.action == "cloth-setup":
+        from scripts.cloth.runtime import setup
+        setup(a.webgpu, a.offline)
         return 0
     if a.action in ("bases", "base", "reference", "check-bases"):
         from scripts.bases import library
@@ -76,10 +98,29 @@ def main():
             return recheck(a.ids)
         return (library.choose if a.action == "base" else library.record)(job(a.job), a)
     environment.modules()
+    if a.action == "shapes":
+        import json
+        from scripts.appearance.shape import catalog, PRESETS
+        data = catalog()
+        print(json.dumps(dict(presets=PRESETS, measures=sorted(k[:-5] for k in data["targets"] if k.endswith("-incr")),
+                              topology=data["topology"],license="CC0-1.0"),ensure_ascii=False,indent=2))
+        return 0
+    if a.action == "cloth-use":
+        from scripts.cloth.commands import adopt
+        return adopt(job(a.job), a)
+    if a.action in ("cloth-test", "cloth-bake"):
+        from scripts.cloth.commands import trial
+        return trial(a, job(a.job) if a.action == "cloth-bake" else None)
     from scripts.reference import inputs
     if a.action == "init":
         return inputs.initialize(a)
     base = job(a.job)
+    if a.action == "inspect-glb":
+        from scripts.appearance.run import diagnostic
+        return diagnostic(base, a.compare, a.settings)
+    if a.action == "strain":
+        from scripts.deform.run import diagnostic
+        return diagnostic(base, job(a.compare) if a.compare else None)
     if a.action == "prepare":
         return inputs.prepare(base)
     if a.action == "lock":

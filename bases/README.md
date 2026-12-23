@@ -1,6 +1,10 @@
 # 인체 기준 메시 · Human base meshes
 
+일반 사람형에 적용하는 [머리 전용 2종과 신체 치수 20쌍](shape_profiles/README.md)은 공용 기본 메시와 별도로 보관한다. [선택과 적용 방법](../docs/APPEARANCE.md)을 참조한다.
+
 [사용법](../docs/BASES.md) · [한국어](../README.md) · [English](../README.en.md) · [동작 시험](../validation/bases.md)
+
+일반형 3종은 반대쪽 사지의 미세 가중치를 정리했다. [최신 분리 시험](../validation/deformation.md)과 각 모델 검사 파일의 `isolation`에서 편집본과 교환본을 비교할 수 있다.
 
 ![두 계열의 기준 메시 다섯 종](gallery.jpg)
 

@@ -21,6 +21,8 @@ def defaults(manifest):
     kind = manifest["kind"]
     stages = CHARACTER if kind == "character" else ("form","parts",END)
     return dict(version=SCHEMA, quality=quality.defaults(manifest), name=manifest["name"], kind=kind, rig=manifest["rig"],
+                **({"appearance":manifest["appearance"]} if "appearance" in manifest else {}),
+                **({"deformation": manifest["deformation"]} if "deformation" in manifest else {}),
                 scope="", scale_note="", sources_note="", assumptions=[], primary="", limits=LIMITS.copy(),
                 materials="material", probes=[], views=[], wardrobe=kind=="character",wardrobe_note="",
                 stages=[dict(id=k, title=STEPS[k][0], parts=[], views=[], regions={},
@@ -74,6 +76,16 @@ def validate(manifest, plan):
     need(type(plan["version"]) is int and plan["version"]==manifest["version"] and plan["version"] in (2,SCHEMA), "이 제작 도구가 지원하는 계획 형식이 아닙니다.")
     for k in ("name","kind","rig"):
         need(plan[k]==manifest[k], "최초 등록과 불일치 "+k)
+    if "appearance" in manifest or "appearance" in plan:
+        from .appearance.contract import REV
+        need(plan["version"] == 3 and type(manifest.get("appearance")) is int and
+             type(plan.get("appearance")) is int and manifest["appearance"] == plan["appearance"] == REV,
+             "최초 등록한 외관 검사 버전이 다릅니다.")
+    if "deformation" in manifest or "deformation" in plan:
+        from .deform.contract import REV
+        need(plan["rig"] and type(manifest.get("deformation")) is int and
+             type(plan.get("deformation")) is int and manifest["deformation"] == plan["deformation"] == REV,
+             "최초 등록한 변형 검사 버전을 확인하세요.")
     need(plan["kind"] in KINDS and type(plan["rig"]) is bool,"유형 또는 리그 설정 오류")
     need(type(plan.get("wardrobe")) is bool,"의상 또는 가려진 외피 검사 여부를 정하세요.")
     if plan["kind"]=="character" and not plan["wardrobe"]:

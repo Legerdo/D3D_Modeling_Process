@@ -103,6 +103,8 @@ def doctor():
     if not result["blender"]:
         result["hint"] = "Blender를 설치하거나 D3D_BLENDER에 실행 파일 위치를 지정하세요."
     result["ready"] = bool(result["blender"] and result["images"])
+    from .appearance.runtime import doctor as appearance_doctor
+    result["appearance"] = appearance_doctor()
     print(json.dumps(result, indent=2, ensure_ascii=False))
     return 0 if result["ready"] else 1
 

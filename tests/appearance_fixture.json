@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "style": "neutral",
+  "fit": {
+    "head": "auto",
+    "strength": null,
+    "measures": {},
+    "contours": [],
+    "normal_zones": []
+  },
+  "size": 448,
+  "base_parts": [],
+  "face_parts": [],
+  "face": null,
+  "perspective": {
+    "vfov_deg": 32,
+    "distance_m": 3.0,
+    "side": -45
+  },
+  "extra": [
+    {
+      "id": "high",
+      "yaw": 45,
+      "elevation": 30
+    }
+  ],
+  "slices": [
+    {
+      "id": "shaft",
+      "part": "column",
+      "center_m": [
+        0,
+        0,
+        1.15
+      ]
+    }
+  ],
+  "cheek": null,
+  "seams": [
+    {
+      "id": "rail",
+      "kind": "gap",
+      "a": {
+        "part": "railA",
+        "vertices": [
+          1,
+          2,
+          6,
+          5
+        ]
+      },
+      "b": {
+        "part": "railB",
+        "vertices": [
+          0,
+          3,
+          7,
+          4
+        ]
+      },
+      "closed": true,
+      "min_mm": 479.9,
+      "max_mm": 480.1
+    }
+  ],
+  "contacts": [
+    {
+      "id": "protect",
+      "parts": [
+        "frame",
+        "panel"
+      ]
+    }
+  ],
+  "poses": [
+    {
+      "id": "pair",
+      "samples": [
+        0,
+        0.5,
+        1,
+        0.5,
+        0
+      ],
+      "rotations": [
+        {
+          "bone": "base",
+          "axis": "baseAxis",
+          "degrees": -8
+        },
+        {
+          "bone": "tilting",
+          "axis": "tiltingAxis",
+          "degrees": 14
+        }
+      ]
+    }
+  ],
+  "grounding": {
+    "plane_m": 0.18,
+    "parts": [
+      "stand"
+    ],
+    "tolerance_mm": 0.1
+  },
+  "materials": [],
+  "target_viewer": "",
+  "notes": []
+}

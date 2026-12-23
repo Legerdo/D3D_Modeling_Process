@@ -42,9 +42,10 @@ def verify_sample(folder, registry, d, choice):
 
 def exercise(job_path, part):
     source = safe(ROOT, job_path.resolve(strict=True).relative_to(ROOT))
-    assert (ROOT / ".work") in source.parents
+    assert (ROOT / "projects/_checks") in source.parents
     assert source.parent.name == "models" or (
-        source.parent.name == "work" and source.parents[2].name == "models"
+        source.parents[1].name == "projects"
+        or (source.parent.name == "work" and source.parents[2].name == "models")
     )
     assert not any(link(p) for p in source.rglob("*"))
     # 국소 변형의 재측정도 작업 ID에 묶인다. 다른 루트에 같은 이름으로 복제한다.

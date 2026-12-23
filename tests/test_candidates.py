@@ -125,7 +125,7 @@ class Shape(unittest.TestCase):
 
 class Protocol(unittest.TestCase):
     def setUp(self):
-        scratch = safe(ROOT, ".work/candidate-tests")
+        scratch = safe(ROOT, "runtime/transient/candidate-tests")
         scratch.mkdir(exist_ok=True, parents=True)
         tmp = TemporaryDirectory(dir=scratch)
         self.addCleanup(tmp.cleanup)

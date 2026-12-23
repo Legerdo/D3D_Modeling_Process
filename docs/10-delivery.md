@@ -9,19 +9,25 @@ models/Example/
   Start.html
   Example.blend
   Example.glb
-  work/
-    collection.json
-    current.json
-    Example_20261224_Blender/
-    Example_20261224_Blender_02/
+  Preview/
+    preview.png
+    comparison.png
+    comparison.html
+    images/
+projects/Example/
+  collection.json
+  current.json
+  Example_20261224_Blender/
+  Example_20261224_Blender_02/
 ```
 
-- `init`은 등록에 성공한 작업만 안쪽에 둔다. 후보, 중간 사진, 재조립, 검토 HTML, 스크립트, 비교·실패 기록과 이동용 묶음은 해당 작업 폴더 아래에서 관리한다. 공정 시험과 단독 진단은 프로젝트의 `.work/`를 쓴다. 모델 작업별로 `models/`에 폴더나 파일을 추가로 늘어놓지 않는다.
-- `publish 작업ID`는 승인 원본과 교환본을 인계하고 검증한 뒤 대상 폴더에 두 개의 독립 사본과 `Start.html`을 만든다. 새 시도를 시작해도 이전 인계본은 보인다. 승인되지 않은 작업의 자료가 자동으로 맨 위에 올라오지 않는다.
-- `Start.html`은 대표 화면, 모델 파일, 비교와 작업 기록을 연다. 해당 작업에 `Review/Start.html`, `Review/Showroom.html`, `Review/Portrait.html`, `previews/orbit.mp4`, `*Portable.zip`이 있을 때만 연결을 추가한다. 이 링크 자체는 외부 제작물의 별도 품질 승인을 뜻하지 않는다.
-- `work/collection.json`은 대상 이름과 저장 형식을 기록한다. `work/current.json`에는 현재 표시하는 작업 ID, 인계 원본 기록과 사본 세 개의 SHA-256이 있다. 날짜 순으로 인계본을 추측하지 않는다.
-- 직접 손본 사본은 덮어쓰지 않는다. 자동 교체가 멈추면 수정한 파일을 별도로 보관하고 `python -B pipeline.py collect 작업ID`로 이미 검증한 원본에서 다시 꺼낸다. 별도 검토 자료가 나중에 완성되거나 이전 인계본을 명시적으로 다시 꺼낼 때도 같은 명령을 쓴다. `collect`는 제작·재승인·재수출을 수행하지 않는다.
-- `verify 대상명`은 현재 표시한 사본과 원본을 대조한다. 이전 작업 조회와 진행 중인 작업의 명령은 날짜가 포함된 ID를 지정한다. 기존 단층 작업과 `models/legacy_work/<작업ID>/`도 ID를 유지한다. 이전 버전끼리 상대 링크로 연결돼 있으면 함께 옮긴다. 검증 기록을 편집하거나 임의 폴더의 이름을 바꾸지 않는다.
+- `init`은 `projects`에 새 작업만 만든다. 원화·선발·장착점·제작 코드·근거는 이 위치에 보존한다. 같은 유형의 문제를 다시 겪으면 [기존 도구](../tools/README.md)를 먼저 확인한다. 공정별 편의 도구는 개별 작업 폴더에 두지 않는다.
+- `publish 작업ID`는 승인 원본과 교환본을 다시 검증한 뒤 `models/<대상명>/`에 독립 사본 두 개와 시작 화면, `Preview/`를 교체한다. 새 시도와 실패한 시도는 마지막 정상 결과를 바꾸지 않는다. 배포용 비교 화면의 자료는 승인한 원화 전경과 해당 조립 차수의 사진으로 한정한다. 세부 점검 원본은 `projects`에서 연다.
+- 별도로 제작한 `Review/`가 있으면 `checksums.sha256`에 등록된 완성 열람 자료를 확인한다. `Review/Start.html`, `Review/Showroom.html`, `Review/Portrait.html`과 `previews/orbit.mp4`, 이전에 제작한 `*Portable.zip`이 있는 경우 연결한다. 기존 묶음은 재생성하지 않는다. 개인 원화가 비교 화면에 포함될 수 있으므로 외부 배포 전 권리를 확인한다.
+- `projects/<대상명>/collection.json`은 이름과 저장 형식을 기록한다. `current.json`은 현재 인계 ID와 사본·프리뷰의 해시를 보관한다. 날짜 순으로 인계본을 추측하지 않는다.
+- 직접 수정한 파일을 덮어쓰지 않는다. 자동 교체가 멈추면 수정 파일을 별도로 보관하고 `python -B pipeline.py collect 작업ID`로 검증한 원본에서 다시 꺼낸다. 프리뷰 파일을 직접 수정했다면 `Preview` 전체를 따로 보관한다. 이전 인계본을 명시적으로 다시 꺼낼 때도 같은 명령을 쓴다. 제작·재승인·재수출을 수행하지 않는다.
+- `verify 대상명`은 현재 표시한 사본과 보관함 원본을 대조한다. 이전 작업과 진행 중인 작업은 날짜가 포함된 ID를 지정한다. 이전 단층 작업, `models/<대상명>/work/<작업ID>/`, `models/legacy_work/<작업ID>/`도 기존 ID로 찾을 수 있다. 자동으로 옮기지 않는다.
+- 사용자가 결과를 보려면 `models/<대상명>/` 전체가 필요하다. 작업을 이어가려면 `projects/<대상명>/`까지 별도로 백업한다. 둘 다 Git에서 제외한다.
 
 ## 다음 배포 방침
 

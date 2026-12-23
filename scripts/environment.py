@@ -15,7 +15,7 @@ from .base import ROOT, safe, need, next_folder, read, write, sha
 
 def library():
     key = sys.implementation.cache_tag+"-"+sysconfig.get_platform()
-    return safe(ROOT, ".work/python/"+key)
+    return safe(ROOT, "runtime/python/"+key)
 
 
 def use_library():
@@ -52,7 +52,7 @@ def setup(wheels=None):
     test = "import sys;sys.path.insert(0,sys.argv[1]);import numpy,PIL;from PIL import Image"
     subprocess.run([sys.executable, "-I", "-B", "-c", test, str(folder)], check=True)
     write(env/"selected.json", {"folder":folder.name, "requirements":sha(source)}, replace=True)
-    print("이 프로젝트의 .work에 필요한 패키지를 준비했습니다.")
+    print("프로젝트의 runtime/python에 필요한 패키지를 준비했습니다.")
 
 
 def modules():

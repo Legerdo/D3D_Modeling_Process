@@ -15,7 +15,7 @@ import numpy as np
 
 def engine(root):
     directory, _ = selected()
-    dest = root / ".work/appearance-engine"
+    dest = root / "runtime/appearance-engine"
     shutil.copytree(directory, dest / directory.name)
     shutil.copyfile(directory.parent / "current.json", dest / "current.json")
 
@@ -212,7 +212,7 @@ def main():
     parser.add_argument("case", choices=("face", "finger", "ornament", "paired"))
     parser.add_argument("--engine", action="store_true")
     args = parser.parse_args()
-    root = setup()
+    root = setup(keep=True)
     if args.engine:
         engine(root)
     folder, options = {"face": face, "paired": face, "finger": finger, "ornament": ornament}[args.case](root)

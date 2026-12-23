@@ -1,0 +1,38 @@
+[
+  {
+    "id": "rest"
+  },
+  {
+    "id": "nod",
+    "turns": [
+      {
+        "node": "head",
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "degrees": 8
+      }
+    ]
+  },
+  {
+    "id": "smile",
+    "turns": [
+      {
+        "node": "head",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "degrees": 10
+      }
+    ],
+    "morphs": {
+      "BodySurface": {
+        "Smile": 0.5
+      }
+    }
+  }
+]

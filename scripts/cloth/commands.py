@@ -125,7 +125,7 @@ def save_cache(folder, out, name):
 
 def adopt(folder, args):
     need(re.fullmatch(r"bake-[0-9]{4}", args.run), "원단 계산 차수 이름을 확인하세요.")
-    out = safe(ROOT, ".work/cloth/" + args.run)
+    out = safe(ROOT, "projects/_checks/cloth/" + args.run)
     save_cache(folder, out, args.save_as)
 
 
@@ -136,7 +136,7 @@ def trial(args, folder=None):
         need(target.parent.is_dir() and not target.exists() and not (folder/"delivery.json").exists(),
              "인계 전 작업의 source에서 새 캐시 이름을 지정하세요.")
     runtime.selected(args.device == "webgpu")
-    out = next_folder(safe(ROOT, ".work/cloth"), "bake-" if folder else "test-")
+    out = next_folder(safe(ROOT, "projects/_checks/cloth"), "bake-" if folder else "test-")
     print("결과 위치", out, flush=True)
     if folder is None:
         example(out / "input.npz", args.frames)

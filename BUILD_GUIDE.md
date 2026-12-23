@@ -4,7 +4,18 @@
 
 공정 사용법과 시험 결과는 [외관 검수 안내](docs/APPEARANCE.md), [구현 로드맵](audit_roadmap.md), [기술 검증 기록](validation/appearance.md)에서 확인한다. `output/`의 PDF와 HTML은 별도로 보관하는 로컬 열람 자료다. 공정 설치와 검증에는 필요하지 않다.
 
-`D3D_Modeling_Process` 안의 문서, `standards/`, `docs/`, `scripts/`, `bases/`, `templates/`, `tests/`, `validation/`, `pipeline.py`, `requirements.txt`, `.gitignore`와 비어 있는 `models/`를 함께 옮긴다. `models/`가 없어도 새 작업을 만들 때 생성한다. 사용 후 공정만 다시 복사할 때는 `.work/`, `__pycache__/`, 기존 `models/` 아래의 작업 폴더를 뺀다. 작업을 이어가는 경우에는 해당 모델 폴더를 모든 하위 파일과 함께 복사한다.
+공정은 원격 저장소 전체를 클론한다. 직접 복사할 때도 `tools/`, `references/`, `scripts/`, `standards/`, `docs/`, `bases/`, `templates/`, `tests/`, `validation/`, 루트 파일과 Git 줄바꿈 설정을 유지한다. 설치본과 개인 자료는 포함하지 않는다. 모델 자체를 보관할 때에는 `models/<대상명>/`의 결과와 `projects/<대상명>/`의 제작 자료를 함께 백업한다.
+
+### 첫 클론에서 일괄 복구
+
+```powershell
+python -B -m tools check --require-git
+python -B -m tools restore
+python -B -m tools doctor
+python -B pipeline.py doctor
+```
+
+공용 소스와 [참조 대장](references/README.md)을 먼저 검사한다. 외부 프로그램과 오프라인 준비, 선택형 가속은 [복구 안내](references/dependencies.md)를 따른다. 아래는 기능별로 설치할 때의 명령이다.
 
 ## 도구 확인
 
@@ -26,8 +37,8 @@ python pipeline.py doctor
 
 ### 외부 렌더러 준비와 재현
 
-- 담당 Codex가 `appearance.ready`가 거짓이면 사유를 확인한다. 설치 시 프로젝트 안의 `.work/appearance-engine/`에 잠금 목록과 일치하는 모듈을 npm ci로 설치한다. 설치 스크립트와 전역 설치는 사용하지 않는다. 조명용 표는 고정 해시를 대조하고 스튜디오 HDR은 코드로 생성한다. 이후 모델 검사에는 네트워크가 필요 없다.
-- 오프라인으로 옮길 때는 설치된 쪽의 `.work/appearance-engine/npm-cache/`와 `current.json`이 가리키는 설치 폴더의 `lut.png`를 한 준비 폴더에 담는다. `python -B pipeline.py render-setup --offline "준비 폴더"`로 그 안의 캐시를 복사해 설치한다. 다른 운영체제·Node.js·잠금 목록의 조합은 다시 점검한다.
+- 담당 Codex가 `appearance.ready`가 거짓이면 사유를 확인한다. 설치 시 프로젝트 안의 `runtime/appearance-engine/`에 잠금 목록과 일치하는 모듈을 npm ci로 설치한다. 설치 스크립트와 전역 설치는 사용하지 않는다. 조명용 표는 고정 해시를 대조하고 스튜디오 HDR은 코드로 생성한다. 이후 모델 검사에는 네트워크가 필요 없다.
+- 오프라인으로 옮길 때는 설치된 쪽의 `runtime/appearance-engine/npm-cache/`와 `current.json`이 가리키는 설치 폴더의 `lut.png`를 한 준비 폴더에 담는다. `python -B pipeline.py render-setup --offline "준비 폴더"`로 그 안의 캐시를 복사해 설치한다. 다른 운영체제·Node.js·잠금 목록의 조합은 다시 점검한다.
 - 자동 탐색이 되지 않으면 현재 세션의 `D3D_BROWSER`에 실행 파일 경로를 지정한다. `D3D_RENDER_BACKEND` 값은 `default`가 기본이며 `d3d11`, `vulkan`, `swiftshader`를 명시할 수 있다. 실제 장치와 일치해야 한다. 새 환경에서 작성한 자료와 과거 환경의 촬영 결과를 섞지 않는다. 손상된 로컬 설치는 `render-setup`으로 새 번호에 다시 준비한다.
 - `verify`는 저장된 결과가 고정된 이후 바뀌었는지 확인한다. 브라우저를 다시 띄우지 않는다. 최초 관찰과 실사용 뷰어 대조는 [감사 절차](docs/09-1-audit.md)를 따른다.
 
@@ -46,7 +57,7 @@ $newJob.job
 $newJob.output
 ```
 
-유형은 character, animal, prop, custom이다. 앞 두 유형은 기본적으로 리그를 만든다. `--rig` 또는 `--no-rig`로 초기 계획을 정한다. 첫 제작일을 정할 근거가 있으면 `--date YYYYMMDD`를 준다. 중복 작업에는 `_02`처럼 새 번호가 붙는다. 수정할 때에도 대상명은 유지한다. `$newJob.job`이 실제 작업 폴더이고 `$newJob.output`은 대상별 결과 폴더다. 작업 폴더는 `models/<대상명>/work/<작업ID>/`에 생긴다.
+유형은 character, animal, prop, custom이다. 앞 두 유형은 기본적으로 리그를 만든다. `--rig` 또는 `--no-rig`로 초기 계획을 정한다. 첫 제작일을 정할 근거가 있으면 `--date YYYYMMDD`를 준다. 중복 작업에는 `_02`처럼 새 번호가 붙는다. 수정할 때에도 대상명은 유지한다. `$newJob.job`이 실제 작업 폴더이고 `$newJob.output`은 대상별 결과 폴더다. 작업 폴더는 `projects/<대상명>/<작업ID>/`에 생긴다. 모델별 보관함은 영구 원본이다. 캐시처럼 지우지 않는다.
 
 일반 사람형인 경우 `init`에 `--style anime`, `--style semi_real`, `--style realistic` 중 하나를 줄 수 있다. 기본값은 `neutral`이다. `python -B pipeline.py shapes`의 체형 목록을 확인한다. `appearance.json`에서 표시 부품·접지·위험 구간과 복합 자세, 의도한 틈을 지정하고 [체형 적용 경로](docs/APPEARANCE.md)를 사용한다.
 
@@ -109,7 +120,7 @@ python pipeline.py verify $job
 
 한 작업 차수에서 독립 검토자가 없을 때는 시작 전 `quality.audit_mode`에 `recheck`, `audit_note`에 사유를 넣는다. 단독 재검토는 인계물과 상태에 부분 검증으로 표시한다.
 
-승인된 작업 원본을 덮어쓰지 않는다. [모델별 결과 폴더](docs/10-delivery.md#모델별-출력)에 `Start.html`, 최신 BLEND와 GLB 사본을 만든다. 이미 인계한 작업에 검토 화면을 추가했다면 아래처럼 갱신한다. 맨 위의 파일을 직접 편집한 경우 수정 파일을 따로 보관한 뒤 실행한다. 인계본의 자동 교체가 중단되어도 원래 작업 ID를 다시 제작할 필요가 없다.
+승인된 작업 원본을 덮어쓰지 않는다. [모델별 결과 폴더](docs/10-delivery.md#모델별-출력)에 `Start.html`, 최신 BLEND와 GLB 사본, 열람 전용 `Preview/`를 만든다. 이미 인계한 작업에 검토 화면을 추가했다면 아래처럼 갱신한다. 맨 위의 파일을 직접 편집한 경우 수정 파일을 따로 보관한 뒤 실행한다. 인계본의 자동 교체가 중단되어도 원래 작업 ID를 다시 제작할 필요가 없다.
 
 ```powershell
 python -B pipeline.py collect $job

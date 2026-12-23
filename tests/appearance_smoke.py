@@ -69,7 +69,7 @@ def test(home):
 
 
 if __name__ == "__main__":
-    home = next_folder(safe(ROOT, ".work/appearance"), "coupon-")
+    home = next_folder(safe(ROOT, "projects/_checks/appearance"), "coupon-")
     print(home, flush=True)
     subprocess.run(
         [

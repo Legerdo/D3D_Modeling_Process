@@ -81,6 +81,16 @@ def safe(base, rel, *, file=False):
     need(not link(base), f"연결 경로는 사용할 수 없습니다. {base}")
     need(isinstance(rel, (str, Path)), "상대 경로가 필요합니다.")
     raw = str(rel).replace("\\", "/")
+    if base == ROOT:
+        # 이전 촬영이 봉인한 모듈 세 곳은 상대 이름도 검증 대상이다.
+        # 이 도구들이 요청하는 고정 경로만 해석하며 사용자 파일의 일반 경로는 그대로 둔다.
+        routes = {".work/appearance-engine":"runtime/appearance-engine",
+                  ".work/appearance":"projects/_checks/appearance",
+                  ".work/deformation":"projects/_checks/deformation"}
+        if raw in routes:
+            raw = routes[raw]
+        elif re.fullmatch(r"\.work/appearance/inspect-[0-9]{4,}",raw):
+            raw = "projects/_checks/appearance/" + raw.rsplit("/",1)[1]
     need(raw and ":" not in raw and all(c not in ("", ".", "..") and c == c.rstrip(" .") and not c.startswith(" ")
          and not reserved(c) for c in raw.split("/")), f"안전한 상대 경로가 필요합니다. {raw}")
     p = base
@@ -99,37 +109,52 @@ def model_name(job_id):
     return title_name(match.group(1)) if match else None
 
 
+def projects():
+    """작업별 원본과 승인 기록을 보관하는 영구 위치다."""
+    return safe(MODELS.parent, "projects")
+
+
 def job(arg):
     """단일 ID, 명시한 작업 경로 또는 마지막으로 인계한 모델명을 찾는다."""
     p = Path(arg)
     need(p.parts and ".." not in p.parts and not (p.drive and not p.is_absolute()), "작업 경로 오류")
     if not p.is_absolute():
         p = (MODELS if len(p.parts) == 1 else ROOT) / p
-    need(p.is_relative_to(MODELS) and p != MODELS, "models 안의 작업만 지정하세요.")
-    safe(ROOT, "models")
-    rel = p.relative_to(MODELS)
-    p = safe(MODELS, rel)
-    if len(rel.parts) == 1:
-        if (p / "work").is_dir() and not (p / "plan.json").is_file():
-            need(safe(p, "work/current.json").is_file(), "아직 인계본이 없습니다. init에서 받은 작업 ID를 지정하세요.")
-            current = read(p, "work/current.json")
-            key = current["job"]
-            need(model_name(key) == p.name and Path(key).name == key, "최신 인계 작업 ID 불일치")
-            p = safe(p, "work/" + key)
-        else:
-            paths = [p]
-            name = model_name(p.name)
-            if name:
-                paths.extend((safe(MODELS, f"{name}/work/{p.name}"),
-                              safe(MODELS, f"legacy_work/{p.name}")))
-            found = [x for x in paths if x.is_dir()]
-            need(len(found) <= 1, "같은 ID가 여러 위치에 있습니다. models부터 시작하는 경로를 지정하세요.")
-            if found:
-                p = found[0]
+    storage = projects()
+    if p.is_relative_to(storage) and p != storage:
+        rel = p.relative_to(storage)
+        need(len(rel.parts) == 2 and model_name(p.name) == rel.parts[0], "작업 ID 경로가 다릅니다.")
+        p = safe(storage, rel)
     else:
-        valid = (len(rel.parts) == 3 and rel.parts[1] == "work" and model_name(p.name) == rel.parts[0])
-        legacy = len(rel.parts) == 2 and rel.parts[0] == "legacy_work" and model_name(p.name)
-        need(valid or legacy, "등록된 모델 작업 폴더만 지정하세요.")
+        need(p.is_relative_to(MODELS) and p != MODELS, "작업 보관함 안의 경로만 지정하세요.")
+        safe(ROOT, MODELS.relative_to(ROOT))
+        rel = p.relative_to(MODELS)
+        p = safe(MODELS, rel)
+        if len(rel.parts) == 1:
+            current_root = safe(storage,p.name)
+            previous = safe(p,"work")
+            if (current_root.is_dir() or previous.is_dir()) and not (p / "plan.json").is_file():
+                need(not(current_root.is_dir() and previous.is_dir()), "새 보관함과 이전 work가 함께 있습니다. 작업 ID를 지정하세요.")
+                directory = current_root if current_root.is_dir() else previous
+                need(safe(directory,"current.json").is_file(), "아직 인계본이 없습니다. init에서 받은 작업 ID를 지정하세요.")
+                key = read(directory,"current.json")["job"]
+                need(model_name(key) == p.name and Path(key).name == key, "최신 인계 작업 ID 불일치")
+                p = safe(directory,key)
+            else:
+                paths = [p]
+                name = model_name(p.name)
+                if name:
+                    paths.extend((safe(storage, f"{name}/{p.name}"),
+                                  safe(MODELS, f"{name}/work/{p.name}"),
+                                  safe(MODELS, f"legacy_work/{p.name}")))
+                found = [x for x in paths if x.is_dir()]
+                need(len(found) <= 1, "같은 ID가 여러 위치에 있습니다. 명시한 작업 경로를 사용하세요.")
+                if found:
+                    p = found[0]
+        else:
+            valid = (len(rel.parts) == 3 and rel.parts[1] == "work" and model_name(p.name) == rel.parts[0])
+            legacy = len(rel.parts) == 2 and rel.parts[0] == "legacy_work" and model_name(p.name)
+            need(valid or legacy, "등록된 모델 작업 폴더만 지정하세요.")
     need(p.is_dir(), f"작업 폴더가 없습니다. {p}")
     return p
 

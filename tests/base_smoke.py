@@ -1,4 +1,6 @@
 """다른 경로에서 실제 CLI를 호출해 정적 두상 단계와 5개 가동 소체 변형을 검증한다. 승인·게시하지 않는다."""
+import atexit
+from tempfile import TemporaryDirectory
 from pathlib import Path
 import json
 import shutil
@@ -23,8 +25,15 @@ def command(root, *args, expected=0):
     return p.stdout
 
 
-def setup():
-    out = next_folder(safe(ROOT, ".work/bases"), "smoke-")
+def setup(*, keep=False):
+    if keep:
+        out = next_folder(safe(ROOT, "projects/_checks/bases"), "smoke-")
+    else:
+        scratch = safe(ROOT, "runtime/transient")
+        scratch.mkdir(exist_ok=True, parents=True)
+        sandbox = TemporaryDirectory(dir=scratch, prefix="smoke-")
+        atexit.register(sandbox.cleanup)
+        out = safe(ROOT, Path(sandbox.name).relative_to(ROOT))
     root = out / "독립 소체 시험"
     root.mkdir()
     for name in ("scripts", "templates", "bases"):

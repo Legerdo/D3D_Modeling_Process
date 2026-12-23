@@ -30,6 +30,7 @@ def tools():
             "pipeline.py",
             "scripts/base.py",
             "scripts/outputs.py",
+            "scripts/presentation.py",
             "scripts/environment.py",
             "scripts/deform/metrics.py",
             "scripts/blender/worker.py",
@@ -45,7 +46,7 @@ def compatible(saved, current):
     if saved == current:
         return True
     edition = read(ROOT, "scripts/compatibility/candidates_1_5.json")
-    return saved == edition["before"] and current == edition["after"]
+    return saved in (edition["before"], *edition.get("previous", [])) and current == edition["after"]
 
 
 def matching_binding(saved, expected):

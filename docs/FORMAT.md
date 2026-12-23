@@ -2,10 +2,10 @@
 
 신규 공정 1.5는 작업 형식 3에 [외관 검사 형식 1](APPEARANCE.md)과 [조형 후보 형식 1](CANDIDATES.md)을 포함한다. `reference_manifest.json`과 `plan.json`의 `appearance`는 정수 1이다. 후보는 대장의 `candidates` 정수 1과 계획의 `candidates` 객체에 등록한다. `source_analysis/registration.json`, `appearance.json`은 `init`으로 생성하고 `prepare`와 `lock`에서 고정한다. 구형 2·3형식은 원래 등록한 표식과 파일을 유지한다.
 
-`init`이 만드는 작업 폴더 하나가 한 작업의 기준이다. 같은 대상의 작업은 [하나의 모델 폴더](10-delivery.md#모델별-출력)에 모은다. 기존 원본과 검토 기록은 유지한다. 아래는 최종 단계까지 진행한 작업 ID 내부다.
+`init`이 만드는 작업 폴더 하나가 한 작업의 기준이다. 같은 대상의 원본과 이력은 [하나의 작업 보관함](10-delivery.md#모델별-출력)에 모은다. 기존 원본과 검토 기록은 유지한다. 아래는 최종 단계까지 진행한 작업 ID 내부다.
 
 ```text
-models/<대상명>/work/<대상명>_<날짜>_Blender/
+projects/<대상명>/<대상명>_<날짜>_Blender/
   reference.*                 사용자가 준 원본 1
   reference_02.*              원본 2부터 있을 때만
   reference/README.md         외부 조사, 각 자료의 용도와 상충 조건

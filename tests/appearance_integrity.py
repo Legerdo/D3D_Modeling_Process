@@ -19,7 +19,7 @@ def run(source):
     assert read(original, "plan.json")["appearance"] == 1
     approval = sha(original / "delivery.json")
     isolated = setup()
-    assert (ROOT / ".work") in isolated.parents and isolated not in original.parents
+    assert (ROOT / "runtime/transient") in isolated.parents and isolated not in original.parents
     folder = isolated / "models" / original.name
     shutil.copytree(original, folder)
     delivery = read(folder, "delivery.json")
@@ -28,7 +28,7 @@ def run(source):
     evidence = stage / "appearance"
     job = folder.name
     # 새 렌더러가 없는 환경에서 이미 보존한 인계본을 검증할 수 있어야 한다.
-    assert not (isolated / ".work/appearance-engine").exists()
+    assert not (isolated / "runtime/appearance-engine").exists()
     good = command(isolated, "verify", job)
     assert json.loads(good)["published"]
 

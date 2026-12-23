@@ -153,8 +153,8 @@ class FirstObservation(unittest.TestCase):
     def test_separation_hold_and_changed_record(self):
         m,p=design()
         final=validate(m,p)["stages"][-1]
-        (ROOT/".work").mkdir(exist_ok=True)
-        with tempfile.TemporaryDirectory(dir=ROOT/".work") as folder:
+        (ROOT/"runtime/transient").mkdir(parents=True,exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=ROOT/"runtime/transient") as folder:
             d=Path(folder)
             write(d/"capture.json",{"id":"assembly"})
             a=inspection.draft(p,final,d)

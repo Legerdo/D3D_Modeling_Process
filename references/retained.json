@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "files": {
+    "requirements.txt": "4526475855ca2676024a235f9ba82e97eca31f5c310bf87e1163d20a26799323",
+    "tools/geometry/requirements.txt": "783558d7db05e9e7872264a52217fc16c008ae514c5a02b60cb45072086900a8",
+    "references/python-wheels.json": "70720be92ca8d3590282d474d72ab4b3ec00aaf0e0c8334a24c963374fb8824b",
+    "scripts/appearance/package.json": "c533c5470efa2d7bd14c1bc4c3eb990c0a500efd76ea2ff026b9a7ccaa8065af",
+    "scripts/appearance/package-lock.json": "cb2130098241a5c674ecec95ade62679e1fc61594094701528baa0680228fee4",
+    "scripts/cloth/solver.lock.json": "4f270177ca9e23e7f660fd53accc5724023a05de4b0ae267bbbeff0c8c5954ac",
+    "scripts/cloth/webgpu.txt": "649485d45b8a1f86593dcf84cae034da4c0c1e27ca4500442080f98c33b71323",
+    "bases/registry.json": "926fe12e71f736502a66b59611075d7b42399e94da847c7b8c5ac7adee94061e",
+    "bases/profiles.json": "b65766eaa41d0688ab993a48f718dbe28cb5cac57d2e0426443727a44b2e1c66",
+    "bases/sources.json": "637fb25a4f53cf69535c70e6bea56f58f093615c49cfc647b6fa2b166a59ed57",
+    "bases/tuning.json": "af934d2a3405669b222ab78f32b461a195825e00bacbb70d72474741e9ebbc54",
+    "bases/shape_profiles/catalog.json": "dc1804af9e6a7fa9784bcf1c56b46b5c65f201b4e09ca69aff55be096922b210",
+    "bases/shape_profiles/targets.npz": "7f79b20c364a0cf2f4a38a1ce15b6536883bfa065a8faacd884b8ae15eebed50",
+    "docs/research/2026-12-23-human-shape/targets.csv": "ab41802afea8bf6d9c495087f2c9955c00ca90b0a4f909b8a80d6087d24de495",
+    "refrence_picture_source_prompt_guild.md": "e674801bf0f550bcb3f410ac74fb70dd7ab41822ea6e26b2a4d459b6510c4ae6"
+  }
+}

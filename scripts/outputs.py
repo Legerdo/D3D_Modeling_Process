@@ -10,47 +10,48 @@ import json
 import os
 import shutil
 
-from .base import MODELS, ROOT, model_name, need, read, safe, sha, title_name, write
+from .base import MODELS, ROOT, model_name, need, projects, read, safe, sha, title_name, write
 
-WORK = "work"
 POINTER = "current.json"
 INDEX = "Start.html"
+PREVIEW = "Preview"
 
 
 def grouped(folder):
     return (
-        folder.parent.name == WORK
+        folder.parent.parent == projects()
+        and model_name(folder.name) == folder.parent.name
+        or folder.parent.name == "work"
         and folder.parent.parent.parent == MODELS
         and model_name(folder.name) == folder.parent.parent.name
     )
 
 
-def _work(subject, *, adopt=False):
+def _subject(folder):
+    return safe(MODELS, model_name(folder.name))
+
+
+def _work(subject):
     name = title_name(subject.name)
-    need(subject.parent == MODELS and name.casefold() != "legacy_work", "예약된 보관함 이름입니다.")
+    need(
+        subject.parent == MODELS and name.casefold() not in {"legacy_work", "_checks", "_archive"},
+        "예약된 보관함 이름입니다.",
+    )
     safe(ROOT, subject.relative_to(ROOT))
-    subject.mkdir(exist_ok=True, parents=True)
-    directory = safe(subject, WORK)
-    marker = safe(subject, WORK + "/collection.json")
+    directory = safe(projects(), name)
+    marker = safe(directory, "collection.json")
     header = dict(version=1, name=name)
     if marker.exists():
         need(read(directory, marker.name) == header, "다른 이름으로 등록된 보관함입니다.")
     else:
-        contents = list(subject.iterdir())
         need(
-            not contents or (adopt and contents == [directory] and directory.is_dir()),
+            not subject.exists() or (subject.is_dir() and not any(subject.iterdir())),
             "기존 사용자 폴더를 덮어쓸 수 없습니다. 다른 대상명을 지정하세요.",
         )
-        if adopt:
-            need(
-                all(
-                    q.is_dir()
-                    and model_name(q.name) == name
-                    and safe(directory, q.name + "/plan.json", file=True)
-                    for q in directory.iterdir()
-                ),
-                "등록되지 않은 폴더를 보관함으로 사용하지 않습니다.",
-            )
+        need(
+            not directory.exists() or (directory.is_dir() and not any(directory.iterdir())),
+            "미등록 작업 보관함에 파일이 있습니다.",
+        )
         write(marker, header)
     return directory
 
@@ -73,7 +74,7 @@ def allocate(args):
 
     name = title_name(args.name)
     subject = safe(MODELS, name)
-    pending = safe(ROOT, ".work/init")
+    pending = safe(ROOT, "runtime/transient/init")
     pending.mkdir(exist_ok=True, parents=True)
     with TemporaryDirectory(dir=pending) as scratch:
         root = safe(ROOT, Path(scratch).relative_to(ROOT))
@@ -97,7 +98,7 @@ def allocate(args):
             path = safe(folder, filename, file=True)
             s = path.read_text("utf8")
             for section in ("docs", "templates"):
-                s = s.replace("(" + prefix + section + "/", "(../../" + prefix + section + "/")
+                s = s.replace("(" + prefix + section + "/", "(../" + prefix + section + "/")
             write(path, s, replace=True)
 
         work = _work(subject)
@@ -121,14 +122,13 @@ def _names(name):
     return (name + ".blend", name + ".glb", INDEX)
 
 
-def _current(subject):
-    directory = safe(subject, WORK)
+def _current(subject, directory):
     path = safe(directory, POINTER)
     if not path.exists():
         return None
     item = read(directory, POINTER)
     need(
-        item["version"] == 1
+        item["version"] in (1, 2)
         and model_name(item["job"]) == subject.name
         and set(item["files"]) == set(_names(subject.name)),
         "최신 출력 대장 오류",
@@ -142,7 +142,7 @@ def _current(subject):
 
 def _checked_delivery(folder):
     meta = read(folder, "delivery.json")
-    for name in _names(folder.parent.parent.name)[:2]:
+    for name in _names(model_name(folder.name))[:2]:
         need(meta["files"].get(name) == sha(safe(folder, name, file=True)), "인계 원본 불일치 " + name)
     return meta
 
@@ -150,8 +150,8 @@ def _checked_delivery(folder):
 def verify_visible(folder):
     if not grouped(folder):
         return
-    subject = folder.parent.parent
-    current = _current(subject)
+    subject = _subject(folder)
+    current = _current(subject, folder.parent)
     if not current or current["job"] != folder.name:
         return
     meta = _checked_delivery(folder)
@@ -162,35 +162,37 @@ def verify_visible(folder):
             "최신 사본이 변경됐습니다. 수정본을 보관한 뒤 collect로 복구하세요. " + name,
         )
 
+    if current["version"] == 2:
+        from .presentation import visible_files
 
-def _page(folder, meta):
+        need(
+            visible_files(safe(subject, PREVIEW)) == current["preview"],
+            "완성된 비교·열람 자료가 변경되었습니다.",
+        )
+
+
+def _page(folder, meta, staged):
     from string import Template
 
-    subject = folder.parent.parent
-    name = subject.name
+    name = _subject(folder).name
     template = Template(safe(ROOT, "templates/model-home.html", file=True).read_text("utf8"))
-
-    def url(file):
-        return quote(file.relative_to(subject).as_posix(), safe="/._-")
-
     links = []
 
-    def add(file, label):
-        if file.is_file():
+    def add(path, label):
+        if safe(staged, path).is_file():
             css = ' class="primary"' if not links else ""
-            links.append(f'<a{css} href="{url(file)}">{escape(label)}</a>')
+            links.append(f'<a{css} href="{quote(path)}">{escape(label)}</a>')
 
-    add(safe(folder, "Review/Start.html"), "검토 홈 열기")
-    add(safe(folder, "Review/Showroom.html"), "3D로 보기")
-    add(safe(folder, "comparison.html", file=True), "원화 비교")
+    add("Preview/Review/Start.html", "검토 홈 열기")
+    add("Preview/Review/Showroom.html", "3D로 보기")
+    add("Preview/comparison.html", "원화 비교")
     for ext, title in (("glb", "GLB 교환 파일"), ("blend", "Blender 편집 파일")):
         links.append(f'<a download href="{quote(name + "." + ext)}">{title}</a>')
-    add(safe(folder, "Review/Portrait.html"), "얼굴 전후 비교")
-    add(safe(folder, "previews/orbit.mp4"), "회전 영상")
-    add(safe(folder, "comparison.png"), "비교표")
-    packages = sorted(folder.glob("*Portable.zip"))
-    for p in packages:
-        add(safe(folder, p.name), "이동용 묶음" if len(packages) == 1 else p.name)
+    add("Preview/Review/Portrait.html", "얼굴 전후 비교")
+    add("Preview/orbit.mp4", "회전 영상")
+    add("Preview/comparison.png", "비교표")
+    for p in sorted((staged / PREVIEW).glob("*Portable.zip")):
+        add("Preview/" + p.name, "이동용 묶음")
     scope = meta["scope"]
     label = "등록 구도 검증" if scope["scope"] != "limited" else "부분 검증"
     if scope.get("missing"):
@@ -201,8 +203,7 @@ def _page(folder, meta):
         date=escape(meta["created"][:10]),
         scope=escape(label),
         links="".join(links),
-        record=url(safe(folder, "README.md", file=True)),
-        preview=url(safe(folder, "preview.png", file=True)),
+        preview="Preview/preview.png",
     )
 
 
@@ -217,6 +218,15 @@ def _replace(subject, staged, directory, old):
                 old and out.is_file() and sha(out) == old["files"][out.name],
                 f"편집한 파일을 보존했습니다. 따로 보관한 후 collect로 다시 정리하세요. {out.name}",
             )
+    from .presentation import visible_files
+
+    old_view = safe(subject, PREVIEW)
+    if old_view.exists():
+        need(
+            old and old["version"] == 2 and visible_files(old_view) == old["preview"],
+            "편집한 Preview 자료를 보존했습니다. 따로 보관한 뒤 collect를 실행하세요.",
+        )
+    pairs.insert(0, (staged / PREVIEW, old_view))
     backup = staged / "previous"
     backup.mkdir()
     stored, installed = [], []
@@ -239,12 +249,13 @@ def _replace(subject, staged, directory, old):
 
 def collect(folder):
     """승인 원본은 건드리지 않고 검증된 사본과 오프라인 진입 화면을 교체한다."""
-    need(grouped(folder), "한 모델의 work 폴더 안에 있는 인계 ID를 지정하세요.")
-    subject = folder.parent.parent
+    need(grouped(folder), "모델별 작업 보관함에 있는 인계 ID를 지정하세요.")
+    subject = _subject(folder)
     need(read(folder, "plan.json")["name"] == subject.name, "보관함과 작업 대상명 불일치")
-    directory = _work(subject, adopt=True)
+    directory = folder.parent
+    subject.mkdir(parents=True, exist_ok=True)
     with _exclusive(directory, "publish"):
-        old = _current(subject)
+        old = _current(subject, directory)
         meta = _checked_delivery(folder)
         with TemporaryDirectory(dir=directory, prefix=".output-") as tmp:
             staged = Path(tmp)
@@ -252,16 +263,20 @@ def collect(folder):
             for name in names[:2]:
                 shutil.copyfile(safe(folder, name, file=True), staged / name)
                 need(sha(staged / name) == meta["files"][name], "복사본의 해시가 다릅니다. " + name)
-            write(staged / INDEX, _page(folder, meta))
+            from .presentation import prepare
+
+            preview = prepare(folder, staged / PREVIEW, meta)
+            write(staged / INDEX, _page(folder, meta, staged))
             item = dict(
-                version=1,
+                version=2,
+                preview=preview,
                 job=folder.name,
                 delivery=sha(folder / "delivery.json"),
                 files={k: sha(staged / k) for k in names},
             )
             write(staged / POINTER, item)
             _replace(subject, staged, directory, old)
-    return dict(job=folder.name, output=subject.relative_to(ROOT).as_posix(), files=list(names))
+    return dict(job=folder.name, output=subject.relative_to(ROOT).as_posix(), files=[*names, PREVIEW])
 
 
 def deliver(folder, args, candidates):

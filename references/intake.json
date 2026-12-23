@@ -1,0 +1,214 @@
+{
+  "version": 1,
+  "groups": [
+    {
+      "id": "anatomy",
+      "reason": "소체 내부 접힘·좌우 가중치·표정 탐색, 검증된 교정은 공용 소체 모듈로 유지",
+      "replaced_by": [
+        "base",
+        "deform",
+        "shapes"
+      ],
+      "reviewed": [
+        "26fd892a3d338a599a84dea029597653ed8ce203acc87784f98060b5eb032dea",
+        "2ca8ccdc9307de35ea189704b4225c4cfba07b165a8b70be57f67a9033124af2",
+        "4a7cd45c144ba43ff9c16521ef9aa819c26699d11d18b9e283611b5b9db4b983",
+        "625c7f505ff542683e6b26823e2ef0ca725dc411fe0cc18d59cedaca6d16cfa6",
+        "8474e281d2b497fc00ed8e3e9b80a7539281ae6f19229a5f41296a4b274af9e1",
+        "cb58243a3e2a2b8eaf46b75040def22b6e2edf80226d9d28a7e390ba4292c33c",
+        "f6c382d5b606aeda67766adbae25ab6aacb5a453b33ec9846bba8e595dab183d",
+        "fe703bc8043060b5b5f350a003a21e0b73a2ed58dab0d0eb5c2635402dee9bf2"
+      ]
+    },
+    {
+      "id": "surface",
+      "reason": "스타일·전환 띠·분할 정점의 실험을 공통 보정, 누출 진단과 교차 시험으로 정리",
+      "replaced_by": [
+        "shapes",
+        "exchange",
+        "fitting"
+      ],
+      "reviewed": [
+        "05c263a5d2d528fc0d35fe586360e2894cba5a5dfc627063d197d2d32f2766b8",
+        "283eed9bfd847df7e75171a24e5775d24783fe1c47cee62b3cfce6718f559e72",
+        "443ce58a2c097abe052e6658b6829048b6e9cef8b6dca606a989c2a1bec03d19",
+        "747d18c47f1fcdb9c0f15e59fb628286c63f93ad1a58dfd4761dac3eb71eaf38",
+        "7dfa6f0c477236ed3112542e03edca77ad99d560cfe76200ac30e4f3001444e0",
+        "85ec677276e80ca1a3e5cc37784b92ea67871f1c8dd7379b5d31f13afa5d7066",
+        "9c9e7adbdfe7b395ccaafe653660a49e0d7c66cfeda3bf79c13c563df403fb6e",
+        "a4abb73c368ecaac856fe0b5143370ddcd934d56b65947dfb2005da7e34b7c0a",
+        "cce0c116e78225e4f6db6b18ab7caf4efb56e2a6e88a304372850d4fba9b4fa7"
+      ]
+    },
+    {
+      "id": "collision",
+      "reason": "특정 작업 ID와 뼈 이름을 떼고 임의의 구도·관절·표정 표본 검사로 대체",
+      "replaced_by": [
+        "motion",
+        "frames",
+        "profile"
+      ],
+      "reviewed": [
+        "28b915c2b31408726d83c068563a53c9169241c0ea8324ead51e53bc3c88c42a",
+        "2d8f06793b23d1e3cc33564adaa266d79e017b77a0bb0bb85be2ce1cbd6fbaf6",
+        "3caef2f06bdc5da75477555b7b426b55e1365223909bf02889749f84dfbf976b",
+        "737a2605b1a60ab873d84fbde4ef560645d18bf41f49f6e4d98e020e6143cd4a",
+        "9704dbbd43f9014592addcbcd03887802979aadcd9d6f9e33c83a5d65fef6553",
+        "9e2c1e594b653c735ea197735a06ade079417350e029c982e3ee9c6bf705c1e2",
+        "b4927d4a22f6edd754fb1bd9b999fe7d0efcb906a73751aaf4275854c0ca8db1",
+        "ba31b6ed70e22fb3a9d2f7607668c36ec582757abbd22286c568970154830c80",
+        "ddf6b0c7e1edebad03477a3d25aa214eea6bef429c9a8adb0c34f33263ffe85b",
+        "fb7cdebf1da15ba8cdfc6ea557c84fa59e224fc9da25162b60aa785bc321f78d"
+      ]
+    },
+    {
+      "id": "encoding",
+      "reason": "텍스처·배열 판독 시험은 외부 렌더러 본체와 재수입 검증에서 유지",
+      "replaced_by": [
+        "appearance",
+        "exchange"
+      ],
+      "reviewed": [
+        "1d577ff4aa1dce738e7f99cb691dcc766801e07dc5ea3899ef3a698798b5a244",
+        "41a9c635c24793a11b4e28ced76e2a3598eb27432c9677f8945ece1aebe7b012"
+      ]
+    },
+    {
+      "id": "capture",
+      "reason": "브라우저 판독과 카메라 이동 확인은 일반화, 모델이 내장된 열람본과 일회성 패널은 개별 작업에 유지",
+      "replaced_by": [
+        "page",
+        "frames",
+        "exchange",
+        "workflow"
+      ],
+      "reviewed": [
+        "005c21197f626bbefd3359d5e2bddcf1333d7b22e3c4ec073805a7e0bfbd29d3",
+        "00eb00d0291c4cc7df3c9dee4dd0587211366647b9ed724641688ef3b5cb5b22",
+        "086a642e826d140dfff26d355638ad7d73b9c9debb60c4e42edd95afd8b2071e",
+        "09f46ecb11287e9d539757c7268c657a4b60ea035fa32a4c2551f06144cb1743",
+        "0a5e6e727e87a34885cacdde54e33dd82b2559df12519239ef1e28bcd977f466",
+        "0de5020166299e8d53344e52af1d1d7706abd6dfc22c676e0ab97a4c2bfca531",
+        "16fcb669bbed84866df54cc96136a005a962a65591e8e6732e40ef00751e23be",
+        "175120f529f984f150d8f3f58cb254bbe8ca95441b2caa373536868db95cc6de",
+        "1ca2cf0ad18e6c11df7bd34da1a9026d27f5012e1d68190460bbffa131597d4a",
+        "1db8c14b803b629256834fee56ddb22dc51d5766b93be110ecd608d8b11f102f",
+        "20df1ceb67ee42c6b20b24ba167ae0c0bb57d1fa563b0c04eb86ea9f5cc4b585",
+        "23d5c62d7b87a8573ab2cf91314e4c7599b22f20571f8ddd50e5b9ac54a33385",
+        "28d1e643b23003921c7319ebbf1c2d0b4be89558a6f3a420420e373cf46ab269",
+        "2f1133f15584e36994181c24a8b58c71decef2fc02278aae58fadfb0b45e8b5b",
+        "314cf0bdbe36b7c037f2143e99fb155d4e736995451b4fbebb8e18c3f4804e09",
+        "3170fadf041b0bd254b4c32c8db780991f7f10259e8bb2a982270a0efd09aa48",
+        "35baeeb75941366d68f9dee68ab26197788964914af2b7e342571fc16a20bdac",
+        "370787bc55cdfafaf31a266d54b207200e2e20ce31d04ea33eafc78fa52fe6d1",
+        "459a6a4c9da17174fd6f3f0e36dca68b9b36710bfe0262923ad86ed02b8e4b8e",
+        "4a505692640505bac0f24f8f307782be7e843911cb46f0ed7ff8bf09450dfb5f",
+        "4b525386ccd9783b084aa9413456cee50b76d6980038004c6e2f75241eb1bdb2",
+        "4b73e0fe8ef8420c2696ed96b57565402026a0c38e26ce32d14cabe4d89206e3",
+        "53ff388149dab3c4298b70ed27d6605f256c60af03f235d7a536c4da7b8a712d",
+        "546b229c870bbb4a7a4ac8f755a446e193695d0314dac31d11726035228e12fb",
+        "596623239edc68973481b2ac7d736bd6c88633d74bb856ffbd0ec91aaf1488ea",
+        "61f49696ccc09bbb92f94613d14d8aecff303d6d0767036fd3680941da694dda",
+        "63273c02216c33ac7b2f98744b579da1eaa7d987fe200ef1ea3efbe67f7f66c3",
+        "65c012198a1bd00e28ae12b9e00bee8ba562ad06ca2d13d71de31042b5b5f43e",
+        "65ce1e27095ccd373450aab70818670e63f5fad5018ecd421d94eef320a6f3fc",
+        "677c87d81d1fc45bf83e4c45a6c6732e697a69ce76a1d3c61a871b6a4d0eb5d0",
+        "68326db03fa973710d24cdbc005bc3a61751ecebc0bbefa34a8c54c8fbfff2c4",
+        "68968b95cb6aed126a32134b602a6364ffcc8fb400077ee683f9dd3a95e24c92",
+        "6badec4e213a70790a56b6678fa5f7ac614bd8e041beb7de4627a346598da189",
+        "6cc76201e9006bf25a138f77d14fbd96aebfd8424de1ddac55fa22815d00342f",
+        "6ee9d7a35a992ce1711231dfa4189c056b1aff4af2f4d8d99d81fe694d4ac452",
+        "6feb3b4324857afda228bb1ec484ce4f7c1a5dea3d98dc675ee68f2aee9acb42",
+        "6ff3d237c8c55b22e93291442b41df4cc24617c5b4a675bcfa8b40ec75608e90",
+        "73b584f99b76469be7dcae3f2ee32f710380d450697d4be29c0976c5300d069a",
+        "746e2e88b714586dd3039631f60fcc4335c36b91f5da6edcf9eb075a08627dba",
+        "757ba403e4287bad3c7bc08ac7f39c8c88758c826e64de8ea0322f775855c225",
+        "7d8757b1840d10bd3a086e85f566d5c42ea06550177f8dc3317df9babf836623",
+        "7f42762ccfc8f8c564efcf90b31b06bc1bb62ca4d3c9646e1ff775c5308bfaa0",
+        "818e0939c4a234e715c2665ac30dda48447202cd989d60a7c0208f281445acb0",
+        "841df276dab0d282b3f537bca9758fa0a139db5dda14d233fae5b83e3b40cd12",
+        "851a0e8200a329aa6d4eba4a32c87ea0e383d938be5b96352a2f331cc34c601d",
+        "87f8e8f5f6d4aa3c2a6a0eb555eac80ce8da60cce9ac64c7577a348e608bfb33",
+        "88f221a746941038a389cdbc4b3d12cff89b35beda9e90613d12c69ad3da583a",
+        "89494886c2ec679824b024c0f6e336906e08aad46022d0adece15aad65d86ca4",
+        "8aa39aa820e6324bcca2cdbba6cb98201f2a6660a35aa55de741ee47501ed858",
+        "925f9660ae0b5a24f8f4bf6dd5cfd6ad26d8f87d6f3613a98cb4373e9af5c38d",
+        "93ba568317ed46dea3e093a983c0d004efc41b4a2f805b62cc2c69154794bb9b",
+        "94992f52ea60854bfaf6079d6f36f54bc8b7b06e92959f00baceaaadcd781a4b",
+        "9523f9175d4d12e2c2a16be181cf695cddd68637d94b01dd550fa991cec434d4",
+        "96a34032409e1dc01609a757d673dd777911e259ce8dbcfb62a9143f9beb71e3",
+        "96f214d97e9e713bb916a3e816568716f9aea79c75b6692a12e09ecfb2c390c6",
+        "9777accc8fe3dd9f1647b7955d39b0926d061dd06b31db3f52038761a4e76788",
+        "9a3497e67b64071881e7b0d14f9e36f0ae87d98890d43b3c59061a886313114d",
+        "9f491baf11f7db3f28a130873addc01bd9f37629494fba0a0d6d40a5e0e6fe0b",
+        "a646f52627a5663b9d2c24f4d2cc58d5e38122e5bef80d425a56c0e4157fbd67",
+        "a7149f613ad1379e051c4f4b9fbdf44ccefa65c20dc641a225c68cda278e4d79",
+        "a88720a37cc27046bc1f19012b86b4366829da15feaa1355ca17170ee923d045",
+        "a8912fdb6cbbb522bc55442ef91f51e94cb7348fdd0938f00b9c6146c9fb1627",
+        "abbe9ca88e175abf3568084c335d7e33b1e2c46b3172d31048b473f930ed60fe",
+        "adc9c75ec41b1023b3b7195917441814aa718aae576e35051d669cb8b0910b5f",
+        "b6b946cf3acb188000e757cbdcccc04dc00692c09f3da5c4f84d205d12ce3537",
+        "bbd5fdf7352a9ebf315e1527e66a143353ed0d945f8a7aefd2e47cedba30af38",
+        "bbee183c7441bf7a733364701a1d709ae84e890fbeb93b0291423ff0d2956248",
+        "bde627d1c049d7ab298f6f3d498a7343650c30e59724d6850eeac9da471a318a",
+        "c6dd91c2c712a99922547757acb025996625d22e7744ae274224a0b64a9df650",
+        "ca5df5918fa9fc9ed739420246b7040a405a35abd2821c07e889a91b8ea8507f",
+        "d6779e302c0526879aa6c49e0a1d62774aca3d43a1d8d0118c3155399f897968",
+        "d91425db3576cb80a82c3a0b1008e69a87ad945201b23586ec5e93efb8cc9875",
+        "e44885313dac8f7da0dd90603edc9424ab33810562deba6c331bc5dc268d0502",
+        "e4b93b7f443a6f05239a67e2383c5bdac61ae57f9616246f4703f2a10e2117e3",
+        "f7f570f73287be47bf618e08a8b1acdd964cb6c1960598d18cbc8fe5be30c57d",
+        "f80760d4166d6224801429c0471b15c98959426e6ff838fde8b182a556ca2a97",
+        "fb613706f119f9b5a2dab970d3eabcc7d84a50af0b6a61388ac75d52b6598655",
+        "fbd97476501447a50b442e6bf6a15e393fb211766b73a598bbd51107b3bb4f7a"
+      ]
+    },
+    {
+      "id": "research",
+      "reason": "실험 자료와 검토 문서를 공용 출처·적용 범위·근거 문서로 정리, 개인 화면은 제외",
+      "replaced_by": [
+        "cloth",
+        "shapes",
+        "standards",
+        "appearance",
+        "deform"
+      ],
+      "reviewed": [
+        "1447fc9f76a4b4413e9024eb0b5ca93a120c4fd66812bbd106354e1d757131d4",
+        "323e259c894417bc74c2938f9190f329fea3338e68b3f4184890e85e5453f4b6",
+        "32df12d84c573699b7b832809d886a4ec25c33d8feb64f5a48b43404e4dc2257",
+        "6e67b494deb8e70e6aec63648b914181570d48de12c366bdff66081efed2ed0e",
+        "80d9450c9afb698e2c0625020864870ab7f1384fbfadcfbc2b17e1b8d829a9dd",
+        "8561bf352159f07081ee77568a4c6a7ea319c2802b90d8c90c356eb0e6e89b49",
+        "c2f59542ca92c7550c0e78ce6e4d841d85349e3b429511851dcae40661a01d33",
+        "f4e3452b4e941f3d806922d6a6f8dab59890a7a63f2268923ee7ff8ff87330e4"
+      ]
+    },
+    {
+      "id": "external",
+      "reason": "외부 응용 프로그램 연결 시험의 사본. 설치법과 출처를 사용하고 플러그인 원본은 배포하지 않음",
+      "replaced_by": [
+        "runtime"
+      ],
+      "reviewed": [
+        "f43469c8518c7021e0060e32cfe52e3beb126b0f62fbae7293106642a3ebda89"
+      ]
+    },
+    {
+      "id": "job_notes",
+      "reason": "인계 안내·임시 요약·개인 비교 기록의 복사본으로 이전 출력 계약과 검토 방법을 정식 문서에 유지",
+      "replaced_by": [
+        "workflow",
+        "standards"
+      ],
+      "reviewed": [
+        "03a53b935a9ed9fe08829a8086897430d6f783dabdc5cb94d956a0a5027e5138",
+        "3503fb97ca01d114b29fee23b06e1193c6a615a89f9882a3843713089f7f45fe",
+        "3703fcee8869547e7d22e2137b40f598ac509fbf69138bf7e69b48835c9c620f",
+        "d1d812b9607832e1c9165837dfbd691512f248e7e6905407821fb12cc17dc549",
+        "d316acc7f0a65c75247fd38839e0cfbbe00feae4bfd9854fde6f7e2ffe0edaf9",
+        "e5c8d379037082509dd63eae5ad49278ac9d70e05233f0e2e39c154bb5ed18f8"
+      ]
+    }
+  ]
+}

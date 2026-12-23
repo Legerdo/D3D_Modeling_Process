@@ -116,8 +116,8 @@ class Example:
 
 class TestData(unittest.TestCase):
     def setUp(self):
-        (ROOT / ".work").mkdir(exist_ok=True)
-        tmp = tempfile.TemporaryDirectory(dir=ROOT / ".work")
+        (ROOT / "runtime/transient").mkdir(parents=True,exist_ok=True)
+        tmp = tempfile.TemporaryDirectory(dir=ROOT / "runtime/transient")
         self.addCleanup(tmp.cleanup)
         self.home = Path(tmp.name)
         self.ex = Example()

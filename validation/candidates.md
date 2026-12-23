@@ -41,7 +41,7 @@ python -B tests/candidate_smoke.py ornament --engine
 python -B tests/candidate_smoke.py finger --engine
 ```
 
-시험은 `.work/bases/smoke-####/`에 독립 프로젝트를 준비한다. `--engine`은 이미 검증한 프로젝트 로컬 렌더러 사본을 함께 복사한다. 후보 시험은 실제 관찰 직전 멈춘다. 각 사본 안에서 다음을 진행한다.
+시험은 `projects/_checks/bases/smoke-####/`에 독립 프로젝트를 준비한다. `--engine`은 이미 검증한 프로젝트 로컬 렌더러 사본을 함께 복사한다. 후보 시험은 실제 관찰 직전 멈춘다. 각 사본 안에서 다음을 진행한다.
 
 1. `inspection.html`의 초안, 단색·무조명과 중간각을 실제로 확인한다. 작업자의 관찰과 선택을 자동 생성하지 않는다. `observe`로 화면을 열고 선택 이유를 남긴다.
 2. 장식은 정면 폭을 유지하고 깊이가 달라진 안, 가동 시험은 정면 폭을 유지하고 휨이 달라진 안을 선발했다. 각 작업의 정규 제작과 관찰, 최초 감사·최종 판정 그리고 로컬 인계와 `verify`까지 진행한다.

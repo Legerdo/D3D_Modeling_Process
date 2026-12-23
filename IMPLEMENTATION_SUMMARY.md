@@ -1,12 +1,19 @@
 # 구성과 유지보수
 
+## 공정 자산 관리
+
+- [공용 도구](tools/README.md)는 `python -B -m tools`에서 찾고 실행한다. [참조 대장](references/README.md)에는 재사용할 원자료와 사용 조건, 기존 도구의 출처 및 호출 방법을 기록한다.
+- `tools/geometry`는 투영·보간과 원화 대비 단면, `tools/review`는 읽기 전용 GLB·Blender·화면 진단을 구현한다. `tools/toolchain.py`는 재설치와 빌드, `tools/preservation.py`는 등록과 누락을 담당한다.
+- 작업 자료는 `projects/`, 재설치용 파일은 `runtime/`에 둔다. 예전 도구가 참조하는 외관과 변형 진단 경로만 `scripts/base.py`에서 제한적으로 해석한다. `scripts/presentation.py`는 검토를 거친 그림과 열람용 파일만 `models/`에 복사한다.
+- [복구 절차와 검증 범위](validation/tools.md), [정상·실패 시험](tests/test_tools.py), [저장과 복구 시험](tests/test_outputs.py)을 함께 확인한다.
+
 ## 1.5 · 출력 보관함
 
 [출력 계약](docs/10-delivery.md) · [검증 기록](validation/outputs.md)
 
 - `scripts/base.py`가 날짜별 ID와 활성 모델명, 명시한 하위 경로와 이전 단층·보관 위치를 구분한다. `scripts/outputs.py`가 임시 등록, 번호 부여, 인계 사본과 `templates/model-home.html`의 배치·복구를 담당한다.
 - `pipeline.py`의 `init`, `publish`, `collect`, `verify`에서 사용한다. 기존 자료가 있을 때만 검토 홈·3D 열람·이동용 묶음으로 연결한다. ZIP 공용 뷰어 생성은 문서로 정한 후속 범위다.
-- `scripts/compatibility/candidates_1_5.json`은 정리 직전과 이후의 두 전체 후보 도구 지문을 고정한다. 검증기는 두 지문이 정확한 순서로 일치할 때만 이전 도구 식별값을 허용한다. 선발 내용, 입력, 촬영, 검토, 인계 기록은 기존 검사를 그대로 거친다. 근거 없는 추가 지문이나 범용 통과 규칙을 넣지 않는다.
+- `scripts/compatibility/candidates_1_5.json`에 최초 후보판과 보관함 분리 전후의 전체 후보 도구 지문을 고정한다. 현재 지문이 일치할 때만 등록된 이전 지문을 허용한다. 선발 내용, 입력, 촬영, 검토, 인계 기록은 기존 검사를 그대로 거친다. 근거 없는 추가 지문이나 범용 통과 규칙을 넣지 않는다.
 
 ## 1.5 · 대상별 조형 후보
 

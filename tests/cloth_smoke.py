@@ -16,7 +16,7 @@ def main():
     device=parser.parse_args().device
     package=selected(device=="webgpu")
     dest=setup()
-    engine=dest / ".work/cloth-engine"
+    engine=dest / "runtime/cloth-engine"
     shutil.copytree(package.parent,engine/package.parent.name)
     shutil.copyfile(package.parent.parent/"current.json", engine/"current.json")
     script=dest/"cloth_smoke_blender.py"
@@ -45,7 +45,7 @@ def main():
     command(dest,*adopt,expected=2)
     command(dest,"cloth-bake",model.name,"--save-as","Example",expected=2)
     import numpy as np
-    with np.load(dest/".work/cloth/bake-0001/cloth.npz",allow_pickle=False) as before, \
+    with np.load(dest/"projects/_checks/cloth/bake-0001/cloth.npz",allow_pickle=False) as before, \
             np.load(model/"source/Example.drape.npz",allow_pickle=False) as after:
         assert np.array_equal(before["positions"],after["positions"])
     run("apply")

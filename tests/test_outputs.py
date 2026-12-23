@@ -22,7 +22,7 @@ from PIL import Image
 
 class OutputTests(unittest.TestCase):
     def setUp(self):
-        scratch = safe(base.ROOT, ".work/group-tests")
+        scratch = safe(base.ROOT, "runtime/transient/group-tests")
         scratch.mkdir(exist_ok=True, parents=True)
         tmp = TemporaryDirectory(dir=scratch)
         self.addCleanup(tmp.cleanup)
@@ -44,19 +44,29 @@ class OutputTests(unittest.TestCase):
         folder = base.ROOT / result["job"]
         self.assertEqual(str(folder.name), result["id"])
         self.assertEqual(job(result["id"]), folder)
-        self.assertEqual(folder.parent.parent, base.ROOT / result["output"])
+        self.assertEqual(folder.parent.parent, self.models.parent / "projects")
+        self.assertEqual(self.models / name, base.ROOT / result["output"])
         self.assertEqual(folder, job(folder))
         return folder
 
     def finished(self, folder, data):
-        name = folder.parent.parent.name
-        for k in (name + ".glb", name + ".blend", "comparison.html", "README.md", "preview.png"):
+        name = folder.parent.name
+        for k in (name + ".glb", name + ".blend", "README.md", "preview.png", "comparison.png"):
             write(folder / k, data + k)
-        files = {name + ext: sha(folder / (name + ext)) for ext in (".blend", ".glb")}
+        write(folder / "comparison.html", 'const data={"details":[],"views":{},"thumbs":[],"orbit":[]};')
+        write(folder / "review_lock.json", dict(reference="source_analysis/ref"))
+        write(folder / "validation/stages/assembly/r0001/capture.json", dict(files={}))
+        files = {
+            k: sha(folder / k)
+            for k in [name + ".blend", name + ".glb", "comparison.html", "preview.png", "comparison.png"]
+        }
         write(
             folder / "delivery.json",
             dict(
-                created="2026-12-24T14:40", files=files, scope=dict(scope="limited", missing=["시점 <테스트>"])
+                exchange="validation/stages/assembly/r0001/exchange",
+                created="2026-12-24T14:40",
+                files=files,
+                scope=dict(scope="limited", missing=["시점 <테스트>"]),
             ),
         )
         return folder
@@ -66,7 +76,8 @@ class OutputTests(unittest.TestCase):
         self.assertEqual(f.name, "예제_02_20261224_Blender")
         self.assertEqual(self.new().name, f.name + "_02")
         self.assertEqual(self.new(day="20261225").name, "예제_02_20261225_Blender")
-        self.assertEqual(list(self.models.iterdir()), [f.parent.parent])
+        self.assertEqual(list(self.models.iterdir()), [])
+        self.assertEqual(list(f.parent.parent.iterdir()), [f.parent])
         self.assertFalse((f.parent / "current.json").exists())
         with self.assertRaisesRegex(ValueError, "작업 ID"):
             job("예제_02")
@@ -115,10 +126,10 @@ class OutputTests(unittest.TestCase):
 
     def test_new_delivery_replaces_only_managed(self):
         f = self.finished(self.new("Mode L"), "one")
-        output = f.parent.parent
+        output = self.models / f.parent.name
         outputs.collect(f)
         self.assertEqual(
-            set(p.name for p in output.iterdir()), {"Mode L.blend", "Mode L.glb", "Start.html", "work"}
+            set(p.name for p in output.iterdir()), {"Mode L.blend", "Mode L.glb", "Start.html", "Preview"}
         )
         self.assertEqual(job("Mode L"), f)
         self.assertIn("Mode%20L.glb", (output / "Start.html").read_text("utf8"))
@@ -137,7 +148,7 @@ class OutputTests(unittest.TestCase):
     def test_edit_never_overwritten(self):
         f = self.finished(self.new(), "A")
         outputs.collect(f)
-        output = f.parent.parent
+        output = self.models / f.parent.name
         edited = output / "예제_02.blend"
         edited.write_bytes(b"custom")
         self.assertNotEqual(sha(f / edited.name), sha(edited))
@@ -154,11 +165,11 @@ class OutputTests(unittest.TestCase):
 
     def test_no_preexisting_files_claimed(self):
         f = self.finished(self.new(), "S")
-        write(f.parent.parent / "Start.html", "다른 작업")
+        write(self.models / f.parent.name / "Start.html", "다른 작업")
         with self.assertRaisesRegex(ValueError, "편집한"):
             outputs.collect(f)
         self.assertFalse((f.parent / "current.json").exists())
-        self.assertFalse((f.parent.parent / "예제_02.glb").exists())
+        self.assertFalse((self.models / f.parent.name / "예제_02.glb").exists())
 
     def test_rollback(self):
         one, two = self.finished(self.new(), "1"), self.finished(self.new(), "2")
@@ -176,11 +187,49 @@ class OutputTests(unittest.TestCase):
         outputs.verify_visible(one)
         self.assertEqual([p.name for p in one.parent.iterdir() if p.name.startswith(".")], [])
 
+    def test_presentation_scope_and_edits(self):
+        f = self.finished(self.new("Scope"), "A")
+        write(f / "study" / "local.py", "print(0)")
+        write(f / "Review" / "notes.py", "print(1)")
+        outputs.collect(f)
+        dest = self.models / "Scope"
+        self.assertEqual(
+            set(p.name for p in (dest / "Preview").iterdir()),
+            {"preview.png", "comparison.png", "comparison.html"},
+        )
+        self.assertFalse(list(dest.rglob("*.py")))
+        self.assertNotIn("projects/", (dest / "Start.html").read_text("utf8"))
+        edit = dest / "Preview" / "private.txt"
+        write(edit, "user note")
+        with self.assertRaisesRegex(ValueError, "편집한"):
+            outputs.collect(f)
+        self.assertEqual(edit.read_text("utf8").strip(), "user note")
+
+    def test_reject_listed_executable_in_review(self):
+        f = self.finished(self.new("ReviewOnly"), "B")
+        source = f / "Review" / "extra.py"
+        write(source, "print(1)")
+        write(source.parent / "checksums.sha256", sha(source) + "  extra.py")
+        with self.assertRaisesRegex(ValueError, "제출 목록"):
+            outputs.collect(f)
+        self.assertFalse((self.models / "ReviewOnly" / "Start.html").exists())
+        self.assertFalse((f.parent / "current.json").exists())
+
+    def test_prior_output_path_still_resolves(self):
+        key = "Old_20260101_Blender"
+        old = self.models / "Old" / "work" / key
+        old.mkdir(parents=True)
+        write(old.parent / "current.json", dict(job=key))
+        self.assertEqual(job(key), old)
+        self.assertEqual(job("Old"), old)
+        self.assertEqual(job(old), old)
+
     def test_compatibility_pair_only(self):
         entry = read(base.ROOT, "scripts/compatibility/candidates_1_5.json")
         current = registry.tools()
         self.assertEqual(entry["after"], current)
         self.assertTrue(registry.compatible(entry["before"], current))
+        self.assertTrue(registry.compatible(entry["previous"][0], current))
         self.assertFalse(registry.compatible(entry["before"], "0" * 64))
         self.assertFalse(registry.compatible("0" * 64, current))
         old = dict(version=1, tools=entry["before"], selections={"face": "A"})

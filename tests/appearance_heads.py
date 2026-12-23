@@ -144,7 +144,7 @@ def main():
     environment.use_library()
     from scripts.appearance import display, glb
 
-    home = next_folder(safe(ROOT, ".work/appearance"), "heads-")
+    home = next_folder(safe(ROOT, "projects/_checks/appearance"), "heads-")
     print(home, flush=True)
     subprocess.run(
         [

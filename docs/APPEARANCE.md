@@ -8,12 +8,12 @@
 
 | 목적 | 첫 실행 | 확인할 곳 |
 |---|---|---|
-| 지금 있는 완성본의 상태 확인 | `python -B pipeline.py inspect-glb 기존ID` | 새로 생긴 `.work/appearance/inspect-번호/inspection.html` |
+| 지금 있는 완성본의 상태 확인 | `python -B pipeline.py inspect-glb 기존ID` | 새로 생긴 `projects/_checks/appearance/inspect-번호/inspection.html` |
 | 완성본을 다듬은 뒤 전후 비교 | `python -B pipeline.py inspect-glb 새ID --compare 기존ID` | 새 진단 폴더의 `comparison.html`과 `comparison.json` |
 | 새로 제작 | `python -B pipeline.py init "작업명" "원화.png" "구조도.png" --kind character --style anime` | 작업 폴더의 `appearance.json`과 `plan.json` |
 | 기준 형태와 치수 이름 확인 | `python -B pipeline.py shapes` | 일반 사람형에 적용할 수 있는 변위 목록 |
 
-ID는 `models/` 바로 아래의 작업 폴더명이다. 띄어쓰기가 있으면 인용부호로 감싼다. 진단 명령은 이 프로젝트의 인계 기록, 원본 BLEND와 GLB를 함께 사용한다. 다른 도구에서 받은 단일 GLB에는 이 중 일부 근거가 없다.
+ID는 `projects/<대상명>/` 아래의 작업 폴더명이다. 띄어쓰기가 있으면 인용부호로 감싼다. 진단 명령은 이 프로젝트의 인계 기록, 원본 BLEND와 GLB를 함께 사용한다. 다른 도구에서 받은 단일 GLB에는 이 중 일부 근거가 없다.
 
 ### 준비
 
@@ -38,7 +38,7 @@ ID는 `models/` 바로 아래의 작업 폴더명이다. 띄어쓰기가 있으�
 
 ## 2. 스타일, 전신 비례와 국소 곡면
 
-세 시작 형태를 같은 구도에서 직접 비교하려면 위의 환경 준비를 마친 뒤 프로젝트 루트에서 `python -B tests/appearance_heads.py`를 실행한다. [두상 시험](../tests/appearance_heads.py)이 공용 소체로 27컷을 촬영하고 `.work/appearance/heads-번호/comparison.html`의 경로를 출력한다. 기존 모델은 필요하지 않다.
+세 시작 형태를 같은 구도에서 직접 비교하려면 위의 환경 준비를 마친 뒤 프로젝트 루트에서 `python -B tests/appearance_heads.py`를 실행한다. [두상 시험](../tests/appearance_heads.py)이 공용 소체로 27컷을 촬영하고 `projects/_checks/appearance/heads-번호/comparison.html`의 경로를 출력한다. 기존 모델은 필요하지 않다.
 
 | 선택 | 시작점 | 중점 확인 |
 |---|---|---|

@@ -13,7 +13,7 @@ def test(source):
     delivery=read(source,"delivery.json")
     blend=safe(source,next(k for k in delivery["files"] if k.endswith(".blend")),file=True)
     old=sha(blend)
-    out=next_folder(safe(ROOT,".work/faults"),"trial-")
+    out=next_folder(safe(ROOT,"projects/_checks/faults"),"trial-")
     assets=out/"assets"
     assets.mkdir()
     with (out/"mutations.log").open("xb") as log:

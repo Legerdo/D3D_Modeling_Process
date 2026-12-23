@@ -16,8 +16,8 @@ from scripts.cloth.bake import compress
 
 class Cloth(unittest.TestCase):
     def setUp(self):
-        (ROOT/".work").mkdir(exist_ok=True)
-        tmp = TemporaryDirectory(dir=ROOT/".work")
+        (ROOT/"runtime/transient").mkdir(parents=True,exist_ok=True)
+        tmp = TemporaryDirectory(dir=ROOT/"runtime/transient")
         self.addCleanup(tmp.cleanup)
         self.folder = Path(tmp.name)
         self.path = self.folder/"sample.npz"

@@ -12,10 +12,11 @@ sys.dont_write_bytecode=True
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from scripts import environment
-from scripts.base import next_folder, safe, write, read, MODELS
+from scripts.base import next_folder, safe, write, read
 environment.use_library()
 from PIL import Image,ImageDraw
 from scripts.reference import inputs
+from scripts.outputs import allocate
 
 # 부품 ID, 단계, 그룹, 바깥 치수 x0,y0,z0,x1,y1,z1(cm), 색.
 DATA=[
@@ -124,13 +125,9 @@ def quality_plan(p,views):
 
 
 def make_job(name):
-    path=next_folder(safe(ROOT,".work/fixtures"),"g")
+    path=next_folder(safe(ROOT,"projects/_checks/fixtures"),"g")
     files,views=make_sheets(path)
-    before=set(MODELS.iterdir()) if MODELS.exists() else set()
-    inputs.initialize(SimpleNamespace(name=name,kind="character",rig=True,date=None,images=files))
-    jobs=set(MODELS.iterdir())-before
-    assert len(jobs)==1
-    job=next(iter(jobs))
+    job,_=allocate(SimpleNamespace(name=name,kind="character",rig=True,date=None,images=files))
     p=read(job,"plan.json")
     p.update(scope="기하 시험용 조립체로 다섯 단계와 가동을 확인한다.",primary="look_front",
              scale_note="설계 단위 cm, Blender 좌표 m. 전신 1 cm/px, 상부 상세 0.5 cm/px.",

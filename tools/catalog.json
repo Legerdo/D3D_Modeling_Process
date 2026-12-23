@@ -1,0 +1,258 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "id": "registry",
+      "purpose": "공용 도구 대장, 누락 파일과 임시 의존 조사",
+      "input": "저장소 또는 배포 사본",
+      "output": "Git 관리·출처·기존 실험 재검토 보고",
+      "origin": "공정 보존 점검",
+      "use": "개인 자료는 로컬에 두고 공용화 범위를 직접 결정",
+      "check": "python -B -m tools check --require-git",
+      "paths": [
+        "tools/catalog.json",
+        "tools/README.md",
+        "tools/__main__.py",
+        "tools/__init__.py",
+        "tools/preservation.py",
+        "references/README.md",
+        "references/intake.json",
+        "references/retained.json",
+        "references/intake.md",
+        "validation/tools.md"
+      ]
+    },
+    {
+      "id": "runtime",
+      "purpose": "설치와 의존성 복구, C++ 가속 빌드",
+      "input": "기본 요구 목록, 선택형 SciPy, 컴파일러",
+      "output": "로컬 설치와 실제 비교 시험",
+      "origin": "기존 환경 점검과 보간 실험",
+      "use": "컴파일러 및 SciPy는 선택 기능",
+      "check": "python -B -m tools restore",
+      "paths": [
+        "tools/toolchain.py",
+        "tools/geometry/requirements.txt",
+        "scripts/environment.py",
+        "requirements.txt",
+        "references/python-wheels.json",
+        "references/dependencies.md",
+        "BUILD_GUIDE.md"
+      ]
+    },
+    {
+      "id": "projection",
+      "purpose": "직교 화면, 전경과 깊이, 표면 속성 보간",
+      "input": "원래 점·면·등록 카메라",
+      "output": "깊이·면 번호·무게중심 계수와 전경 오차",
+      "origin": "단면 투영 C/C++와 가시 표면 판독 실험",
+      "use": "진단 전용, 마지막 GLB 렌더는 별도",
+      "check": "python -B -m unittest discover -s tests -p test_tools.py",
+      "paths": [
+        "tools/geometry/__init__.py",
+        "tools/geometry/raster.cpp",
+        "tools/geometry/projection.py",
+        "references/geometry.md"
+      ]
+    },
+    {
+      "id": "fitting",
+      "purpose": "단면 보간과 표면 깊이 다듬기",
+      "input": "정점 가중치, 보호 영역과 이동 한도",
+      "output": "원형 좌표를 보존한 수정안",
+      "origin": "형태 연구에서 정리한 이웃 단면의 이차 차이 완화",
+      "use": "작업별 강도를 정하고 표정과 부속을 재검수",
+      "check": "python -B -m tools setup --fit",
+      "paths": [
+        "tools/geometry/fitting.py"
+      ]
+    },
+    {
+      "id": "profile",
+      "purpose": "원화와 GLB·후보의 좌우 국소 윤곽 대조",
+      "input": "구도·영역·작업 ID와 선택 대장",
+      "output": "행별 오차를 집계한 JSON",
+      "origin": "사선 돌출과 전체 전경 점수 간 불일치 조사",
+      "use": "동일 마스크·카메라에서만 전후 대조",
+      "check": "python -B -m tools profile --help",
+      "paths": [
+        "tools/geometry/profile.py"
+      ]
+    },
+    {
+      "id": "exchange",
+      "purpose": "GLB 부품과 표정, 분할 정점·편집망 대조",
+      "input": "작업 ID 또는 GLB, 편집본의 실제 면",
+      "output": "구조 요약과 선택형 대응표",
+      "origin": "GLB 분할점과 와이어프레임 검토 실험",
+      "use": "cage는 원본 편집망이 있는 인계 작업에서 실행",
+      "check": "python -B -m tools cage --help",
+      "paths": [
+        "tools/review/__init__.py",
+        "tools/review/assets.py",
+        "tools/review/blender.py",
+        "tools/review/runner.py"
+      ]
+    },
+    {
+      "id": "motion",
+      "purpose": "GLB 부품 쌍의 관절·모프·클립 교차 확인",
+      "input": "지정 자세와 구성 부품",
+      "output": "교차한 삼각형 쌍의 수, 주변 꼭짓점 부호 거리",
+      "origin": "목과 옷깃 접촉 및 중간 동작 조사",
+      "use": "미검사 자세나 열린 면의 내부까지 보증하지 않음",
+      "check": "python -B -m tools contact --help",
+      "paths": [
+        "tools/review/pose.py",
+        "references/poses.json",
+        "references/contact.md"
+      ]
+    },
+    {
+      "id": "frames",
+      "purpose": "추가 각도와 표정 및 클립 시점의 GLB 재촬영",
+      "input": "인계 작업과 촬영표",
+      "output": "PNG, 모프·본·배율·환경 대조",
+      "origin": "개구와 측면 누락, 외부 재생 조사",
+      "use": "주 승인과 별도 보조 진단",
+      "check": "python -B -m tools frames --help",
+      "paths": [
+        "tools/review/frames.py",
+        "references/frames.json"
+      ]
+    },
+    {
+      "id": "page",
+      "purpose": "오프라인 HTML 검토 자료의 PC·모바일 폭 점검",
+      "input": "신뢰한 로컬 HTML과 준비 조건",
+      "output": "링크·잘림·오류와 선택형 화면",
+      "origin": "종전 뷰어와 문서의 브라우저 재검사",
+      "use": "페이지 검사만 수행하며 개인 자료를 전송하지 않음",
+      "check": "python -B -m tools page --help",
+      "paths": [
+        "tools/review/page.mjs",
+        "tools/review/page.py"
+      ]
+    },
+    {
+      "id": "workflow",
+      "purpose": "입력 보존, 잠금, 단계별 제작, 인계 관리",
+      "input": "원화와 제작 계획",
+      "output": "모델별 인계, 사본과 검토 근거",
+      "origin": "기존 D3D 제작 공정",
+      "use": "이전 작업의 승인 계약 유지",
+      "check": "python -B pipeline.py --help",
+      "paths": [
+        "pipeline.py",
+        "scripts/__init__.py",
+        "scripts/base.py",
+        "scripts/outputs.py",
+        "scripts/plan.py",
+        "scripts/quality.py",
+        "scripts/workflow.py",
+        "scripts/compatibility",
+        "scripts/reference",
+        "scripts/blender",
+        "scripts/validation",
+        "scripts/model_pipeline",
+        "templates",
+        "docs/README.md",
+        "scripts/presentation.py"
+      ]
+    },
+    {
+      "id": "base",
+      "purpose": "기준 소체 구축, 연결망, 관절·가중치 보정과 검증",
+      "input": "등록한 원출처, 공용 소체 다섯 종",
+      "output": "기준망과 시험 결과",
+      "origin": "MPFB 및 Quaternius 출처와 권리는 bases/sources.json",
+      "use": "CC0-1.0으로 확인된 등록 자료만 사용",
+      "check": "python -B pipeline.py bases --kind character",
+      "paths": [
+        "bases",
+        "scripts/bases",
+        "docs/BASES.md"
+      ]
+    },
+    {
+      "id": "shapes",
+      "purpose": "후보 선발과 형태·표정 전환부 검사",
+      "input": "공통 초안, 조형 영역·스타일·보호점",
+      "output": "네 안, 관찰·선발, 전환부 진단",
+      "origin": "기준망 형태 누출과 표정 교차의 재현 실험",
+      "use": "공용망 시험과 실제 캐릭터 승인 구분",
+      "check": "python -B -m tools transition --help",
+      "paths": [
+        "scripts/candidates",
+        "docs/CANDIDATES.md",
+        "docs/research/2026-12-23-human-shape",
+        "validation/candidates.md"
+      ]
+    },
+    {
+      "id": "appearance",
+      "purpose": "외관, 배열, 법선·표정, 접합과 촬영 환경 검수",
+      "input": "조립본과 교환본, 외부 렌더러",
+      "output": "고정 환경의 사진 및 비교 기록",
+      "origin": "기존 GLB 검증 모듈과 잠긴 패키지 출처",
+      "use": "계측과 외관 관찰을 함께 사용",
+      "check": "python -B pipeline.py doctor",
+      "paths": [
+        "scripts/appearance",
+        "docs/APPEARANCE.md",
+        "validation/appearance.md"
+      ]
+    },
+    {
+      "id": "deform",
+      "purpose": "변 신장, 체적·면적, 반대쪽 영향과 재수입 대조",
+      "input": "관절과 변형 계획",
+      "output": "편집본·GLB의 부위별 판독",
+      "origin": "가동부 국소 변형과 반대편 누출 연구",
+      "use": "계획한 표본의 범위에서 사용",
+      "check": "python -B pipeline.py strain --help",
+      "paths": [
+        "scripts/deform",
+        "docs/DEFORMATION.md",
+        "validation/deformation.md"
+      ]
+    },
+    {
+      "id": "cloth",
+      "purpose": "원단 계산·가동과 보정 데이터 전달",
+      "input": "대리면과 충돌체, 고정된 외부 솔버",
+      "output": "검사한 원단 변위와 실험 기록",
+      "origin": "NeDO Cloth 고정 소스와 라이선스",
+      "use": "선택형 원단에 한정하고 인계 형식은 별도 검사",
+      "check": "python -B pipeline.py cloth-test --help",
+      "paths": [
+        "scripts/cloth",
+        "docs/CLOTH.md",
+        "references/cloth.md"
+      ]
+    },
+    {
+      "id": "standards",
+      "purpose": "프로젝트 규칙, 참조 작성, 회귀·실사용 확인",
+      "input": "자료 역할·제작 범위·검증 조건",
+      "output": "한국어 작업지, 검토와 시험 근거",
+      "origin": "프로젝트 설계와 실행·검토 표준",
+      "use": "개인 기록은 사례로 일반화한 뒤 반영",
+      "check": "python -B -m unittest discover -s tests",
+      "paths": [
+        "AGENTS.md",
+        "standards",
+        "spec.md",
+        "designs.md",
+        "DESIGN_DECISIONS.md",
+        "IMPLEMENTATION_SUMMARY.md",
+        "audit_roadmap.md",
+        "refrence_picture_source_prompt_guild.md",
+        "tests",
+        "docs/QUALITY.md",
+        "docs/10-delivery.md",
+        "validation/README.md"
+      ]
+    }
+  ]
+}

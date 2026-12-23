@@ -14,7 +14,7 @@ def lock():
 
 
 def runtime_root():
-    return safe(ROOT, ".work/cloth-engine")
+    return safe(ROOT, "runtime/cloth-engine")
 
 
 def verify(bundle, gpu=False):

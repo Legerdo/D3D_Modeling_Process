@@ -8,9 +8,10 @@ sys.dont_write_bytecode=True
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from scripts import environment
-from scripts.base import next_folder,safe,write,read,MODELS
+from scripts.base import next_folder,safe,write,read
 environment.use_library()
 from scripts.reference import inputs
+from scripts.outputs import allocate
 from PIL import Image,ImageDraw
 
 SOURCE='''def build(ctx):
@@ -25,13 +26,11 @@ SOURCE='''def build(ctx):
 
 
 def fixture(name,capped):
-    target=next_folder(safe(ROOT,".work/fixtures"),"collar-")
+    target=next_folder(safe(ROOT,"projects/_checks/fixtures"),"collar-")
     img=Image.new("RGBA",(256,256))
     ImageDraw.Draw(img).rectangle((83,108,172,147),fill="#236475")
     img.save(target/"ring.png")
-    before=set(MODELS.iterdir()) if MODELS.is_dir() else set()
-    inputs.initialize(SimpleNamespace(name=name,kind="prop",rig=False,date=None,images=[target/"ring.png"]))
-    folder,=set(MODELS.iterdir())-before
+    folder,_=allocate(SimpleNamespace(name=name,kind="prop",rig=False,date=None,images=[target/"ring.png"]))
     p=read(folder,"plan.json")
     p.update(scope="한 장의 정면도. 고리 외벽과 가려진 축 결합부 확인",primary="front",
              scale_note="1 px는 1 cm",sources_note="외형도에 안쪽 구멍은 보이지 않는다.")

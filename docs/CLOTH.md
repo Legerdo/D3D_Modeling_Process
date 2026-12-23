@@ -15,7 +15,7 @@ python -B pipeline.py cloth-test --device webgpu --video
 CPU만 쓰려면 `cloth-setup`에서 `--webgpu`를 생략하고 시험에서 `--device cpu`를 쓴다. `--video`는 선택이며 FFmpeg가 필요하다. 장치 선택은 명시적이다. GPU 실패를 CPU 성공으로 기록하지 않는다. 장치별 계산 오차와 처리 시간은 다를 수 있다. 영상 편집·실시간 성능을 보증하는 시험은 아니다.
 
 - [NeDO](https://github.com/zhojyu/nedo)의 [공식 실행 경로](https://github.com/zhojyu/nedo/blob/7fdfb8c074c44d8257089f992e37cb431ed58933/nedo/config.py#L100-L103)는 NVIDIA CUDA를 요구한다. 여기서는 [NeDO Cloth 0.4.0 이식판](https://github.com/sagwl96/nedo-cloth/releases/tag/v0.4.0)의 CPU 및 WebGPU 계산 라이브러리와 2026-12-05 가중치를 사용한다. 저자 원본의 모든 에너지 모델·옵션을 구현한 것은 아니다.
-- 명시적으로 `cloth-setup`할 때만 [고정 목록](../scripts/cloth/solver.lock.json)의 배포 파일과 라이선스를 프로젝트 전용 `.work/cloth-engine/`에 준비한다. WebGPU용 [추가 의존성](../scripts/cloth/webgpu.txt)도 별도 경로에 설치한다. 네트워크 없이 설치하려면 `--offline 폴더`로 동일한 하위 경로의 고정 파일, GPU를 쓰면 현재 플랫폼의 고정 wheel도 같은 폴더에 제공한다. 해시가 다르면 중단한다.
+- 명시적으로 `cloth-setup`할 때만 [고정 목록](../scripts/cloth/solver.lock.json)의 배포 파일과 라이선스를 프로젝트 전용 `runtime/cloth-engine/`에 준비한다. WebGPU용 [추가 의존성](../scripts/cloth/webgpu.txt)도 별도 경로에 설치한다. 네트워크 없이 설치하려면 `--offline 폴더`로 동일한 하위 경로의 고정 파일, GPU를 쓰면 현재 플랫폼의 고정 wheel도 같은 폴더에 제공한다. 해시가 다르면 중단한다.
 - 설치된 확장 기능, 전역 pip 및 Blender 설정을 바꾸지 않는다. 계산은 독립 Python 프로세스에서 한다. 이 방식은 운영체제 수준의 보안 샌드박스가 아니다. 외부 코드나 사용자 자료를 인터넷에 보내지 않는다. 모델에는 동작 재생용 메시·모프만 남기며 해석기나 예제 모델은 포함하지 않는다. [이식판 라이선스](https://github.com/sagwl96/nedo-cloth/blob/5512cf1e3322c80db33124a8f38995ddf99f1625/LICENSE)와 의존성별 배포 조건을 유지한다.
 
 ## 2. 실제 옷감의 작은 구역을 선정한다
@@ -53,7 +53,7 @@ CPU만 쓰려면 `cloth-setup`에서 `--webgpu`를 생략하고 시험에서 `--
 python -B pipeline.py cloth-bake $job --recipe cloth.json --device webgpu --video
 ```
 
-`.work/cloth/bake-번호/`에 입력, 재질 설정, 계산 장치와 시간, 프레임별 길이 비율과 고정점 오차, 원단 캐시, 시험용 BLEND·GLB, 재수입 기록이 남는다. `preview.blend`와 `preview.glb`에는 대리면과 충돌체만 들어 있다. `verification.json`에서 재생 프레임 수, 위치 오차 0.05mm 미만, 프레임별 몸 교차·비인접 원단 교차가 없는지 확인한다. `result.json`에서 고정점 오차는 0.02mm 미만이어야 한다. 저장 프레임 사이의 연속 충돌, 연출의 자연스러움, 임의의 게임 엔진에서의 성능은 추가 확인 대상이다.
+`projects/_checks/cloth/bake-번호/`에 입력, 재질 설정, 계산 장치와 시간, 프레임별 길이 비율과 고정점 오차, 원단 캐시, 시험용 BLEND·GLB, 재수입 기록이 남는다. `preview.blend`와 `preview.glb`에는 대리면과 충돌체만 들어 있다. `verification.json`에서 재생 프레임 수, 위치 오차 0.05mm 미만, 프레임별 몸 교차·비인접 원단 교차가 없는지 확인한다. `result.json`에서 고정점 오차는 0.02mm 미만이어야 한다. 저장 프레임 사이의 연속 충돌, 연출의 자연스러움, 임의의 게임 엔진에서의 성능은 추가 확인 대상이다.
 
 기존 스킨과 대조한 뒤, 원하는 차수를 그대로 복사할 때 아래처럼 실제 차수 번호를 넣는다. 같은 원단도 장치나 계산 순서에 따라 다르게 움직일 수 있다. 전후 비교는 계산 장치와 재질을 고정한다.
 

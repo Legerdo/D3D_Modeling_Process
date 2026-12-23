@@ -1,0 +1,23 @@
+{
+  "size": 512,
+  "focus": "whole",
+  "views": [
+    {
+      "id": "front",
+      "yaw": 0
+    },
+    {
+      "id": "quarter_left",
+      "yaw": -45
+    },
+    {
+      "id": "quarter_right",
+      "yaw": 45
+    },
+    {
+      "id": "surface",
+      "yaw": 45,
+      "channel": "geometry"
+    }
+  ]
+}

@@ -76,7 +76,7 @@ def prepare(root, label, image, leak=False):
 
 
 if __name__ == "__main__":
-    root = setup()
+    root = setup(keep=True)
     source = root.parent/"hinge.png"
     tile = Image.new("RGBA",(256,256))
     draw = ImageDraw.Draw(tile)

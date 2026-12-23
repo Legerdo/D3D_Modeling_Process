@@ -46,7 +46,7 @@ def recheck(ids):
     entries = {v["id"]: v for v in catalog()}
     keys = ids or list(entries)
     need(len(set(keys)) == len(keys) and set(keys) <= entries.keys(), "중복 또는 미등록 소체 ID")
-    folder = next_folder(safe(ROOT, ".work/bases"), "check-")
+    folder = next_folder(safe(ROOT, "projects/_checks/bases"), "check-")
     if not run(safe(ROOT, "bases"), folder, keys):
         return 1
     for key in keys:
@@ -109,7 +109,7 @@ def rebuild():
     args = parser.parse_args()
     environment.use_library()
     environment.modules()
-    folder = next_folder(safe(ROOT, ".work/bases"), "rebuild-")
+    folder = next_folder(safe(ROOT, "projects/_checks/bases"), "rebuild-")
     cache = folder / "source" if args.fetch else safe(ROOT, args.cache)
     raw_files(cache, args.fetch)
     models = folder / "bases"

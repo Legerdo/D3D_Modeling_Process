@@ -18,7 +18,7 @@
 제작용 설치에는 네트워크 재수집이 필요 없다. 자료 유지보수 시 비어 있는 새 위치에만 다음을 실행한다. 기존 파일을 덮어쓰지 않는다.
 
 ```powershell
-python -B scripts/appearance/collect_shapes.py .work/shape-rebuild
+python -B scripts/appearance/collect_shapes.py projects/_checks/shape-rebuild
 ```
 
 프로그램은 조사표와 `bases/sources.json`에서 검토한 경로와 해시를 사용한다. 압축본과 원문을 따로 검증한다. NPZ는 `allow_pickle=False`로 연다. 묶음 파일의 압축 방식이 바뀌면 이름·자료형·크기와 각 배열의 실제 값도 대조한다. 원자료가 바뀌거나 위상이 다르면 자료 갱신과 시험을 먼저 수행한다.

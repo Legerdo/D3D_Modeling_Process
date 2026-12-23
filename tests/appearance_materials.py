@@ -88,7 +88,7 @@ def inspect(home, name, value, tangents=True, packed=False):
 
 
 if __name__ == "__main__":
-    out = next_folder(safe(ROOT, ".work/appearance"), "materials-")
+    out = next_folder(safe(ROOT, "projects/_checks/appearance"), "materials-")
     print(out, flush=True)
     a, ref = inspect(out, "amber", 174)
     _, packed = inspect(out, "packed", 174, packed=True)

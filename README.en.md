@@ -4,9 +4,19 @@
 
 **D3D Modeling Process lets you give Codex two reference images and have it build a 3D model in Blender.** Codex creates individual parts, assembles them, and renders the model from the same angles as the references. It also checks surfaces hidden by clothing, tests joint movement, and records the results.
 
+## Find and restore reusable tools
+
+Start with the [tool catalog](tools/README.md) and [reference guide](references/README.md). Search with `python -B -m tools list`. After cloning, install the [external prerequisites](references/dependencies.md), then run the following commands from the repository root.
+
+```powershell
+python -B -m tools check --require-git
+python -B -m tools restore
+python -B pipeline.py doctor
+```
+
 ## 1.5 · Model folders and shape candidates
 
-Open **`models/<subject>/Start.html`** to review the latest delivery. The editable `.blend` and exchange `.glb` sit beside it. Revisions stay inside `work/`.
+Open **`models/<subject>/Start.html`** to review the latest delivery. The editable `.blend` and exchange `.glb` sit beside it. Deliverable previews live in `Preview/`. Sources and revisions stay in `projects/<subject>/`.
 
 New character jobs compare four facial shapes from one base. The artist can use the same procedure on any troublesome part, including a finger region within a body mesh or a separate ornament. Review the locked reference views, intermediate angles and available expressions before revealing the measurements. Select one shape, keep all on hold, expand the set or switch the selection. A change starts a new review at the stage that creates the mesh. Earlier delivery folders keep their original verification rules.
 
@@ -127,6 +137,6 @@ New rigged jobs measure local edge stretch, compression, area changes and unwant
 
 The [setup guide](BUILD_GUIDE.md) lists the image processing packages and optional video tools. The project contains no separate application or built-in 3D generation model. The documents define the workflow. `pipeline.py` and its supporting modules prepare the job files, run measurements and assembly, and verify the results. Codex handles the actual modeling and visual decisions for each subject.
 
-Use the same subject name for revisions. The last verified delivery stays visible while another job is in progress. Each job keeps its sources, reviews and approved files in `models/<subject>/work/<job-id>/`. Preserve your edits under another name before refreshing the copies at the top. Move the entire subject folder to resume work. To copy just the workflow, follow the [copy instructions](BUILD_GUIDE.md).
+Use the same subject name for revisions. The last verified delivery stays visible while another job is in progress. Each job keeps its sources, reviews and approved files in `projects/<subject>/<job-id>/`. Preserve your edits under another name before refreshing the copies at the top. Back up both subject folders to resume work. Personal projects and deliveries stay out of Git. To copy just the workflow, follow the [copy instructions](BUILD_GUIDE.md).
 
 The next [packaging policy](docs/10-delivery.md#다음-배포-방침) calls for an offline 3D viewer and review home in the distribution ZIP. This release links existing files. Automatic viewer and ZIP generation is deferred.

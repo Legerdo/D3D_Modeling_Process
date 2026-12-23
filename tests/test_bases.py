@@ -53,8 +53,8 @@ class Catalog(unittest.TestCase):
 
 class Selection(unittest.TestCase):
     def setUp(self):
-        (ROOT / ".work").mkdir(exist_ok=True)
-        work = TemporaryDirectory(dir=ROOT / ".work")
+        (ROOT / "runtime/transient").mkdir(parents=True,exist_ok=True)
+        work = TemporaryDirectory(dir=ROOT / "runtime/transient")
         self.addCleanup(work.cleanup)
         self.folder = Path(work.name)
         manifest = dict(version=3, kind="character", rig=False, sources=[], name="Study")

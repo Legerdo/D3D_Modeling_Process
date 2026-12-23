@@ -103,7 +103,7 @@ def test_base(base, style, adjust=False):
 
 if __name__ == "__main__":
     assert bpy.app.background
-    out = next_folder(safe(ROOT, ".work/appearance"), "styles-")
+    out = next_folder(safe(ROOT, "projects/_checks/appearance"), "styles-")
     jobs = [
         test_base(base, style)
         for base in ("human_female", "human_male", "human_child")

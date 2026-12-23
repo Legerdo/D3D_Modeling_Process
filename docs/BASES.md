@@ -106,8 +106,8 @@ python pipeline.py check-bases
 python pipeline.py check-bases human_child hero_female
 ```
 
-검사 결과는 `.work/bases/check-번호/`에 새로 생긴다. 목록의 5종은 동봉본에서 정해진 동작을 시험한 후보이며 다양한 실사용 모델과 엔진에서 입증된 범용 표준으로 간주하지 않는다.
+검사 결과는 `projects/_checks/bases/check-번호/`에 새로 생긴다. 목록의 5종은 동봉본에서 정해진 동작을 시험한 후보이며 다양한 실사용 모델과 엔진에서 입증된 범용 표준으로 간주하지 않는다.
 
-유지보수자가 원자료를 다시 가져오려면 저장소 루트에서 `python -B -m scripts.bases.maintenance --fetch`를 실행한다. 원자료 사본이 있으면 `--cache .work/bases/rebuild-0001/source`처럼 지정한다. [고정한 출처와 해시](../bases/sources.json)로 확인한 수치 자료만 읽는다. 새 결과는 `.work/bases/rebuild-번호/bases/`에 생긴다. Blender 저장 시각과 빌드에 따른 바이트 차이가 있어 위상·동작·도면을 다시 확인한다. 기존 공용 파일은 자동 교체되지 않는다.
+유지보수자가 원자료를 다시 가져오려면 저장소 루트에서 `python -B -m scripts.bases.maintenance --fetch`를 실행한다. 원자료 사본이 있으면 `--cache projects/_checks/bases/rebuild-0001/source`처럼 지정한다. [고정한 출처와 해시](../bases/sources.json)로 확인한 수치 자료만 읽는다. 새 결과는 `projects/_checks/bases/rebuild-번호/bases/`에 생긴다. Blender 저장 시각과 빌드에 따른 바이트 차이가 있어 위상·동작·도면을 다시 확인한다. 기존 공용 파일은 자동 교체되지 않는다.
 
 다른 계열을 추가할 때에는 출처와 해시, 변환 방식, 적용되는 관절과 변형 시험, 편집본·교환본, 확대 도면, 확인하지 못한 조건을 함께 검토한다. 현 변환기와 동작 시험은 위 두 사람형 계열에 맞춘 것이다. 네발동물·무척추동물·기계에 사람의 본 이름이나 굽힘 각도를 적용하지 않는다.

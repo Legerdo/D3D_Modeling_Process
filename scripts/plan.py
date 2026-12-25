@@ -73,6 +73,8 @@ def shown(parts_by_name, view, *, restored=False):
 
 
 def validate(manifest, plan):
+    from .form import contract as form
+    form.registration(manifest, plan)
     need(type(plan["version"]) is int and plan["version"]==manifest["version"] and plan["version"] in (2,SCHEMA), "이 제작 도구가 지원하는 계획 형식이 아닙니다.")
     for k in ("name","kind","rig"):
         need(plan[k]==manifest[k], "최초 등록과 불일치 "+k)
@@ -195,6 +197,8 @@ def validate(manifest, plan):
         need(views[plan["primary"]] in selection and views[plan["primary"]]["direction"]=="front","대표는 완성 형태의 정면으로 지정하세요.")
     if plan["version"]>=3:
         quality.validate(plan,manifest,views,stages,assembled)
+        if "form" in plan:
+            form.validate(plan["form"], plan, views, assembled)
         # 등록한 모든 결합쌍을 실제 조립 시험 자세에도 포함한다. 원본 JSON은 유지한다.
         clearance=list(plan.get("clearance",[]))
         for fit in plan["quality"]["fits"]:
@@ -235,4 +239,10 @@ def coverage(plan):
             missing.append("제작자와 분리된 독립 검토")
         missing.extend("축척 대조 "+r["id"] for r in q["alignment"] if not r.get("segments"))
         missing.extend("국소 계측 "+r["id"] for r in q["details"] if r.get("visual_only"))
-    return {"scope":"limited" if missing else "full","missing":missing,"observed_views":len(views)}
+    extra = {}
+    if "form" in plan:
+        from .form.contract import coverage as form_scope
+        extra["form"] = form_scope(plan)
+        if extra["form"]["body"] == "hidden":
+            missing.append("가림 해제만 확인 · 소체 상태 미확인")
+    return {"scope":"limited" if missing else "full","missing":missing,"observed_views":len(views),**extra}

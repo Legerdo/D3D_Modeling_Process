@@ -19,7 +19,13 @@ python -B -m tools doctor
 
 | 증상·목적 | 도구 | 결과 |
 |---|---|---|
+| 옆볼·입술 받침·턱이 사선에서 서로 어긋남 | [`list sculpt`로 찾는 곡면 도구](../docs/SCULPT.md) | 공통 위치 추정, 높이별 네 안, 입술선의 사선 여유·마감 방향과 GLB 대조 |
+| 골격 기준이 형상 보정과 함께 움직이는지 확인 | [관절 원점 비교](../tests/sculpt_pivots.py) | `python -B tests/sculpt_pivots.py`로 동봉된 5종의 BLEND·GLB 관절을 대조한다. 개별 작업은 `form.refinement.pivots`에 등록한다. |
+| 일부 변위·닫힘·비틀림을 재사용하고 싶음 | [단면 고리와 보조 함수](../references/sculpt.md) | 참조 고리·부분 대응 잔차·선택적 입술 틈·축 회전 분산 |
 | 어떤 파일인지, 무엇을 조작할 수 있는지 모름 | `asset 작업ID` 또는 `asset 파일.glb` | 파일 해시, 부품, 표정, 삼각형과 클립 목록 |
+| 규칙적인 시트에서 인물이 잘리거나 서로 섞임 | `sheet 작업ID --image 1 --columns 9 9 --rows .68` | 등록 전 원본 위 경계와 자르기 초안. 실제 배치에 맞춰 행·열 초기 위치를 지정한다. |
+| 전체 후보는 달라도 특정 부위만 비슷함 | `variants 작업ID --part head --focus lower_face` | 인계본의 판독 영역에서 모든 쌍의 이동량과 중복을 대조한다. 승인 상태는 그대로 둔다. |
+| 맨발로 바꿀 때 원래 얼굴이 움직이는지 확인 | `variants 작업ID --part head --focus lower_face --morph 실제키=1` | 대상 메시에서 원래 정점과 GLB 분할점을 연결한다. 지정한 키별·조합별로 눈높이·이마와 입 주변을 구분한다. |
 | 정면은 맞고 사선에서만 입 옆이나 장식이 튀어나옴 | [profile](../references/geometry.md) | 같은 원화·카메라의 구간별 부호와 절대오차, 후보별 대조 |
 | 의상·보석·안구가 붙을 표면을 따라야 함 | [geometry 모듈](../references/geometry.md) | 깊이와 대응 면, 단면 치수·색·법선 보간 |
 | 와이어에 대각선이 너무 많이 보임 | `cage 작업ID --part 부품` | 편집본 원래 변과 GLB 분할 정점 대응. `--include-map`으로 실제 번호도 출력 |
@@ -30,6 +36,8 @@ python -B -m tools doctor
 | 기본 자산 누락 또는 원자료 변경 의심 | `sources` | 동봉 소체·변위 자료 검사. 원자료는 `--fetch` 또는 `--cache 폴더`로 추가 검사 |
 
 표의 명령 앞에 `python -B -m tools`를 붙인다. 도움말은 각 명령 뒤에 `--help`를 쓴다. 실제 인계 승인에는 종전의 `audit`, `review`, `verify`를 사용한다. 보조 도구의 진단을 작품 승인으로 해석하지 않는다.
+
+[1.7 설정과 사용 예](../docs/SCULPT.md) · [시편 검증](../validation/sculpt.md) · [1.6 기본 계약](../docs/FORM.md)
 
 ## 새 공통 기능을 만들 때
 

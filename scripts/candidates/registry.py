@@ -23,8 +23,9 @@ from .cli import CLAY, FLAT, PROFILES
 
 
 def tools():
+    from ..form.provenance import shared_tools
     here = Path(__file__).parent
-    files = list(here.glob("*.py")) + [
+    files = list(here.glob("*.py")) + list((here.parent / "form").glob("*.py")) + [
         ROOT / k
         for k in (
             "pipeline.py",
@@ -36,21 +37,28 @@ def tools():
             "scripts/blender/worker.py",
             "scripts/blender/assembly.py",
             "scripts/appearance/shape.py",
+            "scripts/appearance/views.py",
+            "scripts/appearance/sections.py",
+            "scripts/plan.py",
         )
     ]
-    return digest(hashes(ROOT, files))
+    return digest(hashes(ROOT, files + shared_tools()))
 
 
-def compatible(saved, current):
-    """출력 경로를 바꾼 한 차수만 호환한다. 두 도구 집합 중 어느 한쪽이 달라도 거부한다."""
+def compatible(saved, current, form_version=None):
+    """기존 후보 계약에서만 사용한다. 저장된 버전과 현재 도구를 모두 대조한다."""
     if saved == current:
         return True
     edition = read(ROOT, "scripts/compatibility/candidates_1_5.json")
-    return saved in (edition["before"], *edition.get("previous", [])) and current == edition["after"]
+    if form_version == 2:
+        return False
+    if form_version == 1:
+        return saved == edition["form_1_6"] and current == edition["after"]
+    return saved in (edition["before"], edition["form_1_6"], *edition.get("previous", [])) and current == edition["after"]
 
 
-def matching_binding(saved, expected):
-    if not isinstance(saved, dict) or not compatible(saved.get("tools"), expected["tools"]):
+def matching_binding(saved, expected, form_version=None):
+    if not isinstance(saved, dict) or not compatible(saved.get("tools"), expected["tools"], form_version):
         return False
     return saved == dict(expected, tools=saved["tools"])
 
@@ -77,7 +85,7 @@ def registry(folder, plan, target):
     path = home(folder, target)
     reg = read(path, "registry.json")
     need(
-        reg["version"] == 1
+        type(reg["version"]) is int and reg["version"] == plan["candidates"]["version"]
         and reg["target"] == target
         and reg["profile"] in PROFILES
         and owner(plan, token(reg["object"])) == reg["stage"]
@@ -114,7 +122,24 @@ def record(folder, reg, row=None):
     count = len(req["recipes"])
     keys = {f"cand_{i:02d}" for i in range(1, count + 1)}
     labels = {f"V{i:02d}" for i in range(1, count + 1)}
-    cards = read(d, "samples.json")["cards"]
+    samples = read(d, "samples.json")
+    cards = samples["cards"]
+    current = reg["version"] == 2
+    if current:
+        from ..form import comparison
+        need(req.get("edition") == 2 and "pairs.json" in seal and set(req["intents"]) == keys,
+             "후보의 부위별 근거 누락")
+        version = read(folder, "reference_manifest.json")["form"]["version"]
+        need(req.get("form_version", 1) == version, "후보의 최초 조형 계약이 다릅니다.")
+        need(compatible(req["tools"], tools(), version) or row is not reg["rounds"][-1],
+             "후보 도구가 바뀌었습니다. 새 비교를 시작하세요.")
+        if version == 2 and req["profile"] == "face":
+            guide = read(folder, "appearance.json")["cheek"]
+            expected = guide if guide and guide["part"] == req["object"] and not (
+                {"up", "front"} & req["settings"].keys()) else None
+            need("guide" in req and req["guide"] == expected, "후보의 얼굴 단면 기준이 다릅니다.")
+    else:
+        need("edition" not in req, "구형 후보의 버전 불일치")
     need(
         count >= 4
         and set(req["recipes"]) == set(cards) == set(req["labels"].values()) == keys
@@ -138,6 +163,8 @@ def record(folder, reg, row=None):
         verify_hashes(d, row["observed"])
         need(set(row["observed"]) == {"observation.json", "comparison.html"}, "최초 관찰 누락")
         validate_observation(read(d, "observation.json"), req, row)
+    if current:
+        comparison.check_pairs(d, req, samples)
     decision = None
     for i, key in enumerate(row["decisions"], 1):
         path = f"decision-{i:04d}.json"
@@ -154,8 +181,10 @@ def record(folder, reg, row=None):
         if decision["action"] == "hold":
             need(choice is None, "보류 상태에 선택 ID가 있습니다.")
         else:
+            if current:
+                comparison.qualify(d, req, row, decision["qualification"], choice)
             need(
-                choice in req["recipes"] and read(d, "samples.json")["cards"][choice]["valid"],
+                choice in req["recipes"] and cards[choice]["valid"],
                 "부적합하거나 누락된 후보 선택",
             )
     return d, req, decision
@@ -164,6 +193,10 @@ def record(folder, reg, row=None):
 def validate_observation(data, req, row):
     need(data["seal"] == row["seal"] and set(data["notes"]) == set(req["labels"]), "관찰표 차수·후보 불일치")
     nonempty(data["reviewer"], "검토자")
+    if req.get("edition") == 2:
+        eligible = data.get("eligible")
+        need(isinstance(eligible, dict) and set(eligible) == set(req["labels"])
+             and all(type(x) is bool for x in eligible.values()), "각 안의 정형감과 마감 가능성을 eligible에 true/false로 적으세요.")
     for title, text in [("초안의 비례·보호점 확인", data["baseline"]), *data["notes"].items()]:
         need(len(nonempty(text, title).strip()) >= 8, title + "의 곡면·인상·가동 차이를 구체적으로 적으세요.")
 
@@ -195,6 +228,11 @@ def decide(folder, reg, row, d, req, prior, args):
         observed=row["observed"],
         created=clock(),
     )
+    if req.get("edition") == 2 and args.command != "hold":
+        from ..form.comparison import qualify
+        evidence = read(d, "qualification.draft.json")
+        qualify(d, req, row, evidence, choice)
+        event["qualification"] = evidence
     dest = d / f"decision-{len(row['decisions']) + 1:04d}.json"
     write(dest, event)
     row["decisions"].append(sha(dest))
@@ -237,7 +275,7 @@ def selection(folder, plan, stop, *, verify_history=False):
             name + " 선발 전 또는 전부 보류 상태입니다. candidate compare 또는 expand를 진행하세요.",
         )
         need(
-            compatible(req["tools"], tools()),
+            compatible(req["tools"], tools(), plan.get("form", {}).get("version")),
             name + " 후보 도구가 변경되었습니다. generate --restart로 다시 비교하세요.",
         )
         cid = decision["id"]
@@ -251,7 +289,7 @@ def selection(folder, plan, stop, *, verify_history=False):
         start = ids.index(item["request"]["stage"])
         upstream = {k: v for k, v in result.items() if v["request"]["stage"] in ids[:start]}
         need(
-            matching_binding(item["request"]["prior"], binding(upstream)),
+            matching_binding(item["request"]["prior"], binding(upstream), plan.get("form", {}).get("version")),
             name + "의 앞 단계 선택이 변경됐습니다. 앞 단계 검토 후 generate --restart로 다시 비교하세요.",
         )
     return result

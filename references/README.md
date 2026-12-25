@@ -4,9 +4,12 @@
 
 | 참조 | 무엇을 가져오는가 | 한계 |
 |---|---|---|
+| [1.7 곡면과 부분 조형](sculpt.md), [18개 적용표와 출처](../validation/sculpt.md) | 높이별 앞면·옆면, 부위 전사, 입술 닫힘, 비틀림 보조 | 대상별 좌표와 대응을 먼저 정한다. 표정·보정값의 자동 채택은 하지 않는다. |
 | [원화 입력 지침](../refrence_picture_source_prompt_guild.md), [등록·배율](../docs/QUALITY.md) | 원화와 구조도의 역할, 방향·가림과 구역 판독 | 원화의 픽셀을 서로 양립 가능한 3D 치수로 가정하지 않는다 |
 | [공용 소체 5종](../bases/README.md), [출처 31건](../bases/sources.json) | 실물 메시·리그·가중치, 기준 소체 재구축 자료 | 자산별 권리와 원래 위상을 확인한다 |
 | [변위 42개](../bases/shape_profiles/catalog.json), [조형 판단](../docs/research/2026-12-23-human-shape/README.md) | 두상·전신과 관절 보조점 조정 | 인물별 완성 비율을 고정하지 않는다 |
+| [현업 조형과 회전 검토 조사](../docs/research/2026-12-24-character-form/README.md), [공정 도입 판단 47건](../docs/research/2026-12-24-character-form/adoption/README.md) | 얼굴·손·발·몸통의 작업 순서와 카메라 대조, 외부 제작 사례 | 조사 당시의 근거와 제안이다. 현재 적용 범위는 [1.6 계약](../docs/FORM.md)과 [검증 기록](../validation/form.md)을 따른다. |
+| [Google GNM 검토 28건](../docs/research/2026-12-25-gnm/README.md), [정지 전개도 시험](../docs/research/2026-12-25-gnm/EVIDENCE.md), [출처·이용 내역](../docs/research/2026-12-25-gnm/SOURCES.md) | 여러 그림에서 한 형상 유지, 입술·볼·턱 분리, 골격과 살집의 역할 | 조사 당시의 제안과 실제 1.7 적용 범위는 [검증표](../validation/sculpt.md)에서 구분한다. |
 | [곡면과 단면](geometry.md) | 가시 면, 정면·사선 깊이, 표면 다듬기와 법선 연결 | 원근 자료와 직교 자료를 구분한다 |
 | [가동과 외관](contact.md), [자세](poses.json), [촬영표](frames.json) | 모프·관절·가림 및 GLB, 화면 재현용 입력 | 실제 등록명과 가동 범위로 설정한다 |
 | [원단과 변형](cloth.md) | 원단 대리면과 가중치·동작을 분리해 검사하는 근거 | 계산 결과를 인계본에 바로 적용하지 않는다 |

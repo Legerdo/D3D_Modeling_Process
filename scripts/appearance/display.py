@@ -23,7 +23,8 @@ def questions(result):
         "boundary": "가림을 벗긴 경계와 가동·복귀를 확인하고 확인하지 못한 부위를 적어 주세요.",
     }
     if result.get("face"):
-        rows["face"] = "양 사선·양 측면의 눈과 입, 턱·뒷목·옷깃이 어떻게 이어집니까?"
+        rows["face"] = ("양쪽 45°·60°와 측면의 먼 눈, 입꼬리에서 볼과 턱·목으로 이어지는 면은 어떻습니까?"
+                        if "form" in result else "양 사선·양 측면의 눈과 입, 턱·뒷목·옷깃이 어떻게 이어집니까?")
     if result.get("expressions"):
         rows["expression"] = "미소·개구 등 실제 제공된 표정의 중간과 끝, 복귀에서 달라지는 부분은 무엇입니까?"
     if result.get("target_viewer"):
@@ -94,6 +95,7 @@ summary{cursor:pointer;font-size:18px;font-weight:bold;padding:8px 0}
 .pairs{grid-template-columns:repeat(2,minmax(0,1fr));margin:10px 0 15px}
 .pairs figure:only-child{grid-column:1/-1;width:min(680px,100%);margin:auto}
 @media(min-width:1160px){.pairs:has(>figure:nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:761px){.pairs:has(>figure:nth-child(3):last-child),.pairs:has(>figure:nth-child(6):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}}
 .tiles{grid-template-columns:repeat(auto-fit,minmax(min(295px,100%),1fr));margin:12px 0}
 .rail{grid-template-columns:repeat(auto-fit,minmax(98px,1fr));gap:5px;margin-top:10px}
 figcaption{font-size:14px;text-align:center;padding:7px 4px;background:#e1e9e8;color:#21454e;font-weight:600}
@@ -135,12 +137,15 @@ def figure(url, title, extra=""):
 
 
 def caption(shot, wardrobe):
-    labels = {"base": "중립 소체", "worn": "착장" if wardrobe else "전체"}
+    labels = {"base": "가림 해제" if shot.get("visibility_only") else "중립 소체",
+              "body": "소체 전환", "worn": "착장" if wardrobe else "전체"}
     title = labels[shot["state"]] + " · " + str(shot["yaw"]) + "°"
     if shot["category"] == "face":
         return title + " · 얼굴과 목"
     if shot["category"] == "orbit":
         return title
+    if shot["category"] == "holdout":
+        return title + " · 고도 " + str(shot["elevation"]) + "° · " + ("미소 32% + 개구 18%" if "weights" in shot else "중립")
     channel = {
         "pbr": "최종 외관",
         "baseColor": "기본색",
@@ -153,10 +158,14 @@ def caption(shot, wardrobe):
     }[shot["channel"]]
     code = shot["id"]
     part = code.split("_")
+    if shot["category"] == "oral":
+        return title + " · " + ("구강만 숨김" if part[1] == "rim" else "입선·받침과 구강 숨김")
     if shot["category"] == "expression":
+        from ..form.contract import EXTRA
         title += (
             " · "
             + {
+                **EXTRA,
                 "smile": "미소",
                 "open": "입 벌리기",
                 "blink": "눈 감기",
@@ -192,10 +201,15 @@ def board(d, job, plan, lock=None):
     shots = info["shots"]
 
     def render(s):
-        title = caption(s, len(info["states"]) == 2)
+        title = caption(s, len(info["states"]) >= 2)
         return figure("appearance/images/" + s["id"] + ".png", title)
 
-    angles = sorted({s["yaw"] for s in shots if s["category"] == "orbit"})
+    if "form" in result:
+        if result["face"]:
+            body.append("<p>60°와 300°(−60°)는 얼굴 확대 전용입니다. 먼 눈과 입 옆, 볼 아래에서 턱 밑까지 비교하세요.</p>")
+        if result["form"]["mode"] != "single":
+            body.append("<p>가림 해제는 착장 변형을 유지합니다. 실제 소체와 구분해 확인하세요.</p>")
+    angles = sorted({s["yaw"] for s in shots if s["category"] in ("orbit", "face")})
     body.append(
         '<nav aria-label="관찰 방향">'
         + "".join(
@@ -228,12 +242,23 @@ def board(d, job, plan, lock=None):
             )
 
     for code, title in [
+        ("oral", "입선과 받침 · 같은 구도에서 구강과 받침을 차례로 가린 대조"),
+        ("holdout", "선발에 쓰지 않은 별도 시점과 동작"),
         ("expression", "표정과 법선"),
         ("motion", "인계 동작"),
         ("materials", "기본색과 재질·법선"),
         ("extra", "보조 사선과 원근"),
     ]:
-        group(title, [render(s) for s in shots if s["category"] == code])
+        items = [s for s in shots if s["category"] == code]
+        if code == "oral" and items:
+            # 같은 기준 컷에서 구강만 뺀 경우와 받침까지 뺀 경우를 바로 이어 놓는다.
+            state = items[0]["state"]
+            series = []
+            for angle in (315, 45, 300, 60):
+                series.extend(s for s in shots if s["category"] in ("face", "oral")
+                              and s["state"] == state and s["yaw"] == angle)
+            items = series
+        group(title, [render(s) for s in items], opened=code == "holdout")
     pose = read(d, "appearance/seams.json")
     pairs = []
     for a, b in zip(pose["native"]["samples"], pose["glb"]["samples"], strict=True):
@@ -433,6 +458,18 @@ def tables(out):
                 [[mode, q["id"], q["edges"], q["missing"]] for mode, v in seam.items() for q in v["rings"]],
             )
         )
+        intent = {"touch":"접촉", "clearance":"이격", "thickness":"두께"}
+        reach = [[mode, s["id"], q["id"], r["id"], intent.get(r.get("purpose"), "거리"),
+                  ", ".join(f"{x:.4f}" for x in r.get("nearest_mm", [])) or "—",
+                  ", ".join(f"{x:.4f}" for x in r["gaps_mm"])]
+                 for mode, val in seam.items() for s in val["samples"] for q in s["checks"] for r in q.get("reach", [])]
+        if reach:
+            lines.append(table(["파일", "표본", "접촉쌍", "지지 구역", "용도", "점별 최소 mm", "점별 최대 mm"], reach))
+        sizes = [[mode, s["id"], key, [round(q, 3) for q in v["radius_mm"]], [round(q, 3) for q in v["axis_mm"]]]
+                 for mode, val in seam.items() for s in val["samples"] for key, v in s.get("shape", {}).items()]
+        if sizes:
+            lines.append("<details><summary>자세별 단면 · 반경과 고리 중심 사이 거리</summary>"
+                         + table(["파일", "표본", "구역", "반경 mm", "중심 거리 mm"], sizes) + "</details>")
         lines.append("</section>")
     return lines
 
@@ -468,9 +505,65 @@ def report(out, summary):
         "</section>",
     ]
     t.extend(tables(out))
+    if "form" in summary:
+        form = summary["form"]
+        if "refinement" in form:
+            from ..form.contours import cells, HEADERS
+            info = form["refinement"]
+            profile = info["contours"]
+            if "isolation" in info:
+                t.append("<h2>구강과 입선의 외곽 영향</h2><p>같은 중립에서 입 높이 구간만 대조했습니다. "
+                         "앞쪽에 다른 부품이 있으면 변화가 가려질 수 있습니다. 교차와 판정은 접촉 검사에서 확인하세요.</p>")
+                for row in info["isolation"]:
+                    if "unavailable" in row:
+                        t.append("<p>" + esc(row["unavailable"]) + "</p>")
+                t.append(table(["기준 사진", "분리 사진", "색 차이 px", "대응 행", "한쪽만 보인 행", "최대 외곽 변화 px"],
+                               [[r[k] if r[k] is not None else "미확인" for k in
+                                 ("baseline", "id", "changed_px", "paired_rows", "lost_rows", "peak_px")]
+                                for r in info["isolation"] if "unavailable" not in r]))
+            if "unavailable" not in profile:
+                t.append("<h2>인계 GLB의 입 옆과 턱</h2><p>중립 깊이와 등록한 입선의 투영 여유(mm)를 구분합니다. 음수는 기준 피부 밖 투영입니다.</p>"
+                         + table(HEADERS, [cells(profile)]))
+            if info["pivots"]:
+                t.append(table(["기준", "관절", "중심 차이 mm", "상한 mm", "판정"],
+                               [[v["id"], v["bone"], round(v["error_mm"], 5), v["limit_mm"],
+                                 "충족" if v["passed"] else "보류"] for v in info["pivots"]]))
+            if info["regions"]:
+                t.append("<h2>동작별 실제 이동</h2>" + table(
+                    ["영역", "부품", "표본", "최대 mm", "중앙값 mm", "상하 mm", "전후 mm", "판정"],
+                    [[r["id"], r["part"], v["shot"], *[round(v[k], 4)
+                      for k in ("max_mm", "median_mm", "up_mm", "forward_mm")], "충족" if v["passed"] else "보류"]
+                     for r in info["regions"] for v in r["samples"]]))
+        if form["reason"]:
+            t.append("<h2>소체 확인 범위</h2><p>" + esc(form["reason"]) + "</p>")
+        if form["closures"]:
+            t.append("<h2>입술 접촉과 개구</h2>")
+            t.append(table(["검사", "표정", "가운데 높이차 mm", "양끝 거리 mm", "최대 거리 mm", "판정"],
+                           [[r["id"], r["pose"], round(r["center_mm"], 4),
+                             [round(v, 4) for v in r["ends_mm"]], round(r["max_mm"], 4),
+                             "충족" if r["passed"] else "보류"] for r in form["closures"]]))
+        if form["keys"]:
+            t.append(table(["부품", "소체 키", "가중치", "최대 이동 mm"],
+                           [[r["part"], r["key"], r["weight"], round(r["max_mm"], 4)] for r in form["keys"]]))
+        if form["protected"]:
+            t.append(table(["상태", "보호 구역", "원래 점", "최대 이동 mm", "상한 mm", "확인할 점"],
+                           [[r["state"], r["id"], r["count"], round(r["max_mm"], 5), r["limit_mm"], r["worst"]]
+                            for r in form["protected"]]))
+        if form["support"]:
+            t.append("<p>최저 지지를 기준면에 맞출 때의 높이 보정량 "
+                     + esc(round(form["support"]["lift_mm"], 4)) + " mm · GLB의 좌표와 카메라는 유지했습니다.</p>")
+            t.append(table(["소체 부품", "높이 보정 후 지지 간격 mm"],
+                           [[k, round(v, 4)] for k, v in form["support"]["gaps_mm"].items()]))
+        if form["bands"]:
+            t.append("<h2>손·앞발·몸통의 국소 단면</h2>")
+            t.append(table(["구역", "상태", "고리", "폭 mm", "깊이 mm", "대각 + mm", "대각 − mm", "축 방향 높이 mm"],
+                           [[k, label, i + 1, *[round(x, 4) for x in (*v["widths_mm"], *v["diagonal_mm"], v["axial_span_mm"])]]
+                            for k, band in form["bands"].items() for label, rows in band.items() for i, v in enumerate(rows)]))
     labels = {
         "single": "단독",
         "paired": "소체·착장",
+        "hidden": "가림 해제·착장 (실제 소체 미확인)",
+        "three": "소체 전환·착장·가림 해제",
         "sampled": "표본 측정",
         "not_requested": "선택하지 않음",
         "absent": "클립 없음",

@@ -1,5 +1,24 @@
 # 구성과 유지보수
 
+## 1.7 · 한 형상과 부분 조형
+
+신규 `init`은 조형 형식 2로 등록한다. [설정과 작업 순서](docs/SCULPT.md) 및 [항목별 적용표와 검증 기록](validation/sculpt.md)을 기준으로 한다.
+
+- `scripts/form/anchors.py`가 기존 카메라를 재사용한다. 준비한 표식은 잠금 후 제작자의 `ctx.form_reference`로 전달한다.
+- `tools/geometry/curves.py`, `scripts/form/shape.py`와 `scripts/candidates/geometry.py`가 높이별 변위를 계산한다. `contours.py`와 `finish.py`가 선발과 마감을 비교한다.
+- `scripts/form/refinement.py`, `movement.py`, `isolation.py`와 `scripts/appearance/`가 실제 움직임·분리 사진과 가동 단면을 검증한다. 조형용 함수는 `tools/geometry/adjustments.py`에 모았다.
+- 종전 도구 대응은 `scripts/form/provenance.py`와 `scripts/compatibility/`에 있다. 작업별 파일은 예외 없이 확인한다. 회귀 시편·비공개 비교 이미지는 배포하지 않는다.
+
+## 1.6 · 원본별 사용과 조형 비교
+
+[작업 계약](docs/FORM.md) · [기술 검증과 미확인 범위](validation/form.md) · [도입 근거](docs/research/2026-12-24-character-form/adoption/DECISIONS.md)
+
+- `candidates/policy.py`에서 신규 대장·계획에 후보 형식 2와 원본별 모드를 쓴다. `scripts/form/contract.py`와 `intake.py`가 원본 역할·가시선·사선 범위와 기술 판정의 경계를 담당한다. 기존 마스크·국소·관절·표면 검사를 재사용한다.
+- `scripts/form/shape.py`와 `attachments.py`가 목표 영역의 조합과 기준면 대응을 정의한다. `lips.py`는 각 점의 공통 입선 매핑과 실제 상하 입술 간격을 다룬다. `comparison.py`는 익명 관찰과 판독 쌍의 기술 자격을 분리하고 `finish.py`가 같은 원래 정점을 마감 후와 실제 인계본에서 다시 읽는다.
+- `states.py`는 GLB 노드·표정·소체·보호·인접 단면을 맡고, 외관 작업자는 기존 점 대응과 편집본·GLB 재수입의 기능 검사를 함께 사용한다. 신규 실측의 원본 역할과 상태는 `plan.json`에서 가져온다. 판독 화면은 해당 작업의 `inspection.html`과 `comparison.html`이다.
+- `scripts/compatibility/`는 검토한 이전·현재 도구 서명 양쪽의 정확한 대응을 유지한다. `scripts/form/provenance.py`는 옛 작업에서 제작 소스와 도구 파일 집합이 그대로인 경우에만 대응을 인정한다. 새 버전은 저장 시점과 현재 버전의 일치를 요구한다. 과거 자료의 해시를 다시 쓰지 않는다.
+- 시트 판독과 완료 작업의 읽기 전용 후보 대조는 `tools/geometry/sheets.py`, `tools/review/variants.py`에 있다. 의존성 추가와 외부 자료의 재배포는 없다.
+
 ## 공정 자산 관리
 
 - [공용 도구](tools/README.md)는 `python -B -m tools`에서 찾고 실행한다. [참조 대장](references/README.md)에는 재사용할 원자료와 사용 조건, 기존 도구의 출처 및 호출 방법을 기록한다.

@@ -115,7 +115,7 @@ def mapping(ob, combined, mode, aliases, generator):
     return mm, loops, info
 
 
-def compare_keys(ob, glb, key, match_info, combined, source_mapping):
+def compare_keys(ob, glb, key, match_info, combined, source_mapping, setup):
     mm, loops, _ = match_info
     p, _, norm, _, _ = combined
     mesh = ob.data
@@ -128,6 +128,11 @@ def compare_keys(ob, glb, key, match_info, combined, source_mapping):
     orig = mesh.shape_keys
     source_keys = {k.name for k in orig.key_blocks[1:] if semantic(k.name)} if orig else set()
     stored_keys = {k for k in glb.parts[key][0].targets if semantic(k)}
+    if "form" in setup:
+        from scripts.form.attachments import actions
+        source_keys = set(actions(setup, key, [k.name for k in orig.key_blocks[1:]] if orig else []))
+        groups = actions(setup, key, glb.parts[key][0].targets)
+        stored_keys = set(groups)
     need(stored_keys == source_keys, key + " 표정 키 유실 또는 이름 불일치")
     need(orig is not None or not glb.parts[key][0].targets, key + " 재수입할 모프 정보가 없습니다.")
 
@@ -177,13 +182,22 @@ def compare_keys(ob, glb, key, match_info, combined, source_mapping):
     compare({}, "neutral")
     if orig:
         keys = list(glb.parts[key][0].targets)
-        supported = {semantic(k): k for k in keys if semantic(k)}
+        if "form" not in setup:
+            groups = {k:semantic(k) for k in keys if semantic(k)}
+        supported = set(groups.values())
         for name in keys:
-            if semantic(name) or not name.startswith(("Drape_", "Cue_")):
-                for q in (0.5, 1.0) if semantic(name) else (1.0,):
+            if name in groups or not name.startswith(("Drape_", "Cue_")):
+                weights = (0.5, 1.0) if name in groups else (1.0,)
+                if "form" in setup and groups.get(name) == "open":
+                    weights = (.12, .5, 1.)
+                for q in weights:
                     compare({name: q}, name + "@" + str(q))
         if "smile" in supported and "open" in supported:
-            compare({supported["smile"]: 0.5, supported["open"]: 0.5}, "mixed")
+            if "form" in setup:
+                compare({k:.5 for k,g in groups.items() if g in ("smile", "open")}, "mixed")
+            else:
+                original = {g:k for k,g in groups.items()}
+                compare({original["smile"]: .5, original["open"]: .5}, "mixed")
         compare({}, "return")
     return result
 
@@ -270,7 +284,29 @@ def contacts(objects, dep, sites, rule, label):
         )
     hits = trees[0].overlap(trees[1])
     allowed = allowed_hits(hits, faces, rule, label, {k: int(sites[k].max()) + 1 for k in (a, b)})
-    return dict(pair=[a, b], count=len(hits), allowed=allowed, passed=len(hits) == allowed)
+    info = dict(pair=[a, b], count=len(hits), allowed=allowed, passed=len(hits) == allowed)
+    for expected in rule.get("reach", []):
+        if label not in expected["at"]:
+            continue
+        source = coords(objects[a], dep)
+        target = coords(objects[b], dep)
+        need(set(expected["points"]) <= set(sites[a]) and set(expected["surface"]) <= set(sites[b]),
+             "접촉 원본 정점 누락")
+        mask = np.isin(faces[1], expected["surface"]).all(axis=1)
+        need(mask.any(), "접촉 상대 영역에서 온전한 면을 찾을 수 없습니다.")
+        region = BVHTree.FromPolygons(target.tolist(), tris[mask].tolist(), all_triangles=True)
+        gaps, minima = [], []
+        for index in expected["points"]:
+            # 분할된 모든 사본 중 최대 이격을 기록하고 최소 이격도 검사한다.
+            distances = [float(region.find_nearest(tuple(q))[3]) * 1000 for q in source[sites[a] == index]]
+            gaps.append(max(distances))
+            minima.append(min(distances))
+            info["passed"] &= all(expected["min_mm"] - 1e-5 <= d <= expected["max_mm"] + 1e-5 for d in distances)
+        check = dict(id=expected["id"], gaps_mm=gaps)
+        if "purpose" in expected:
+            check.update(purpose=expected["purpose"], nearest_mm=minima)
+        info.setdefault("reach", []).append(check)
+    return info
 
 
 def camera_for_motion():
@@ -405,7 +441,7 @@ def examine(glb, native, out, setup):
             surface[k] = idx[data(obj.data.edges, "vertices", 2, np.int32)]
             report[k] = row
             if k in setup["normal_parts"]:
-                normals[k] = compare_keys(obj, glb, k, (mm, loops, row), packet, maps[k])
+                normals[k] = compare_keys(obj, glb, k, (mm, loops, row), packet, maps[k], setup)
             positions[k] = mm
         summary[mode] = report
         normal[mode] = normals
@@ -476,6 +512,9 @@ def examine(glb, native, out, setup):
                 checks=checks,
                 passed=bool(all(c["passed"] for c in checks) and (q != 0 or movement < 0.01)),
             )
+            if "refinement" in setup.get("form", {}):
+                from scripts.form.movement import ring_shape
+                sample["shape"] = ring_shape(points, setup["form"]["bands"])
             if mode == "glb":
                 sample["paired_mm"] = float(np.linalg.norm(paired[label] - witness, axis=1).max() * 1000)
             if label in frames:

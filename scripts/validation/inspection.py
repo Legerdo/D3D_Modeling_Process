@@ -21,6 +21,9 @@ def focus(plan,stage):
     if plan["version"]==2:
         return {}
     notes={"detail/"+x["id"]:x["focus"] for x in details_at(plan,stage["id"])}
+    if "form" in plan:
+        from ..form.contract import questions as form_questions
+        notes.update(form_questions(plan, stage["id"]))
     order={p["id"]:i for i,step in enumerate(plan["stages"]) for p in step["parts"]}
     for key in ("surfaces","fits"):
         for item in plan["quality"][key]:

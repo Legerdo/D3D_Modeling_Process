@@ -99,7 +99,7 @@ def sample(asset, shot, rest=None):
         need(len(row) == len(values) and np.isfinite(row).all(), "재생 모프 계수 누락")
         delta = max(delta, float(np.max(np.abs(np.array(values) - row))))
     report = dict(weight_error=delta, matched=delta <= 1.0e-5)
-    if "animation" not in shot:
+    if "animation" not in shot and not shot.get("track"):
         return report
     seen = shot["actual_matrices"]
     err = 0.0
@@ -108,6 +108,8 @@ def sample(asset, shot, rest=None):
         need(np.isfinite(q).all(), "비정상 재생 행렬")
         err = max(err, float(np.abs(m - q).max()))
     report.update(matrix_error=err, matched=report["matched"] and err <= 1.0e-5)
+    if "animation" not in shot:
+        return report
     view = np.reshape(shot["view"], (4, 4)).T
     projection = np.reshape(shot["projection"], (4, 4)).T
     pv = projection @ view
@@ -139,5 +141,5 @@ def measure(asset, metadata, views):
     return {
         s["id"]: sample(asset, s, metadata["bounds_by_part"])
         for s in views["shots"]
-        if s["category"] in ("expression", "motion") or s["id"] == "worn_000"
+        if s.get("track") or s["category"] in ("expression", "motion") or s["id"] == "worn_000"
     }

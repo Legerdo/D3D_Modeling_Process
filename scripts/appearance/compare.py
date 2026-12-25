@@ -72,6 +72,8 @@ def match(old, new):
             "elevation",
             "vfov",
             "ibl_rotation",
+            "visibility_only",
+            "weights",
         )
         if all(a.get(k) == b.get(k) for k in fields) and not a["empty"] and not b["empty"]:
             matches.append(b["id"])
@@ -132,7 +134,7 @@ def screen(previous, current):
             )
             for key in keys:
                 shot = shots[key]
-                label = display.caption(shot, len(new["states"]) == 2)
+                label = display.caption(shot, len(new["states"]) >= 2)
                 h.append('<div class="pairs">')
                 for home, side in [(previous, "기준"), (current, "대조")]:
                     url = display.link(current, home / "appearance" / "images" / (key + ".png"))

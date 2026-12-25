@@ -2,7 +2,19 @@
 
 [한국어](README.md) · **English**
 
-**D3D Modeling Process lets you give Codex two reference images and have it build a 3D model in Blender.** Codex creates individual parts, assembles them, and renders the model from the same angles as the references. It also checks surfaces hidden by clothing, tests joint movement, and records the results.
+**D3D Modeling Process is a Blender workflow for building parts from artwork, photos and drawings and checking one assembled model from multiple views.** A single image is enough to start. The report identifies unobserved angles.
+
+## 1.7 · Building one face across static views
+
+Keep the existing reference sheets. Compare the base, cheek transition, lip support and a restrained combination on the same mesh. Inspect shared landmarks, the side profile and oblique views before and after finishing. Optional tests distinguish lip contact from tension, bone placement from surface changes, and clothing visibility from body morphs. The pipeline continues to deliver a standard BLEND and GLB without extra model weights.
+
+[Setup and use](docs/SCULPT.md) · [Geometry helpers](references/sculpt.md) · [Roadmap](audit_roadmap.md) · [Sources, scope and verification](validation/sculpt.md)
+
+### Continuing the 1.6 workflow
+
+Character jobs start in illustration mode. Keep the defining features of the source while comparing four viable shapes that differ in the area under review. Check attached features, lip closure, body changes and the final GLB. The review includes eight full-body angles, seven face angles and an additional view withheld from selection.
+
+[Setup and examples](docs/FORM.md) · [Candidate selection](docs/CANDIDATES.md) · [Roadmap](audit_roadmap.md) · [Technical verification](validation/form.md)
 
 ## Find and restore reusable tools
 
@@ -14,7 +26,7 @@ python -B -m tools restore
 python -B pipeline.py doctor
 ```
 
-## 1.5 · Model folders and shape candidates
+## Model folders and shape candidates
 
 Open **`models/<subject>/Start.html`** to review the latest delivery. The editable `.blend` and exchange `.glb` sit beside it. Deliverable previews live in `Preview/`. Sources and revisions stay in `projects/<subject>/`.
 
@@ -24,7 +36,7 @@ New character jobs compare four facial shapes from one base. The artist can use 
 
 ## What you need
 
-Process 1.4 adds a [local GLB inspection](docs/APPEARANCE.md) with paired 45° views, face and neck close-ups, morph checks and before-and-after comparisons. For new final assemblies and optional diagnostics of existing deliveries, use Node.js, npm and a WebGL 2 browser such as Chrome or Edge. Codex runs `python -B pipeline.py render-setup` for the project and checks `appearance.ready` in `doctor`. Existing approvals keep their original verification path. See the [setup guide](BUILD_GUIDE.md) and [validation record](validation/appearance.md).
+[Local GLB inspection](docs/APPEARANCE.md) includes full turns, face and neck close-ups, morph checks and before-and-after comparisons. For new final assemblies and optional diagnostics of existing deliveries, use Node.js, npm and a WebGL 2 browser such as Chrome or Edge. Codex runs `python -B pipeline.py render-setup` for the project and checks `appearance.ready` in `doctor`. Existing approvals keep their original verification path. See the [setup guide](BUILD_GUIDE.md) and [validation record](validation/form.md).
 
 1. **An AI image generator** — To create new references, we recommend [Nano Banana 3](https://blog.google/innovation-and-ai/models-and-research/google-labs/google-flow-nano-banana-3/) in [Google Flow](https://labs.google/fx/tools/flow). You can also use photos or drawings you already have.
 2. **[Blender 5.x](https://www.blender.org/download/)** — You can use the latest 5.x release. We tested **5.2.1 LTS** with this project. For other versions, run the environment check below first.
@@ -44,13 +56,13 @@ In Blender, open **Edit → Preferences → Add-ons** and enable **MCP for Blend
 
 ## How to use D3D Modeling Process
 
-1. **Generate two reference images.** Copy the English or Korean prompt from the [prompt guide](refrence_picture_source_prompt_guild.md). Replace the text in brackets with the genre, source work, and character name. Use your image generator to create two separate sheets like the examples below.
+1. **Gather the original artwork and any helpful references.** You can start with one image. The [prompt guide](refrence_picture_source_prompt_guild.md) gives examples for preparing additional reference views.
 
    **Sheet 1 · Color model sheet** — Show the dressed character with accessories and a separate hairless head from the front, side, back, and top.
 
    [![Four full-body views of a character wearing glasses and a school uniform, alongside four enlarged head views](docs/examples/Anime_character.jpg)](docs/examples/Anime_character.jpg)
 
-   **Sheet 2 · Gray articulated mannequin** — Use the same pose and proportions to show the body and joints hidden by clothing. Check that the overall height and the shoulder, hip, and knee levels match across both sheets.
+   **Optional · Gray articulated mannequin** — Use it when it adds information about the body or hidden joints. Check the pose, proportions and support height against the main artwork.
 
    [![Four views of a gray mannequin showing the same character’s body proportions and joint positions](docs/examples/Anime_character_doll.jpg)](docs/examples/Anime_character_doll.jpg)
 
@@ -62,7 +74,7 @@ In Blender, open **Edit → Preferences → Add-ons** and enable **MCP for Blend
 
 3. **Open the cloned folder as a project in Codex.** Choose the folder that contains `AGENTS.md` and `pipeline.py` at the top level.
 
-4. **Start a new session in that project** and attach both images from step 1.
+4. **Start a new session in that project** and attach the available reference images.
 
 5. **Ask Codex to build the model.** Replace `XXX` with the character’s name.
 
@@ -117,7 +129,7 @@ The bases use [CC0 source assets](bases/README.md#sources) that are free to use,
 
 For humanoids, Codex builds the head, body, hair and ears, clothing, and final assembly in that order. For animals and objects, the stages follow the subject’s form and function. Garments continue behind obstructions unless the references show a genuine opening. See [clothing and layers](docs/06-layers.md) and [motion and volume checks](docs/09-motion.md).
 
-Approval requires a foreground IoU of at least 95% for the primary front view and a Dice score of at least 95% for each reference view. **These percentages measure silhouette overlap in a given view.** Codex separately checks eye, chin, and joint positions, color errors, occlusion, volume loss, and gaps. The production notes record conflicting references and any areas that remain unverified.
+Use `--input-kind illustration` for generated artwork. The workflow preserves silhouette, landmark and local differences for visual review. The artistic goal of roughly 95% likeness is qualitative. Use `--input-kind measured` for calibrated references. Measured views and earlier jobs retain the foreground Dice minimum of 0.95 and the primary front IoU minimum of 0.95. Both modes require visual review, functional checks and export verification.
 
 ### What gets checked separately?
 

@@ -7,6 +7,8 @@ PROFILES = {
     "surface": ("smooth", "depth"),
 }
 AXES = ("cheek", "socket", "width", "depth", "taper", "straighten", "smooth", "field")
+CURVE_AXES = ("cheek_curve", "lip_support")
+FACE_AXES = ("lip_arc", "oral_depth", "cheek_roll", "jaw_width", "chin_plane") + CURVE_AXES
 CLAY = (45, 0, -45, -90, 90, -30, 30, -60, 60, -135, 135, 180)
 FLAT = (0, -45, 45, -90, 90)
 
@@ -37,8 +39,10 @@ def arguments(sub):
                 "--restart", action="store_true", help="초안이 바뀌면 이전 차수를 보존하고 새로 시작"
             )
         if key == "expand":
-            q.add_argument("--axis", choices=AXES, required=True)
-            q.add_argument("--amount", type=float, required=True, help="부호가 있는 최종 강도, -1~1")
+            strategy = q.add_mutually_exclusive_group(required=True)
+            strategy.add_argument("--axis", choices=AXES + FACE_AXES)
+            strategy.add_argument("--options", help="작업 기준 JSON의 추가 해석 배열. 여러 축 조합 가능")
+            q.add_argument("--amount", type=float, help="단일 축의 부호 있는 강도, -1~1")
             q.add_argument("--count", type=int, default=1)
             q.add_argument("--directive", required=True, help="변형 의도와 보호할 특징")
             q.add_argument("--field", help="field 축에 사용할 작업 상대 JSON")

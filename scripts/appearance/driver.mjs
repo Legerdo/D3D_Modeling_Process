@@ -146,9 +146,9 @@ try {
                         .filter(n=>n.mesh!==undefined).map(n=>state.gltf.nodes.indexOf(n)).sort((a,b)=>a-b);
                     if(JSON.stringify(visible)!==JSON.stringify(shot.nodes))throw new Error('visible parts '+shot.id);
                     const replay={};
-                    if(shot.animation!==undefined)replay.actual_matrices=Object.fromEntries(
+                    if(shot.animation!==undefined||shot.track)replay.actual_matrices=Object.fromEntries(
                         state.gltf.nodes.map((n,i)=>[i,Array.from(n.getRenderedWorldTransform())]));
-                    if(['motion','expression'].includes(shot.category)||shot.id==='worn_000'){
+                    if(shot.track||['motion','expression'].includes(shot.category)||shot.id==='worn_000'){
                         replay.actual_weights={};
                         state.gltf.nodes.forEach((n,i)=>{
                             if(n.mesh===undefined)return;

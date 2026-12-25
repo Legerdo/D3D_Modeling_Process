@@ -20,7 +20,7 @@ def check(folder, plan, stop, *, history=False):
             k: v for k, v in expected["selections"].items() if chosen[k]["request"]["stage"] in phases[: i + 1]
         }
         actual = read(d, "measurements.json").get("candidates")
-        if not matching_binding(actual, dict(expected, selections=active)):
+        if not matching_binding(actual, dict(expected, selections=active), plan.get("form", {}).get("version")):
             return sid
     return None
 

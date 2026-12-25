@@ -64,6 +64,12 @@ def expressions(glb):
 
 def shots(plan, cfg, asset, glb, framing=None):
     states, _ = selection(plan, cfg)
+    form = plan.get("form")
+    body = form["body"] if form else None
+    if body and body["mode"] == "morph":
+        from ..form.states import body_weights
+        bare = body_weights(glb, body, states["base"])
+        states = {"body": states["base"], "worn": states["worn"], "base": states["base"]}
     full, face = camera(plan, cfg, asset)
     if framing:
         full = framing["orbit"]
@@ -72,7 +78,15 @@ def shots(plan, cfg, asset, glb, framing=None):
     result = []
 
     def add(code, category, state, yaw, view=full, channel="pbr", elevation=0, **extra):
-        ids = sorted(asset["parts"][k]["node"] for k in states[state])
+        omitted = extra.pop("omit", ())
+        ids = sorted(asset["parts"][k]["node"] for k in states[state] if k not in omitted)
+        if form:
+            if state == "body":
+                extra["weights"] = bare
+            if category in ("orbit", "face", "expression", "holdout", "oral"):
+                extra["track"] = True
+            if state == "base":
+                extra["visibility_only"] = body["mode"] != "same"
         result.append(
             dict(
                 id=code,
@@ -96,9 +110,19 @@ def shots(plan, cfg, asset, glb, framing=None):
             add(f"{state}_{angle:03d}", "orbit", state, angle)
     faceview = face or full
     if face:
-        for angle in FACE:
+        angles = (270, 300, 315, 0, 45, 60, 90) if form else FACE
+        for angle in angles:
             for state in states:
                 add(f"face_{state}_{angle:03d}", "face", state, angle, faceview)
+    oral = (form or {}).get("refinement", {}).get("oral")
+    if oral:
+        need(face is not None, "입 주변 분리 검수에 얼굴 카메라가 필요합니다.")
+        needed = {oral["skin"], *oral["rim"], *oral["inside"]}
+        mode = "base" if needed <= set(states.get("base", ())) else "worn"
+        for angle in (315, 45, 300, 60):
+            if oral["inside"]:
+                add(f"oral_rim_{angle:03d}", "oral", mode, angle, faceview, omit=oral["inside"])
+            add(f"oral_skin_{angle:03d}", "oral", mode, angle, faceview, omit=oral["inside"] + oral["rim"])
     for view in cfg["extra"]:
         add("slant_" + view["id"], "extra", "worn", view["yaw"], elevation=view["elevation"])
     if cfg["perspective"]:
@@ -120,7 +144,11 @@ def shots(plan, cfg, asset, glb, framing=None):
             add(f"{channel}_{a}", "materials", "worn", a, faceview, channel)
     if "texture" in asset["features"]:
         add("mipmap_far", "materials", "worn", 45, (full[0], full[1] * 3.0))
-    groups = expressions(glb)
+    if form:
+        from ..form import states as visual_states
+        groups = visual_states.expressions(glb, plan)
+    else:
+        groups = expressions(glb)
 
     def blend(group, weight):
         return {
@@ -132,14 +160,14 @@ def shots(plan, cfg, asset, glb, framing=None):
         }
 
     for key, group in groups.items():
-        for value in (0.5, 1.0):
+        for value in ((.12, .5, 1.) if form and key == "open" else (.5, 1.)):
             for channel in ("pbr", "geometry"):
                 add(
                     f"{key}_{int(value * 100)}_{channel}",
                     "expression",
                     "worn",
                     45,
-                    faceview,
+                    full if key in ("grip", "toe") else faceview,
                     channel,
                     weights=blend(group, value),
                 )
@@ -152,6 +180,18 @@ def shots(plan, cfg, asset, glb, framing=None):
                 base = glb.parts[glb.by_node[int(idx)]][0].weights
                 mixture[idx] = [a + b - c for a, b, c in zip(mixture[idx], values, base, strict=True)]
         add("mixed", "expression", "worn", 45, faceview, weights=mixture)
+    if form and face and plan["candidates"]["face"]:
+        other = form["holdout"]
+        add("holdout", "holdout", "worn", other["yaw"], faceview, elevation=other["elevation"])
+        if {"smile", "open"} <= groups.keys():
+            # 선발에 쓰지 않은 각도와 표정 조합을 중립과 나란히 둔다.
+            sample = {}
+            for role, value in (("smile", .32), ("open", .18)):
+                for node, row in blend(groups[role], value).items():
+                    base = glb.parts[glb.by_node[int(node)]][0].weights
+                    sample[node] = [x + y - b for x, y, b in zip(sample.get(node, base), row, base, strict=True)]
+            add("holdout_mix", "holdout", "worn", other["yaw"], faceview,
+                elevation=other["elevation"], weights=sample)
     if groups:
         add("return", "expression", "worn", 45, faceview)
     for i, clip in enumerate(glb.doc.get("animations", [])):
@@ -253,12 +293,16 @@ def validate(out, plan, cfg, asset, glb, env, views, framing=None):
         )
         f = safe(out, "images/" + target["id"] + ".png", file=True)
         need(sha(f) == row["sha256"], "외관 촬영 교체 " + f.name)
-        if row["category"] == "orbit":
+        if row["category"] == "orbit" or row.get("track"):
             need(
                 all(row[k] == v for k, v in check_pixels(f, cfg["size"]).items()),
                 "회전 촬영 픽셀 기록 변경 " + f.name,
             )
         files.append(f)
+        if target.get("track"):
+            need(row.get("weights") == target.get("weights") and "actual_weights" in row
+                 and "actual_matrices" in row and "animation" not in row,
+                 "지정한 GLB의 소체·표정 재생 근거가 다릅니다.")
         pose = (row["view"], row["projection"])
         for x in pose:
             need(len(x) == 16 and np.isfinite(x).all(), "카메라 행렬 누락")
@@ -273,8 +317,8 @@ def validate(out, plan, cfg, asset, glb, env, views, framing=None):
             np.allclose([row["projection"][0], row["projection"][5]], focal, rtol=1.0e-5),
             "실제 촬영 배율 변경",
         )
-        if row["category"] in ("orbit", "face"):
-            key = (row["category"], row["yaw"])
+        if row["category"] in ("orbit", "face", "oral"):
+            key = ("face" if row["category"] == "oral" else row["category"], row["yaw"])
             need(orbit.setdefault(key, pose) == pose, "소체·착장 촬영 조건 불일치")
     need(set(files) == set((out / "images").iterdir()), "촬영 파일 목록 불일치")
     return files

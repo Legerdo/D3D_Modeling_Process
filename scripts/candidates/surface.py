@@ -169,6 +169,7 @@ def adopt(ctx, selections, appearance):
         if req["stage"] == ctx.stage["id"]:
             groups[req["object"]].append((key, row))
     applied = []
+    dependents = set()
     for name, chosen in groups.items():
         need(name in ctx.objects, "공통 초안에 없는 부품 " + name)
         merged, occupied = None, None
@@ -181,6 +182,13 @@ def adopt(ctx, selections, appearance):
             )
             arrays = surface.deformed(req["recipes"][row["choice"]])
             need(digest(list(map(signature, arrays))) == sample["shapes"], "선발한 변위 재현 실패 " + key)
+            if req.get("edition") == 2:
+                from ..form.attachments import Bindings
+                moved = {r["part"] for r in req["settings"].get("attachments", [])}
+                need(not moved & (dependents | set(groups)), "같은 부속을 여러 조형 대상에서 움직일 수 없습니다.")
+                dependents.update(moved)
+                attached = Bindings(ctx, surface).apply(arrays)
+                need(attached == sample["attachments"], key + " 부속 지지면·표정 재현 실패")
             region = surface.area.gain > 0
             if merged is None:
                 merged, occupied = arrays, region.copy()

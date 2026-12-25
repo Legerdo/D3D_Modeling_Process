@@ -40,6 +40,8 @@ def locked(folder):
     need(lock["coverage"]==coverage(plan),"검증 범위가 다릅니다.")
     raw=read(folder,"source_analysis/current.json")
     need(raw["path"]==lock["reference"],"준비한 원본 위치가 바뀌었습니다.")
+    if "form" in plan:
+        need(lock["reference"]+"/form.json" in lock["inputs"], "등록 그림의 관찰·배율 대조가 없습니다.")
     need(digest(read(folder,lock["reference"]+"/prepared.json")["inputs"])==
          digest({k:v for k,v in lock["inputs"].items() if not k.endswith(("cameras.json","current.json","prepared.json"))}),
          "등록 자료 목록이 다릅니다.")
@@ -80,6 +82,9 @@ def source_key(folder,plan,sid):
     if "appearance" in plan:
         from .appearance.contract import tool_hashes
         tools.update(tool_hashes(sid))
+    if "form" in plan:
+        from .form.provenance import sources
+        tools.update(sources())
     return {"job_files":hashes(folder,files),"tools":tools}
 
 
@@ -118,6 +123,9 @@ def review_items(plan, stage):
 
 def measured(folder, plan, lock, stage, d, *, make=False):
     data = assess(folder, plan, lock, stage, d, make=make)
+    if "form" in plan:
+        from .form import finish
+        data["finish"] = finish.measure(folder, plan, d, stage["id"])
     if plan.get("appearance") and stage["id"]=="assembly":
         from .appearance import run as appearance
         visual=appearance.assess(folder,plan,d)
@@ -155,6 +163,11 @@ def compact(metrics):
         summary["deformation"] = metrics["deformation"]
     if "appearance" in metrics:
         summary["appearance"]=metrics["appearance"]
+    if "reference" in metrics:
+        summary["reference"] = metrics["reference"]
+        summary["finish"] = {k:{name:v for name,v in item.items() if name not in ("profiles", "contours")}
+                             for k,item in metrics["finish"].items()}
+        summary["raw_mask_and_pin_values"] = "외곽·위치 원시값. 참고 그림의 오차는 직접 판독합니다."
     return summary
 
 
@@ -170,7 +183,8 @@ def check_run(folder,plan,lock,stage,previous, *, approved):
     r=read(d,"capture.json")
     need(r["id"]==sid and r["revision"]==d.name and r["lock"]==sha(folder/"review_lock.json"),sid+" 잠금 변경")
     need(r["based_on"]==previous,sid+" 이전 단계가 바뀌었습니다.")
-    need(r["source"]==source_key(folder,plan,sid),sid+" 제작 코드가 바뀌었습니다. 다시 촬영하세요.")
+    from .form.provenance import same_source
+    need(same_source(plan, r["source"], source_key(folder,plan,sid)),sid+" 제작 코드가 바뀌었습니다. 다시 촬영하세요.")
     verify_hashes(d,r["files"])
     need(set(r["files"])=={p.relative_to(d).as_posix() for p in captured(d,stage,plan,lock)},sid+" 촬영 근거 누락")
     data=measured(folder,plan,lock,stage,d)
@@ -200,6 +214,11 @@ def check_notes(notes,record,stage,d,plan):
         need(isinstance(value,str) and len(value.strip())>=8,key+" 관찰을 구체적으로 기록하세요.")
     if plan["version"]>=3:
         need(isinstance(notes["differences"],list) and all(isinstance(x,str) and x.strip() for x in notes["differences"]),"남은 차이 목록 오류")
+    if "form" in plan and notes["decision"] == "pass":
+        findings = read(d, "measured.json")["reference"]["differences"]
+        if findings:
+            need(any(len(x.strip()) >= 8 for x in notes["differences"]),
+                 "참고 그림과 달라진 위치·표현을 유지한 이유를 differences에 기록하세요.")
     need(notes["seen"]==sorted(f for f in record["files"] if f.endswith(".png")),"검토 그림 목록 변경")
 
 
@@ -485,6 +504,12 @@ def publish(folder,video):
           "","| 장면 | IoU | Dice |","|---|---:|---:|"]
     for k,v in metrics["views"].items():
         memo.append(f'| {k} | {100*v["iou"]:.2f}% | {100*v["dice"]:.2f}% |')
+    if "form" in plan:
+        memo += ["", "## 원본별 판정 범위", "",
+                 "참고 그림의 전경·기준점·국소 차이는 진단용입니다. 인물의 닮음은 관찰 기록을 따릅니다."]
+        for mode, label in (("illustration", "조형 참고"), ("measured", "실측 기준")):
+            memo.append("- " + label + " · " + (", ".join(lock["coverage"]["form"][mode]) or "없음"))
+        memo += ["", "소체 구분 · " + lock["coverage"]["form"]["body"]]
     if library.SELECTED in lock["inputs"]:
         model = read(folder, library.SELECTED)["model"]
         memo += ["", f'기준 소체 · [`{model["id"]}` 선정 기록]({library.SELECTED}) · {model["license"]}']

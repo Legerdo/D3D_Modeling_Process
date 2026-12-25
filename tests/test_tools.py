@@ -208,5 +208,89 @@ class Preservation(unittest.TestCase):
         self.assertFalse(registered["temporary_inputs"])
 
 
+class OutlinePairs(unittest.TestCase):
+    def test_orthogonal_translations(self):
+        p = np.array([[6, 5, 0], [26, 5, 0], [26, 25, 0], [6, 25, 0]], float)
+        base = p.copy()
+        for dx, dy in ((2, 0), (0, -2)):
+            mask = np.zeros((32, 32), bool)
+            mask[5+dy:25+dy, 6+dx:26+dx] = True
+            f, co, normals, amounts = fitting.outline_pairs(p, [[0, 1, 2, 3]], mask, max_distance_px=4)
+            self.assertEqual(f.shape, co.shape)
+            np.testing.assert_allclose(co.sum(1), 1., atol=1.e-6)
+            self.assertGreater((normals @ [dx, dy] * amounts).mean(), 1.)
+        np.testing.assert_array_equal(p, base)
+
+    def test_missing_foreground_or_interior_boundary(self):
+        p = [[-1, -1, 0], [15, -1, 0], [15, 15, 0], [-1, 15, 0]]
+        for ref in (np.zeros((10, 10), bool), np.eye(10, dtype=bool)):
+            with self.assertRaises(ValueError):
+                fitting.outline_pairs(p, [[0, 1, 2, 3]], ref, max_distance_px=2)
+
+
+    def test_common_control_respects_projected_axis_and_interpolation(self):
+        sample = (np.array([[0, 1, 2], [0, 1, 2]]), np.array([[.5, 0, .5], [1, 0, 0]]),
+                  np.array([[1., 0.], [0., 1.]]), np.array([4., -6.]))
+        dx = np.array([[1., 0.], [0., 1.], [1., 2.]])
+        dy = np.array([[0., 1.], [0., 0.], [0., 0.]])
+        a, b = fitting.outline_system(sample, (dx, dy), [[-2., 0.], [0., 3.]])
+        np.testing.assert_allclose(a.toarray(), [[-2., -2.], [0., 3.]])
+        np.testing.assert_allclose(a @ [0., -2.], b)
+        b[0] = 0.
+        self.assertEqual(sample[3][0], 4.)
+        with self.assertRaises(ValueError):
+            fitting.outline_system(sample, (dx, dy[:2]), np.eye(2))
+        with self.assertRaises(ValueError):
+            fitting.outline_system(sample, (dx, dy), np.ones((2, 3)))
+
+
+class Bands(unittest.TestCase):
+    faces = [[0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]]
+
+    def test_ring_correspondence_survives_winding_and_order(self):
+        for data in (self.faces, [v[::-1] for v in self.faces[::-1]]):
+            band, = fitting.closed_quad_bands(data)
+            np.testing.assert_array_equal(band, np.arange(8).reshape(2, 4))
+
+    def test_incomplete_branch_and_twist_are_not_sections(self):
+        for data in (self.faces[:-1], self.faces + [[2, 9, 8, 6]], self.faces[:-1] + [[3, 4, 0, 7]]):
+            self.assertEqual(fitting.closed_quad_bands(data), [])
+
+    def test_invalid_face_rejected(self):
+        for data in ([[0, 1, 2]], [[0, 1, 2, 2]], [[0, -1, 2, 3]], [[0.1, 1, 2, 3]]):
+            with self.assertRaises(ValueError):
+                fitting.closed_quad_bands(data)
+
+
+class RefineQuads(unittest.TestCase):
+    def test_corner_weights_boundary_and_winding(self):
+        x, y = np.meshgrid(np.arange(3.), np.arange(3.))
+        z = np.eye(9)[4]
+        p = np.column_stack((x.ravel(), y.ravel(), z, 1 - z))
+        f = np.array([[0, 1, 4, 3], [1, 2, 5, 4], [3, 4, 7, 6], [4, 5, 8, 7]])
+        out, child = fitting.refine_quads(p, f)
+        self.assertEqual((out.shape, child.shape), ((25, 4), (16, 4)))
+        np.testing.assert_array_equal(out[:9][z == 0], p[z == 0])
+        np.testing.assert_allclose(out[:, 2:].sum(1), 1.)
+        self.assertAlmostEqual(out[4, 2], 9. / 16.)
+        np.testing.assert_array_equal(out[child[0, 1]], [.5, 0., 0., 1.])
+        self.assertAlmostEqual(out[child[1, 1], 2], .375)
+        xy = out[child, :2]
+        self.assertTrue((np.linalg.det(xy[:, [1, 3]] - xy[:, :1]) > 0).all())
+        simple, ids = fitting.refine_quads(p, f, 0.)
+        np.testing.assert_array_equal(ids, child)
+        np.testing.assert_array_equal(simple[:9], p)
+        self.assertEqual(simple[child[1, 1], 2], .5)
+
+    def test_reject_bad_edges_and_attributes(self):
+        data = np.arange(18.).reshape(6, 3)
+        for f in ([[0, 1, 2, 6]], [[0, 0, 2, 3]], [[0, 1, 2, 3], [0, 1, 4, 5]]):
+            with self.assertRaises(ValueError):
+                fitting.refine_quads(data, f)
+        data[0, 0] = np.nan
+        with self.assertRaises(ValueError):
+            fitting.refine_quads(data, [[0, 1, 2, 3]])
+
+
 if __name__ == "__main__":
     unittest.main()

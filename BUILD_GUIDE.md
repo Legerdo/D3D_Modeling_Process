@@ -1,6 +1,12 @@
 # 준비와 실행
 
+현재 **1.7**은 [공통 두상과 곡면 선발](docs/SCULPT.md)을 적용한다. 기존 전개도와 설치 의존성을 유지한다. `python -B pipeline.py --version`과 `python -B -m tools list sculpt`로 버전과 도구를 확인한다. [1.7 기술 시편과 검증](validation/sculpt.md)에 재현 순서와 한계를 기록한다.
+
+1.6은 기존 의존성을 사용한다. [원본 구분과 작업 예](docs/FORM.md)에서 `--input-kind`, `form.body`와 입술·접촉·보호 구역을 먼저 확인한다. 생성 그림은 `illustration`, 검증된 도면은 `measured`다. 두 장의 역할이 다르면 `init`에서 파일 뒤에 `--input-kind illustration --input-kind measured`를 순서대로 지정한다. 사람형은 생략 시 전부 참고로 시작한다.
+
 ## 복사 범위
+
+로컬에 고정한 원본 패키지가 있으면 `python -B tests/clean_recovery.py --offline`으로 독립 복구를 시험한다. 현재 Git 인덱스의 파일과 대장에 등록한 신규 공용 파일을 임시 시험 사본에서만 체크아웃한다. 온라인 복구 시험은 `--offline`을 생략한다. [1.6 시험 순서](validation/form.md)에 합성 시편과 작업별 검증을 분리했다.
 
 공정 사용법과 시험 결과는 [외관 검수 안내](docs/APPEARANCE.md), [구현 로드맵](audit_roadmap.md), [기술 검증 기록](validation/appearance.md)에서 확인한다. `output/`의 PDF와 HTML은 별도로 보관하는 로컬 열람 자료다. 공정 설치와 검증에는 필요하지 않다.
 
@@ -77,19 +83,19 @@ python pipeline.py lock $job --observed "원화와 마스크의 경계, 방향�
 
 두 명령 사이에 가장 최근의 분리 이미지와 `alignment.json`을 직접 대조한다. 선택 영역이 잘렸거나 기준 길이가 맞지 않으면 등록부터 고친다. 생성된 단계별 파일 안에서 [부품 조형](docs/BLENDER.md)을 직접 구현한다. 도구가 아직 작성하지 않은 단계를 자동으로 만들거나 통과시키지는 않는다.
 
-### 1.5 얼굴 기본 선발과 지적 부위 교정
+### 1.7 얼굴 기본 선발과 지적 부위 교정
 
 `python -B pipeline.py --version`으로 버전을 확인한다. 신규 사람형에서 `build(ctx)`에 두상 초안을 작성한 후 아래 절차를 한 번 실행한다. 원형을 포함한 네 안의 화면을 직접 보고 관찰표를 작성한다. 실제 선발 또는 전체 보류 명령, 손가락·장식 범위와 추가 생성·교체 방법은 [입체 후보 안내](docs/CANDIDATES.md)를 따른다. 다른 부위가 잘 안 되거나 사용자가 형태를 지적하면 그 부위만 등록한다.
 
 ```powershell
 python -B pipeline.py candidate generate $job --part head
 python -B pipeline.py candidate compare $job --part head
-# inspection.html에서 관찰하고 같은 폴더의 observation.draft.json을 작성
+# inspection.html에서 익명 관찰 뒤 observation.draft.json의 notes와 eligible을 작성
 python -B pipeline.py candidate observe $job --part head
 python -B pipeline.py candidate status $job
 ```
 
-`comparison.html`을 읽은 뒤 채택할 안은 `candidate select`로 지정한다. `finish(ctx)`에서 세부 조형과 장착부를 맞춘 뒤 기존 단계를 진행한다.
+`comparison.html`을 읽고 `qualification.draft.json`에 유효한 네 안과 여섯 쌍의 관찰을 쓴다. 채택할 안은 `candidate select`로 지정한다. 연동할 부속이 있으면 생성 시 `--object`와 `--settings`로 실제 부품과 접촉선·지지면을 등록한다. `finish(ctx)`에서 세부 조형과 장착부를 맞춘 뒤 같은 각도에서 선택 결과를 확인한다.
 
 ### 단계 제작과 판정
 

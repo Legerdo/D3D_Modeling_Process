@@ -6,7 +6,7 @@ import numpy as np
 from ..base import need, finite, vector
 from ..deform.metrics import lengths, areas
 
-from .cli import AXES, PROFILES
+from .cli import AXES, CURVE_AXES, FACE_AXES, PROFILES
 
 
 def signature(a):
@@ -15,7 +15,7 @@ def signature(a):
 
 
 def recipe(axis, amount, field=None):
-    need(axis in AXES and finite(amount) and 0 < abs(amount) <= 1, "변형 축과 강도(-1~1, 0 제외) 확인")
+    need(axis in AXES + FACE_AXES and finite(amount) and 0 < abs(amount) <= 1, "변형 축과 강도(-1~1, 0 제외) 확인")
     change = dict(axis=axis, amount=amount)
     if axis == "field":
         need(
@@ -92,6 +92,7 @@ class Region:
         need(self.span.max() > 1e-8, "부위 크기 소실")
         self.half = np.maximum(self.span / 2, self.span.max() * 0.025)
         self.guide = guide
+        self.sections = settings.get("sections")
         self.mask = mask
         a, b = edges[np.all(mask[edges], axis=1)].T
         self.ij = np.r_[a, b], np.r_[b, a]
@@ -106,6 +107,9 @@ class Region:
 
     def direction(self, p, step):
         kind = step["axis"]
+        if kind in FACE_AXES:
+            from ..form.shape import direction
+            return direction(self, p, kind)
         if kind == "field":
             field = step["field"]
             v = (p - field["center_m"]) / field["radius_m"]
@@ -149,11 +153,19 @@ class Region:
 
     def move(self, p, steps):
         delta = np.zeros_like(p, dtype=float)
+        curves = np.zeros_like(delta)
         for step in steps:
-            delta += step["amount"] * self.direction(p, step)
+            if step["axis"] in CURVE_AXES:
+                # 같은 중립 단면 변위를 표정마다 더한다. 표정 차이와 기존 키의 의미를 보존한다.
+                curves += step["amount"] * self.direction(self.xyz, step)
+            else:
+                delta += step["amount"] * self.direction(p, step)
         delta *= self.gain[:, None]
         # 위치 평균은 의도적인 모서리를 깎는다. 변위만 이웃에 조금 분배한다.
         delta = 0.85 * delta + 0.15 * self.mean(delta) * self.gain[:, None]
+        if curves.any():
+            # 연속 곡선 바깥으로 변위가 퍼지지 않도록 표본 자체에만 경계 가중치를 적용한다.
+            delta += curves * self.gain[:, None]
         result = p + delta
         need(
             np.isfinite(result).all() and np.array_equal(result[self.gain == 0], p[self.gain == 0]),

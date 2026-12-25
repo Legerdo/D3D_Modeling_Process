@@ -88,9 +88,10 @@ function localDetails(visible){
  for(const row of rows){
   const entry=document.createElement("article"), title=document.createElement("h3");
   const {samples,visual_only,passed}=row.result;
-  const state=visual_only?"관찰 전용":passed?"계측 통과":"계측 보류";
+  const advisory=row.result.use==="illustration";
+  const state=visual_only?"관찰 전용":advisory?"참고 그림 · 차이 대조":passed?"계측 통과":"계측 보류";
   title.textContent=row.id+" · "+state+" — "+row.focus;
-  if(!passed) title.className="failed";
+  if(!passed&&!advisory) title.className="failed";
   const link=document.createElement("a"), pic=document.createElement("img");
   link.href=pic.src=row.image;pic.alt=row.focus;link.append(pic);entry.append(title,link);
   const values=document.createElement("ul");
@@ -98,8 +99,8 @@ function localDetails(visible){
    const line=document.createElement("li");
    line.textContent=key+" · 기준 "+v.target_px.toFixed(2)+" px / "+
     (v.observed_px===null?"대상 없음":"관측 "+v.observed_px.toFixed(2)+" px / 최대 오차 "+v.error_px.toFixed(2)+" px")+
-    " / 허용 "+v.limit_px+" px · "+(v.passed?"통과":"보류");
-   if(!v.passed)line.className="failed";
+    (advisory?" / 참고선 "+v.limit_px+" px · "+(v.passed?"범위 안":"차이 확인"):" / 허용 "+v.limit_px+" px · "+(v.passed?"통과":"보류"));
+   if(!v.passed&&!advisory)line.className="failed";
    values.append(line)
   }
   entry.append(values);list.append(entry)
@@ -119,7 +120,7 @@ function render(){
  set("what",rotation?"회전":"경계");set("title",rotation?"회전 관찰":v.label);
  set("place",rotation?"회전용 별도 구도":v.camera+(v.crop?" · 부분 비교":""));
  set("iou",(100*v.metrics.iou).toFixed(2)+"%");set("dice",(100*v.metrics.dice).toFixed(2)+"%");
- set("scoreNote",rotation?"15도 간격으로 촬영한 24장입니다.":restored?"같은 포즈에서 생략한 부품을 복원했습니다. 점수 계산에서 제외합니다.":v.metrics.passed?"외곽 기준 충족":"외곽 재검토 필요");
+ set("scoreNote",rotation?"15도 간격으로 촬영한 24장입니다.":restored?"같은 포즈에서 생략한 부품을 복원했습니다. 점수 계산에서 제외합니다.":v.metrics.use==="illustration"?"조형 참고 · 전경의 겹침입니다. 닮음과 입체는 직접 판독합니다.":v.metrics.passed?"외곽 기준 충족":"외곽 재검토 필요");
  set("point",rotation||restored?"":v.points);set("memo",rotation?"그림을 좌우로 끌거나 슬라이더를 움직이세요.":v.note);
  for(const id of ["art","model"])get(id).href=v[id];
  get("baseImg").src=v.art;

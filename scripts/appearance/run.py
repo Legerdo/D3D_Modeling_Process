@@ -55,7 +55,34 @@ def settings(folder, plan, native, glb, cfg, diagnostic=False):
     # 표면 주체는 명시한 대상, 소체 그룹, 머리의 최대 메시 순으로 고른다.
     principal = sorted(area or glb.parts, key=lambda name: (size(name), name), reverse=True)[:1]
     normal = cfg["face_parts"] or anatomical or principal
+    extra = {}
+    if "form" in plan:
+        from ..form.states import face_guard
+        from ..form.attachments import actions
+        extra["form"] = plan["form"]
+        guard = face_guard(folder, plan)
+        if guard:
+            extra["auto_face"] = guard
+        normal = sorted(set(normal) | {name for name, items in glb.parts.items()
+                                       if actions(plan, name, items[0].targets)})
     tracked = set(normal)
+    if "form" in plan:
+        form = plan["form"]
+        if "refinement" in form:
+            from ..form.movement import head_sites
+            tracked.update(r["part"] for r in form["refinement"]["regions"])
+            if not diagnostic:
+                extra["head_sites"] = head_sites(folder, plan)
+                if extra["head_sites"]:
+                    tracked.add(extra["head_sites"]["part"])
+        tracked.update(r["part"] for r in form["protected"] + form["bands"])
+        tracked.update(r[end]["part"] for r in form["closures"] for end in ("upper", "lower"))
+        tracked.update(form["body"]["weights"])
+        if "auto_face" in extra:
+            tracked.add(extra["auto_face"]["part"])
+        tracked.update(name for mapping in form["expressions"].values() for name in mapping)
+        if not diagnostic:
+            tracked.update(read(native.parent, "measurements.json")["form"].values())
     for seam in cfg["seams"]:
         tracked.update([seam["a"]["part"], seam["b"]["part"]])
     for contact in cfg["contacts"]:
@@ -78,6 +105,7 @@ def settings(folder, plan, native, glb, cfg, diagnostic=False):
         normal_parts=normal,
         tracked=sorted(tracked),
         unbounded_exceptions=sorted([list(p) for p in limited]),
+        **extra,
     )
 
 
@@ -113,7 +141,7 @@ def probe(native, glb, out, params):
     )
 
 
-def result(out, asset, params, view, validation):
+def result(out, asset, params, view, validation, glb=None):
     mapping = read(out, "split.json")
     normals = read(out, "normals.json")
     checks = read(out, "seams.json")
@@ -125,6 +153,21 @@ def result(out, asset, params, view, validation):
         flags.append(dict(topic=topic, status=state, reason=reason))
 
     need(set(mapping) == set(normals) == set(checks) == {"native", "glb"}, "편집본 또는 GLB 기록 누락")
+    extra = {}
+    if "form" in params:
+        from ..form.states import evaluate
+        form = evaluate(out, glb, params, view)
+        extra["form"] = form
+        if form["mode"] == "hidden":
+            mark("body", "review", "착장 상태에서 가림만 해제했습니다. 독립 소체는 미확인입니다.")
+        for entry in form["keys"]:
+            if not entry["effective"]:
+                mark(entry["part"] + "/" + entry["key"], "review", "전환 키가 이 부품의 좌표에 영향을 주지 않습니다.")
+        if not form["passed"]:
+            msg = "입술 접촉·개구, 소체 보호점 또는 지지점 불일치"
+            if "refinement" in form and not form["refinement"]["passed"]:
+                msg = "기준 피벗 또는 동작별 영역 이동이 등록 범위를 벗어났습니다."
+            mark("form", "fail", msg)
     if not asset["passed"]:
         mark("intent", "fail", "접지·재질 의도 불일치")
     if validation["issues"]["numErrors"]:
@@ -204,6 +247,28 @@ def result(out, asset, params, view, validation):
                     "두 형식의 동작 표본점 편차 확인 " + str(round(s["paired_mm"], 5)) + " mm",
                 )
             need(len(s["checks"]) == 2 * len(conf["seams"]) + len(conf["contacts"]), "접합 검사 쌍 누락")
+            if "form" in params:
+                for rule in conf["contacts"]:
+                    actual = [c for c in s["checks"] if c["id"] == rule["id"]]
+                    expected_touch = [r for r in rule.get("reach", []) if s["id"] in r["at"]]
+                    need(len(actual) == 1 and len(actual[0].get("reach", [])) == len(expected_touch),
+                         "접촉 거리 기록 누락")
+                    for target, record in zip(expected_touch, actual[0].get("reach", []), strict=True):
+                        need(record["id"] == target["id"] and len(record["gaps_mm"]) == len(target["points"]),
+                             "접촉 표본 변경")
+                        if "purpose" in target:
+                            need(record.get("purpose") == target["purpose"]
+                                 and len(record.get("nearest_mm", ())) == len(target["points"])
+                                 and all(0 <= lo <= hi for lo, hi in zip(record["nearest_mm"], record["gaps_mm"], strict=True)),
+                                 "접촉 의미 또는 분할점의 최소 이격 불일치")
+                            if min(record["nearest_mm"]) < target["min_mm"] - 1.e-5:
+                                mark(mode + "/" + s["id"] + "/" + target["id"], "fail", "최소 이격 부족")
+                        if not all(target["min_mm"] - 1e-5 <= gap <= target["max_mm"] + 1e-5
+                                   for gap in record["gaps_mm"]):
+                            mark(mode + "/" + s["id"] + "/" + target["id"], "fail", "접촉·이탈 거리 이탈")
+            if "refinement" in params.get("form", {}):
+                from ..form.movement import verify_rings
+                verify_rings(s.get("shape"), params["form"]["bands"])
             if not s["passed"] or s["split_mm"] > 0.05:
                 mark(mode + "/" + s["id"], "fail", "접촉·벌어짐·복귀 또는 분할본 위치 이탈")
         for part, rows in normals[mode].items():
@@ -228,7 +293,8 @@ def result(out, asset, params, view, validation):
         return "sampled" if tested else "not_requested"
 
     coverage = dict(
-        wardrobe="paired" if len(view["states"]) == 2 else "single",
+        wardrobe=({"morph": "three", "same": "paired", "hidden": "hidden", "single": "single"}[
+            extra["form"]["mode"]] if "form" in extra else "paired" if len(view["states"]) == 2 else "single"),
         grounding=scope(conf["grounding"]),
         material_intent=scope(conf["materials"]),
         manual_poses=scope(conf["poses"]),
@@ -255,6 +321,7 @@ def result(out, asset, params, view, validation):
         tracked=len(targets),
         coverage="기록된 표본 한정 · 외관은 직접 확인",
         target_viewer=conf["target_viewer"],
+        **extra,
     )
 
 
@@ -277,7 +344,7 @@ def run(folder, plan, native, asset, stage, cfg, diagnostic=False, framing=None)
     views.validate(out, plan, cfg, meta, glb, read(out, "environment.json"), view, framing)
     write(out / "motion.json", motion.measure(glb, meta, view))
     need(sha(native) == params["native"] and sha(asset) == params["asset"], "검토 중 입력 변경")
-    r = result(out, meta, params, view, read(out, "validator.json"))
+    r = result(out, meta, params, view, read(out, "validator.json"), glb)
     write(out / "result.json", r)
     t4 = perf_counter()
     write(
@@ -321,7 +388,7 @@ def assess(folder, plan, stage):
     views.validate(out, plan, cfg, meta, glb, env, seen)
     need(motion.measure(glb, meta, seen) == read(out, "motion.json"), "재생 기록 변경")
     need(sections.measure(glb, cfg) == read(out, "sections.json"), "얼굴·전신 단면 재판정 불일치")
-    r = result(out, meta, params, seen, read(out, "validator.json"))
+    r = result(out, meta, params, seen, read(out, "validator.json"), glb)
     need(r == read(out, "result.json"), "외관 검사 종합 결과 변경")
     return r
 

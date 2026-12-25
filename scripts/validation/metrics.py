@@ -90,6 +90,9 @@ def evidence(folder,stage,plan=None):
     meta=read(folder,"measurements.json")
     shots=read(folder,"shots.json")
     files=[folder/"candidate.blend",folder/"shots.json",folder/"measurements.json",folder/"measured.json"]
+    if plan and "form" in plan:
+        from ..form import finish
+        files.extend(finish.files(folder, meta))
     for key,shot in shots.items():
         files.append(folder/(key+".png"))
         files.extend(folder/(key+"_"+suffix+".png") for suffix in FILES)
@@ -187,4 +190,7 @@ def assess(job,plan,lock,stage,d,make=False):
         from . import details
         report["details"]=details.assess(plan,stage,d,safe(job,lock["reference"]),shots,make)
         report["passed"] &= all(q["passed"] for q in report["details"].values())
+    if "form" in plan:
+        from ..form.intake import adjudicate
+        adjudicate(plan, stage, report)
     return report

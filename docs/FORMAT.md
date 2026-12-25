@@ -1,6 +1,8 @@
 # 작업 폴더와 입력 형식
 
-신규 공정 1.5는 작업 형식 3에 [외관 검사 형식 1](APPEARANCE.md)과 [조형 후보 형식 1](CANDIDATES.md)을 포함한다. `reference_manifest.json`과 `plan.json`의 `appearance`는 정수 1이다. 후보는 대장의 `candidates` 정수 1과 계획의 `candidates` 객체에 등록한다. `source_analysis/registration.json`, `appearance.json`은 `init`으로 생성하고 `prepare`와 `lock`에서 고정한다. 구형 2·3형식은 원래 등록한 표식과 파일을 유지한다.
+신규 1.7은 대장과 계획의 `form.version`이 정수 2다. 계획의 `form.refinement`에 [공통점·가동·입 부품 설정](SCULPT.md)을 두며 대장은 조형 버전과 원본 역할만 보관한다. 기존 작업 형식 3, 외관 1, 후보 2는 유지한다. 1.6 제작본에 1.7의 필드를 붙이거나 버전을 소급하지 않는다.
+
+1.6은 작업 형식 3과 [외관 검사 형식 1](APPEARANCE.md)에 [후보 형식 2](CANDIDATES.md)와 [원본별 조형 설정](FORM.md)을 둔다. 최초 대장의 `candidates`와 계획의 `candidates.version`은 정수 2다. 대장과 계획의 `form.version`은 정수 1, `form.sources`는 원본 순서와 같은 문자열 배열이다. `source_analysis/registration.json`과 `appearance.json`은 `init`으로 생성하고 `prepare`와 `lock`에서 고정한다. 1.5의 후보 형식 1과 구형 2·3형식은 원래의 표식과 파일을 유지한다.
 
 `init`이 만드는 작업 폴더 하나가 한 작업의 기준이다. 같은 대상의 원본과 이력은 [하나의 작업 보관함](10-delivery.md#모델별-출력)에 모은다. 기존 원본과 검토 기록은 유지한다. 아래는 최종 단계까지 진행한 작업 ID 내부다.
 
@@ -45,7 +47,8 @@ projects/<대상명>/<대상명>_<날짜>_Blender/
 | assumptions | 추정한 내용만 문자열 배열로 남긴다. |
 | primary | 대표 시점 ID. 완성 정면이 있으면 해당 정면을 사용한다. |
 | materials, uv_required | material 또는 vertex. vertex는 모든 부품에 활성 정점색이 있어야 한다. UV가 필요하면 uv_required를 true로 둔다. |
-| limits | IoU, Dice, 중심, 크기와 기준점 오차는 기본 품질선보다 느슨하게 설정할 수 없다. |
+| limits | 기존 판정선은 임의 완화하지 않는다. 그림은 같은 측정선에 대한 차이를 보존하며 수치 통과를 강제하지 않는다. |
+| form | 신규 등록의 원본 역할, 가시선·접촉·면 전환 관찰, 표정 키와 입술, 소체 전환·보호·단면·별도 구도. [예와 단위](FORM.md) |
 | quality | [원화 정합성, 국소 검사, 경계와 장착물, 감사 방식](QUALITY.md)을 조형 전에 정한다. |
 | probes | rest 이외에 실제로 움직일 동작 ID 배열. 리그가 있으면 적어도 한 가지를 만든다. |
 | clearance | 서로 관통하면 안 되는 부품 ID 두 개씩을 묶은 배열. 예를 들어 [["cover","lever"]]로 등록한다. |

@@ -210,7 +210,7 @@ def board(folder, d, req, revealed=False):
     title = "선발 검토" if revealed else "첫인상 비교"
     output = [
         '<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">',
-        f"<title>D3D · {title}</title><style>{STYLE}</style><main><header><small>D3D / 1.5 &nbsp; · &nbsp; {escape(req['target'])} / {d.name}</small>",
+        f"<title>D3D · {title}</title><style>{STYLE}</style><main><header><small>D3D / {'1.7' if req.get('form_version') == 2 else '1.6' if req.get('edition') == 2 else '1.5'} &nbsp; · &nbsp; {escape(req['target'])} / {d.name}</small>",
         f"<h1>{title}</h1><p>공통 초안의 비례와 연결부를 확인한 뒤 같은 각도에서 인상과 굴곡을 비교하세요. "
         "사진을 열면 원본 크기로 볼 수 있습니다.</p></header>",
         '<details><summary>공통 초안의 정면과 측면</summary><div class="pair">',
@@ -220,12 +220,39 @@ def board(folder, d, req, revealed=False):
     ]
     if revealed:
         output.append(diagnostics(d, req, samples))
+        if req.get("edition") == 2:
+            pairs = read(d, "pairs.json")
+            if "contours" in pairs:
+                from ..form.contours import cells, HEADERS
+                output.append("<h2>입 옆의 곡면과 턱 경사</h2><p>같은 높이의 가로 기울기와 입 위에서 턱으로 내려가는 전후 차이를 따로 보세요. "
+                              "각도별 값은 등록한 입선이 피부 안쪽으로 남은 투영 거리(mm)입니다. 음수는 외곽을 넘어선 경우로 실제 가림·관통과 구별합니다. "
+                              "입선과 피부, 중립과 힘준 표정을 확인합니다. 수치에 미적 합격선은 없습니다.</p>")
+                output.append(table(["후보", *HEADERS], [[label, *cells(pairs["contours"][cid])]
+                                                          for label, cid in req["labels"].items()]))
+            output.append("<h2>판독 영역의 실제 차이</h2><p>같은 원래 정점 " + str(pairs["vertices"])
+                          + "개를 비교했습니다. 사진은 해당 구역을 감싼 사각형입니다. 빛·가림도 영향을 줍니다.</p>")
+            output.append(table(["안", "좌표", "이동점", "P95 mm", "최대 mm", "+45° px", "−45° px", "+60° px", "−60° px"],
+                [[k, "구별" if q["distinct"] else "중복", q["changed"], round(q["p95_mm"], 4), round(q["max_mm"], 4),
+                  *[pairs["pixels"][p][k] for p in ("flat_45", "flat_-45", "clay_60", "clay_-60")]]
+                 for k,q in pairs["pairs"].items()]))
+            output.append(table(["후보", "해석", "재적합 부속과 최대 변위 mm"],
+                [[cid, title, ", ".join(f'{k} {v["peak_mm"]:.3f}' for k,v in cards[cid]["attachments"].items()) or "미지정"]
+                 for cid,title in req["intents"].items()]))
+            output.append("<p>qualification.draft.json에서 유효안 네 개를 지정하고 목록 순서 1~4의 여섯 쌍을 기록하세요. 부족하면 보류하고 다른 해석을 추가하세요.</p>")
+            rows = [[k, c["id"], c["pose"], round(c["center_mm"], 4), round(c["max_mm"], 4),
+                     "충족" if c["passed"] else "보류"] for k, q in cards.items() for c in q.get("closures", [])]
+            if rows:
+                output.append(table(["안", "입술", "표정", "중앙 높이차 mm", "최대 간격 mm", "판정"], rows))
+    elif req.get("edition") == 2:
+        output.append("<p>원작의 특징과 입체의 연결, 표정과 부착을 먼저 보고 각 안의 실제 차이와 가능 여부를 기록하세요. "
+                      "조형 참고 그림의 선을 맞추기 위해 다른 구도의 인상을 훼손하지 않습니다.</p>")
     picks = [(f"clay_{y}", f"단색 {y}°") for y in CLAY]
     picks += [(f"flat_{y}", f"무조명 {y}°") for y in FLAT]
     poses = [p for p in next(iter(cards.values()))["crossings"] if p != "rest"]
     for p in poses:
         action, intensity = p.rsplit("_", 1)
-        name = {"blink": "눈 감기", "smile": "미소", "open": "개구"}.get(action, action)
+        from ..form.contract import EXTRA
+        name = {**EXTRA, "blink": "눈 감기", "smile": "미소", "open": "개구", "mixed": "미소·개구", "return": "복귀"}.get(action, action)
         picks.append(("pose_" + p, f"{name} {intensity}%"))
     output.append('<h2>한 각도씩 돌려 보기 · <span id="current" aria-live="polite">단색 45°</span></h2><nav>')
     for tag, text in picks:

@@ -218,6 +218,17 @@ def prepare(folder):
     if plan["version"]>=3:
         from ..validation.details import check_reference
         check_reference(plan,out)
+    if "form" in plan:
+        from ..form.intake import evidence
+        notes = evidence(folder, plan, out)
+        write(out / "form.json", notes)
+        files.append(out / "form.json")
+        print("원본별 역할과 가시선 대조", json.dumps(dict(sources=notes["uses"], features=notes["features"],
+              conflicts=sum(v["conflict"] for v in notes["limits_60"])), ensure_ascii=False))
+        if "common" in notes:
+            print("같은 중립점 추정", sum("xyz_m" in v for v in notes["common"]["points"].values()),
+                  "자동점 묶음 제외", sum(bool(v["reasons"]) for v in notes["proposals"]),
+                  "· 구도별 잔차와 미확인은 form.json 참조")
     for stage in plan["stages"]:
         p=safe(folder,"source/"+stage["id"]+".py")
         if not p.exists():

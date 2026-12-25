@@ -94,7 +94,15 @@ def validate(cfg, plan, joints=None):
         "외부 뷰어와 메모를 확인하세요.",
     )
     need(plan.get("wardrobe") or not cfg["base_parts"], "착장이 없으면 소체를 별도로 지정하지 않습니다.")
-    selection(plan, cfg)
+    states, _ = selection(plan, cfg)
+    refinement = plan.get("form", {}).get("refinement")
+    if refinement:
+        oral = refinement["oral"]
+        if oral and cfg["cheek"]:
+            need(cfg["cheek"]["part"] == oral["skin"], "입 주변 분리 사진과 안면 단면의 피부 부품이 다릅니다.")
+        for region in refinement["regions"]:
+            if region["action"] == "body":
+                need(region["part"] in states.get("base", ()), "소체 전환을 확인할 부품이 가려졌습니다.")
     for s in cfg["notes"]:
         nonempty(s, "외관 메모")
     if cfg["face"] is not None:
@@ -157,6 +165,23 @@ def validate(cfg, plan, joints=None):
         pair = tuple(sorted((a, b)))
         need(pair not in used, "접촉 쌍 중복")
         used.add(pair)
+        if "reach" in c:
+            need("form" in plan and c["reach"], "접촉 거리 표본은 1.6 이후 작업에 지정합니다.")
+            for item in _records(c["reach"], "필수 접촉"):
+                fields = {"id", "points", "surface", "at", "min_mm", "max_mm"}
+                need(set(item) == fields or (refinement and set(item) == fields | {"purpose"}),
+                     "접촉 지점·상대 면·동작 표본·거리 범위를 지정하세요.")
+                _indices(item["points"], 1, "접촉점")
+                _indices(item["surface"], 3, "접촉면")
+                _num(item["min_mm"], "최소 접촉 거리")
+                _num(item["max_mm"], "최대 접촉 거리")
+                if "purpose" in item:
+                    need(item["purpose"] in ("touch", "clearance", "thickness")
+                         and (item["purpose"] == "touch" or item["min_mm"] > 0),
+                         "접촉, 양의 이격 또는 두께를 구분하세요.")
+                need(item["max_mm"] >= item["min_mm"] and isinstance(item["at"], list)
+                     and item["at"] and all(isinstance(x,str) for x in item["at"])
+                     and len(set(item["at"])) == len(item["at"]), "접촉 표본이나 거리 범위 오류")
         if "allow" in c:
             zone = c["allow"]
             need(
@@ -248,6 +273,10 @@ def contact_poses(config, cloth):
     ids.update("clothing/" + q["id"] for q in cloth.get("poses", []) if q.get("rotations") or q.get("morphs"))
     for rule in config["contacts"]:
         need(set(rule.get("allow", {}).get("poses", [])) <= ids, "접촉 예외 자세가 등록되지 않았습니다.")
+        labels = {"rest"} | {s for s in ids if s.startswith("clothing/")}
+        labels.update(row["id"] + "/" + str(i) for row in config["poses"] for i in range(len(row["samples"])))
+        for item in rule.get("reach", []):
+            need(set(item["at"]) <= labels, "실제 접촉을 확인할 자세·표본을 지정하세요.")
 
 
 def frozen(folder, plan, inputs=None):
@@ -266,6 +295,11 @@ def frozen(folder, plan, inputs=None):
         )
     old = read(folder, "clothing.json") if plan["wardrobe"] else {}
     contact_poses(cfg, old)
+    if "form" in plan and plan["wardrobe"]:
+        body = plan["form"]["body"]
+        base = set(selection(plan, cfg)[0]["base"])
+        need((set(body["weights"]) | set(body["supports"]) | {r["part"] for r in plan["form"]["protected"]}) <= base,
+             "소체 표시 부품에 실제 전환 키·지지점·보호점의 부품을 포함하세요.")
     if plan["wardrobe"]:
         limited = {frozenset(r["parts"]) for r in cfg["contacts"]}
         need(

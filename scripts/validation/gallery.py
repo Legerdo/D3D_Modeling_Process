@@ -27,9 +27,12 @@ def gallery(job,d,stage,plan,lock,metrics,*,approved,home=None):
         point=(f'기준점 {len(pt)}개 · 최대 거리 {max(q["error_px"] for q in pt):.2f} px' if pt else '이 구도는 기준점 미지정')
         cam=cfg["camera"]
         label="정투영" if cam["distance_m"] is None else "원근"
+        extra = []
+        if "form" in plan:
+            extra = [row["note"] for row in plan["form"]["observations"] if row["view"] == k]
         entries[k]=dict(label=cfg.get("label") or k,metrics=v,model=photo(k),art=image(art/(k+"_subject.png")),
             **fields,restore=photo(k+"_restored") if "restored" in shots[k] else "",
-            note=cfg["note"],points=point,crop=k in stage["regions"],
+            note=" · ".join([cfg["note"], *extra]),points=point,crop=k in stage["regions"],
             camera=f'{label} · 수평 {cam["yaw"]}° · 고도 {cam["elevation"]}°')
     primary=plan["primary"] if plan["primary"] in entries else next(iter(entries))
     orbit=[];thumbs=[]
@@ -55,9 +58,29 @@ def gallery(job,d,stage,plan,lock,metrics,*,approved,home=None):
     missing=lock["coverage"]["missing"]
     scope="부분 검증" if missing else "계획 구도 전체"
     notes=[]
+    for k, row in metrics.get("finish", {}).items():
+        before, after = row["original_to_choice"], row["choice_to_finish"]
+        notes.append((k+" · 마감 추적", f'{row["choice"]} · {row["count"]}점 · 원형→선발 최대 {before["peak_mm"]:.3f} mm, '
+                      f'선발→마감 최대 {after["peak_mm"]:.3f} mm'))
+        if row.get("exported"):
+            notes.append((k+" · GLB", f'마감과 위치 차이 최대 {row["exported"]["peak_mm"]:.5f} mm'))
+        if "along" in row.get("direction", {}):
+            v = row["direction"]
+            notes.append((k+" · 선택 방향", f'초안 대비 선발 방향 성분 {v["along"]:.3f}배 · '
+                          f'그 밖의 변화 RMS {v["other_rms_mm"]:.3f} mm. 형태 보존은 사진으로 판단합니다.'))
+        if "contours" in row:
+            from ..form.contours import cells
+            for name, v in zip(("초안", "선발", "마감"), ("original", "selected", "finished"), strict=True):
+                roll, depth = cells(row["contours"][v])[:2]
+                notes.append((k+" · "+name, f"입 옆 기울기 {roll}, 입–턱 깊이차(mm) {depth}"))
+        if home == d and safe(d, "finish/"+k).is_dir():
+            for camera in ("clay_60", "flat_45", "flat_-45", "clay_-60"):
+                origin=safe(job, "candidates/"+k+"/"+row["round"]+"/"+row["slot"]+"/"+camera+".png",file=True)
+                thumbs.append((k+" · 선발 "+camera, image(origin)))
+                thumbs.append((k+" · 마감 "+camera, image(safe(d, "finish/"+k+"/"+camera+".png",file=True))))
     if (d/"review.json").is_file():
         report=read(d,"review.json")
-        notes=list(report["checks"].items())+[("남은 차이",v) for v in report.get("differences",[])]+[("결함",v) for v in report["defects"]]
+        notes+=list(report["checks"].items())+[("남은 차이",v) for v in report.get("differences",[])]+[("결함",v) for v in report["defects"]]
     if plan["version"]>=3 and stage["id"]=="assembly" and (d/"audit.json").is_file():
         audit=read(d,"audit.json")
         kind="독립 감사" if audit["mode"]=="independent" else "제작자 재검토"

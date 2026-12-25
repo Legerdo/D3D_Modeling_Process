@@ -1,15 +1,18 @@
-"""기존 등록기와 검증기는 바이트 단위로 보존한다. 새 CLI 등록에만 추가 계약을 붙인다."""
+"""새 등록에서만 원본별 사용 범위와 후보 판정 버전을 고정한다."""
 
 import json
 
 from ..base import need, nonempty, read, safe, sha, write
 
-REV = 1
+from ..form import contract
+
+REV = contract.CANDIDATES
 
 
 def initialize(args):
     from ..outputs import allocate
 
+    modes = contract.source_types(args.kind, len(args.images), getattr(args, "input_kind", None))
     folder, result = allocate(args)
     manifest = read(folder, "reference_manifest.json")
     plan = read(folder, "plan.json")
@@ -20,13 +23,17 @@ def initialize(args):
         "신규 작업 등록 중 변경",
     )
     manifest["candidates"] = REV
+    manifest["form"] = dict(version=contract.VERSION, sources=modes)
+    plan["form"] = contract.defaults(modes)
     plan["candidates"] = dict(version=REV, face=args.kind == "character", reason="")
     write(folder / "reference_manifest.json", manifest, replace=True)
     registration["manifest"] = sha(folder / "reference_manifest.json")
     write(folder / "source_analysis/registration.json", registration, replace=True)
     write(folder / "plan.json", plan, replace=True)
     result["candidates"] = plan["candidates"]
-    result["next"] += " 잠금 후 얼굴 기본 선발과 형태 교정은 docs/CANDIDATES.md를 따르세요."
+    result["input_kinds"] = modes
+    result["next"] += " 전개도와 한 형상, 곡면 후보·소체 전환은 docs/SCULPT.md를 따르세요."
+    result["process"] = "1.7"
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0
 
@@ -34,17 +41,18 @@ def initialize(args):
 def enabled(folder):
     manifest = read(folder, "reference_manifest.json")
     plan = read(folder, "plan.json")
+    contract.registration(manifest, plan)
     if "candidates" not in manifest and "candidates" not in plan:
         need(not safe(folder, "candidates").exists(), "기존 계약에 후보를 추가하려면 새 작업을 여세요.")
         return False
     rule = plan.get("candidates")
     need(
         type(manifest.get("candidates")) is int
-        and manifest["candidates"] == REV
+        and manifest["candidates"] in (1, REV)
         and isinstance(rule, dict)
         and set(rule) == {"version", "face", "reason"}
         and type(rule["version"]) is int
-        and rule["version"] == REV
+        and rule["version"] == manifest["candidates"]
         and type(rule["face"]) is bool
         and isinstance(rule["reason"], str)
         and manifest.get("appearance") == 1

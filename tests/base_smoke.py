@@ -36,7 +36,7 @@ def setup(*, keep=False):
         out = safe(ROOT, Path(sandbox.name).relative_to(ROOT))
     root = out / "독립 소체 시험"
     root.mkdir()
-    for name in ("scripts", "templates", "bases"):
+    for name in ("scripts", "templates", "bases", "tools"):
         shutil.copytree(ROOT / name, root / name, ignore=shutil.ignore_patterns("__pycache__"))
     for name in ("pipeline.py", "requirements.txt"):
         shutil.copyfile(ROOT / name, root / name)

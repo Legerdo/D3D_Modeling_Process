@@ -2,7 +2,19 @@
 
 **한국어** · [English](README.en.md)
 
-**D3D Modeling Process는 Codex에 레퍼런스 이미지 두 장을 주면 AI가 Blender로 3D 모델을 만들어 주는 프로그램이다.** Codex는 부품별로 모델을 만들고 조립한 뒤, 원화와 같은 각도에서 렌더링해 형태를 비교한다. 의상에 가려진 부분과 관절의 움직임도 확인하고 결과를 기록한다.
+**D3D Modeling Process는 그림·사진·도면을 받아 Blender에서 부품을 조형하고 조립한 한 모델을 여러 각도에서 검토하는 작업 공정이다.** 자료 한 장으로도 시작한다. 확인할 수 없는 방향은 구분해 남긴다.
+
+## 1.7 · 같은 전개도에서 회전해도 자연스러운 얼굴 만들기
+
+그림을 추가하거나 다른 모델을 설치할 필요가 없다. 같은 기준점의 위치와 작화 차이를 검토하고, 기존 두상 위에서 **초안·옆볼·입술 받침·두 방향의 결합**을 대조한다. 선택 뒤에는 입이 닫힌 상태와 힘을 줄 때, 가림 해제와 실제 소체 전환을 구분한다. 골격과 살집을 나누어 보고 손발·턱 등 어려운 부분에 필요한 검사만 더한다.
+
+[1.7 시작과 설정](docs/SCULPT.md) · [선택 도구와 예제](references/sculpt.md) · [로드맵](audit_roadmap.md) · [적용한 원리·출처와 검증](validation/sculpt.md)
+
+### 이어서 적용하는 1.6 기본 절차
+
+사람형은 생성 전개도를 포함한 그림을 기본으로 조형 참고에 쓴다. 얼굴은 목표 부위에서 실제로 다른 네 안을 비교한다. 선발 후 입술과 부속이 어긋나지 않았는지, 옷과 신발을 바꿔도 얼굴이 유지되는지 확인한다. 같은 GLB에서 전신 8방향, 얼굴 7방향과 선발에 쓰지 않은 시점을 대조한다.
+
+[새 작업 시작과 설정 예](docs/FORM.md) · [네 안의 자격과 교체](docs/CANDIDATES.md) · [로드맵](audit_roadmap.md) · [기술 검증과 실사용 범위](validation/form.md)
 
 ## 도구를 먼저 찾고 복구하기
 
@@ -14,7 +26,7 @@ python -B -m tools restore
 python -B pipeline.py doctor
 ```
 
-## 1.5 · 모델별 결과와 입체 후보
+## 모델별 결과와 입체 후보
 
 완성본은 **`models/<대상명>/Start.html`**에서 연다. 같은 폴더에 최신 `.blend`와 `.glb`가 한 벌씩 있다. 작품별 원화와 작업 번호별 기록은 별도 보관함 `projects/<대상명>/`에 모인다.
 
@@ -24,7 +36,7 @@ python -B pipeline.py doctor
 
 ## 준비할 항목
 
-공정 1.4의 [실제 GLB 검수](docs/APPEARANCE.md)는 소체와 착장을 45° 간격으로 돌리고 얼굴·목, 표정과 재질을 확대해 본다. 새 조립과 인계본 진단은 Node.js·npm과 WebGL 2를 지원하는 Chrome 또는 Edge 계열 브라우저를 사용한다. Codex가 첫 준비 때 `python -B pipeline.py render-setup`과 `doctor`로 로컬 환경을 확인한다. [설치 방법](BUILD_GUIDE.md) · [검증한 범위](validation/appearance.md)
+[실제 GLB 검수](docs/APPEARANCE.md)는 전신을 45° 간격으로 돌리고 얼굴·목, 표정과 재질을 확대해 본다. 새 조립과 인계본 진단은 Node.js·npm과 WebGL 2를 지원하는 Chrome 또는 Edge 계열 브라우저를 사용한다. Codex가 첫 준비 때 `python -B pipeline.py render-setup`과 `doctor`로 로컬 환경을 확인한다. [설치 방법](BUILD_GUIDE.md) · [검증한 범위](validation/form.md)
 
 1. **이미지를 생성할 수 있는 AI** — 레퍼런스를 새로 그릴 때는 [Google Flow](https://labs.google/fx/tools/flow)에서 [나노바나나 3](https://blog.google/innovation-and-ai/models-and-research/google-labs/google-flow-nano-banana-3/)를 사용하는 것을 추천한다. 준비된 사진이나 도면이 있다면 그대로 사용할 수 있다.
 2. **[Blender 5.x](https://www.blender.org/download/)** — 최신 5.x 버전을 사용해도 된다. 이 프로젝트에서 검증한 버전은 **5.2.1 LTS**다. 다른 버전에서는 아래 환경 확인 명령을 먼저 실행한다.
@@ -44,13 +56,13 @@ Blender의 **편집 → 환경 설정 → 애드온**에서 **MCP for Blender**�
 
 ## 사용하는 방법
 
-1. **레퍼런스 이미지 두 장을 만든다.** [프롬프트 가이드](refrence_picture_source_prompt_guild.md)에서 한글 또는 영문 프롬프트를 복사하고 대괄호 안에 장르, 작품명, 캐릭터 이름을 입력한다. 이미지 생성 AI로 아래 예시처럼 두 장을 따로 만든다.
+1. **원화나 참고 그림을 준비한다.** 원작 한 장으로도 시작할 수 있다. 전개도가 필요하면 [프롬프트 가이드](refrence_picture_source_prompt_guild.md)를 활용한다. 아래는 두 종류의 예시다.
 
    **그림 1 · 컬러 전개도** — 옷과 장식을 갖춘 전신과 머리카락을 제거한 두상을 정면·측면·후면·상면에서 보여 준다.
 
    [![안경과 교복을 착용한 캐릭터의 전신 4면과 확대 두상 4면](docs/examples/Anime_character.jpg)](docs/examples/Anime_character.jpg)
 
-   **그림 2 · 회색 관절 인형도** — 같은 자세와 비율로 옷에 가려진 몸체와 관절 위치를 보여 준다. 두 그림에서 키와 어깨·골반·무릎의 높이가 맞는지 확인한다.
+   **선택 자료 · 회색 관절 인형도** — 몸체나 가려진 관절에 대한 정보가 있을 때만 참고한다. 키와 어깨·골반·무릎의 높이를 대조하고 조형용 표시나 홈을 구분한다.
 
    [![같은 캐릭터의 신체 비율과 관절 위치를 보여 주는 회색 인형 4면도](docs/examples/Anime_character_doll.jpg)](docs/examples/Anime_character_doll.jpg)
 
@@ -62,7 +74,7 @@ Blender의 **편집 → 환경 설정 → 애드온**에서 **MCP for Blender**�
 
 3. **Codex에서 방금 복제한 폴더를 프로젝트로 연다.** `AGENTS.md`와 `pipeline.py`가 바로 보이는 폴더를 선택한다.
 
-4. **프로젝트에서 새 세션을 열고** 1단계에서 만든 컬러 전개도와 회색 관절 인형도를 함께 첨부한다.
+4. **프로젝트에서 새 세션을 열고** 준비한 원화와 필요한 참고 자료를 첨부한다.
 
 5. **만들고 싶은 대상을 말한다.** `XXX`를 캐릭터 이름으로 바꾸면 된다.
 
@@ -117,7 +129,7 @@ python pipeline.py doctor
 
 사람형은 두상, 본체, 모발·귀, 복식, 조립의 순서로 진행한다. 동물과 사물은 형태와 기능에 맞춰 단계를 정한다. 의상은 가려진 곳도 이어 만들고, 확인할 수 있는 트임만 예외로 기록한다. [옷감 복원](docs/06-layers.md)과 [회전·부피 검사](docs/09-motion.md)를 참조한다.
 
-승인할 때는 대표 정면의 전경 IoU와 각 시점의 Dice가 각각 95% 이상이어야 한다. 눈·턱과 관절 등의 위치, 잘못된 색, 가림, 손상된 볼륨과 빈 공간은 따로 본다. **95%는 그 방향에서 잰 외곽의 기준이다.** 서로 다른 자료가 완전히 일치하지 않는 경우와 미확인 범위는 모델의 작업지에 남긴다.
+1.6의 `illustration`은 전경·기준점·국소 폭 차이를 남기고 직접 판독한다. 약 95% 닮은 인상은 제작 목표다. `measured`와 구형 작업의 외곽 검사는 각 시점 Dice 0.95 이상과 대표 정면 IoU 0.95 이상을 유지한다. 어느 쪽이든 원본·카메라·실제 결합·가동·교환·인계 기록을 검증하고 외관 결함이 남으면 보류한다.
 
 ### 무엇을 따로 확인하나요?
 

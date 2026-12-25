@@ -40,6 +40,17 @@ def parser():
     mode.add_argument("--fetch", action="store_true", help="고정된 원자료를 프로젝트 캐시에 복구")
     q = add("asset", "작업 ID 또는 내장 GLB의 부품·삼각형·표정·리그 목록")
     q.add_argument("asset")
+    q = add("sheet", "읽어 둔 행·열 배치에 따라 구도 경계 제안. 계획과 원본을 변경하지 않습니다.")
+    q.add_argument("job")
+    q.add_argument("--image", type=int, default=1)
+    q.add_argument("--columns", type=int, nargs="+", required=True, help="행별로 보이는 구도 수")
+    q.add_argument("--rows", type=float, nargs="+", help="예상 행 경계의 상대 위치")
+    q.add_argument("--cuts", type=float, nargs="+", help="예상 열 경계의 상대 위치")
+    q = add("variants", "인계본의 원래 후보가 목표 영역에서 실제로 다른지 대조")
+    q.add_argument("job")
+    q.add_argument("--part", default="head")
+    q.add_argument("--focus", choices=("selected", "region", "lower_face"), default="selected")
+    q.add_argument("--morph", action="append", help="조형 대상 메시에서 실제 GLB 키와 값을 이름=값으로 추가 대조")
     q = add("profile", "원화에 대한 실제 GLB와 선발 후보의 지정 단면 비교")
     q.add_argument("job")
     q.add_argument("--part", required=True)
@@ -141,6 +152,12 @@ def run(a):
 
     if name == "asset":
         return assets.summary(assets.asset_file(a.asset))
+    if name == "sheet":
+        from .geometry.sheets import propose
+        return propose(a.job, a.image, a.columns, a.rows, a.cuts)
+    if name == "variants":
+        from .review.variants import check
+        return check(a.job, a.part, a.focus, a.morph)
     if name == "profile":
         from .geometry.profile import profile
 

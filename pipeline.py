@@ -11,7 +11,7 @@ from scripts.base import job
 def parser():
     p = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     sub = p.add_subparsers(dest="action", required=True)
-    p.add_argument("--version", action="version", version="D3D Modeling Process 1.5")
+    p.add_argument("--version", action="version", version="D3D Modeling Process 1.7")
     from scripts.candidates import cli as candidate_commands
     candidate_commands.arguments(sub)
     sub.add_parser("doctor", help="설치 상태 확인")
@@ -27,6 +27,9 @@ def parser():
     q = sub.add_parser("init", help="원본을 보존하고 작업지와 계획을 엽니다")
     q.add_argument("name")
     q.add_argument("images", nargs="+")
+    from scripts.form.contract import INPUTS
+    q.add_argument("--input-kind", choices=INPUTS, action="append",
+                   help="illustration 참고 그림 / measured 실측. 전체 한 번 또는 원본별 순서대로 지정")
     q.add_argument("--kind", choices=("character","animal","prop","custom"), default="custom")
     q.add_argument("--style",choices=("neutral","anime","semi_real","realistic"),default="neutral",
                    help="hm08 시작 형태, 신규 사람형에만 지정")

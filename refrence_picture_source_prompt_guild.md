@@ -386,6 +386,10 @@ SHEET 2 OF 2: 21:9 ULTRAWIDE ARTICULATED GRAY MANNEQUIN SINGLE-ROW STRIP (9 BODY
 
 ## 상세 사용 가이드 및 3D 피팅 운용법 / Detailed User Guide & 3D Fitting Protocol
 
+**D3D 1.6** · 나노바나나 등으로 그린 전개도는 정면·회색 시트까지 모두 참고 그림으로 시작한다. 프롬프트의 ‘도면’과 ‘정투영’은 요청하는 그림의 형식이다. 생성물의 정확도는 별도로 판독한다. 원작과 사용자 지시가 우선이며, 95% 닮은 인상은 조형 목표다. 별도의 실측 자료가 있으면 [원본별 쓰임](docs/FORM.md)을 구분한다.
+
+Generated sheets, including front and gray body views, serve as illustrations. Camera labels and construction lines express the requested drawing format. Verify what each view actually shows before using it.
+
 ### [KR] 한글 사용법 및 `prepare → lock` 고정밀 피팅 가이드
 
 **구도별로 쓸 수 있는 근거를 잠금 전에 정합니다.** 버전 A(16:9, 2560 × 1440급)는 두 줄 사이의 배율을, 버전 B(21:9, 3440 × 1440급 또는 2560 × 1080급)는 같은 줄에서 각 형상이 기준선과 실제로 만나는 위치를 확인합니다.
@@ -399,7 +403,7 @@ SHEET 2 OF 2: 21:9 ULTRAWIDE ARTICULATED GRAY MANNEQUIN SINGLE-ROW STRIP (9 BODY
 
 1. **배율 기록**　[품질 계획](docs/QUALITY.md)의 `quality.alignment`에 대응 길이와 채택 근거를 적습니다. 전신과 확대 두상의 배율도 따로 대조합니다. 비교가 불가능한 쌍은 `segments`를 비우고 `unavailable`에 사유를 적어 부분 검증으로 남깁니다.
 2. **전경 확인**　`prepare` 후 `alignment.json`, `*_outline.png`, `*_mask.png`를 원화와 대조합니다. 글자·기준선이 전경에 붙거나 흰 옷·손가락 사이·고리 안쪽이 잘못 분리되면 [수동 마스크](docs/FORMAT.md) 등을 사용해 수정하고 다시 `prepare`합니다.
-3. **잠금과 판정**　확인한 방향·가림과 제외 사유를 기록한 뒤 `lock`합니다. 공정 1.4의 기본 기준은 등록한 모든 구도에 **Dice ≥ 0.95**, 대표 구도에 추가로 **IoU ≥ 0.95**입니다. `other`도 같은 기준을 적용합니다. 사선별 점수 완화나 팔의 자동 제외 기능은 없습니다. 원화 사선을 참고용으로만 써도 [실제 GLB의 45° 간격 회전 검수](docs/APPEARANCE.md)는 유지합니다.
+3. **잠금과 판정**　방향·가림과 채택 근거를 기록하고 `lock`합니다. 1.6의 `illustration`은 같은 카메라에서 전경·기준점·국소 차이를 기록하고 그 이유와 인상을 직접 판독합니다. 실측 `measured`와 종전 계약에는 등록 구도의 Dice ≥ 0.95, 대표 정면의 IoU ≥ 0.95를 유지합니다. [실제 GLB](docs/APPEARANCE.md)에서 전신은 45° 간격으로 돌리고 얼굴은 양 60°도 봅니다.
 
 ---
 
@@ -412,4 +416,4 @@ Use these checks **after generation** on the two existing sheets. In Version A (
 3. **Check pose and form.** An arm may appear vertical in profile. Compare wrist height and the overhead arm span. At ±45°, check eye occlusion, nose and mouth depth, cheek and jaw contours. Check for unintended pitch using crown visibility and the relative heights of eyes and ears. At ±135°, check the neck, collar and pelvis. Zoom in on the existing dressed views for hair and accessory coverage. A label or eye spacing alone cannot establish the exact yaw.
 4. **Choose how to use each view.** Prioritize consistent front, side, back and top views. A reliable diagonal can enter `plan.json` under `views` with `direction: "other"` and the verified `camera.yaw`. Keep uncertain views out of scored comparisons and record useful and excluded features in `quality.sources` under `use` and `exclude`. Resolve isolated color reversals using a verified front view or the back view for rear-only details. Verify socket counts and locations against the actual attachments.
 5. **Review before locking.** After `prepare`, inspect `alignment.json`, `*_outline.png` and `*_mask.png` against the originals. Check labels, guide lines, light clothing and openings. Correct mask errors and rerun `prepare`. Record remaining uncertainties and defer `lock` if essential evidence is missing.
-6. **Apply the current scoring rules.** Process 1.4 requires Dice ≥ 0.95 for every registered view and additionally IoU ≥ 0.95 for the primary view. There is no separate diagonal threshold or automatic arm exclusion. Keep the full [45° GLB rotation review](docs/APPEARANCE.md) even when diagonal drawings are used only as visual references.
+6. **Apply the input classification.** For illustration views, inspect silhouette and local differences and record why you preserved or changed the form. Calibrated views and older contracts retain the Dice threshold of 0.95 and the primary front IoU threshold of 0.95. Keep the [45° GLB rotation review](docs/APPEARANCE.md) and include both 60° face views.

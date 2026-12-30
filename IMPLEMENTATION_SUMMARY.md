@@ -1,5 +1,18 @@
 # 구성과 유지보수
 
+## 가동 안구 · 1.7 기반
+
+신규 리깅 캐릭터는 등록과 계획에 `gaze`를 함께 기록한다. [공용 기하](tools/geometry/eyes.py)와 [Blender 보조](scripts/gaze/blender.py)를 사용한다. `scripts/gaze/`의 등록 확인과 자세 계산을 두상·조립·인계에 연결했다. 조립 검사에서 [원근 표본](scripts/gaze/states.py)과 [회전·폐안·간격](scripts/gaze/probe.py)을 분리했으며, [시선 화면](scripts/gaze/viewer.py)은 검수한 GLB를 포함한다. [작업 안내](docs/EYES.md) · [검증 기록](validation/gaze.md)
+
+[공용 표정 도구](docs/GAZE_CROSS.md)는 `tools/geometry/brows.py`, `expressions.py`와 [상대 표정 예제](references/face_poses.json)를 사용한다. 실제 GLB의 좌우 눈썹 키를 확인해 켜고 `tools/review/gaze_cross.py`에서 착장·미소·개구와 전환 표본을 평가한다. 조립 근거는 기본 시선과 추가 표본, 외부 렌더러에서 복원한 착장 사진을 구분한다. 인계본 없는 재현은 `python -B tests/gaze_smoke.py --face`로 확인한다.
+
+## 2026-12-30 · 가동 전신 인계 기준
+
+- `scripts/handoff.py`에서 신규 범위와 광학 역할, 동작 일정을 확인한다. `scripts/active_proof.py`는 편집본의 실제 연결 슬롯과 GLB 스킨이 사용하는 변화 채널을 읽는다. `scripts/review_package.py`가 회전·표정·동작 화면·영상·손 자료를 인계본과 대조한다.
+- `tools/review/delivery_trial.py`는 기존 사본에 쓰지 않는 독립 시험 경로다. 전신판과 시범판은 손·파지의 변형과 렌더러를 공유한다. 피부와 떨어진 두상, 한 피부와 합쳐진 신발, 가동 또는 고정 눈썹의 측정 범위를 구분한다.
+- `scripts/stage_inputs.py`와 후보 대장은 조립 전용 수치 자료를 분리한다. `scripts/orbit.py`는 영상 촬영 때 승인 편집본·교환본·재개방과 144장 기록을 연결한다. 시선과 교차 검사는 고정 면과 완전히 동일한 피부 자료만 공유한다.
+- 실행 순서와 시험 결과는 [인계 절차](docs/ACTIVE_DELIVERY.md)와 [검증 기록](validation/active_delivery.md)에서 확인한다. 독립 적용 결과의 최종 판정은 사용자가 한다.
+
 ## 1.7 · 한 형상과 부분 조형
 
 신규 `init`은 조형 형식 2로 등록한다. [설정과 작업 순서](docs/SCULPT.md) 및 [항목별 적용표와 검증 기록](validation/sculpt.md)을 기준으로 한다.

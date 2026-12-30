@@ -353,10 +353,22 @@ class FinalShape(unittest.TestCase):
         self.assertFalse(registry.compatible(a["before"],registry.tools(),1))
         self.assertFalse(registry.compatible(a["form_1_6"],registry.tools(),2))
         changes=read(ROOT,"scripts/compatibility/source_1_6.json")
-        new=dict(tools={k:sha(ROOT/k)for k in changes}, job_files={"a":"original"})
+        # 승인 당시 두 단계의 실재 서명으로 호환 경계를 검사한다. 새 투영 잠금은 별도 제작이다.
+        later=read(ROOT,"scripts/compatibility/source_1_7.json")
+        table={k:later.get(k,v)["current"]for k,v in changes.items()}
+        new=dict(tools=table,job_files={"a":"original"})
         old=dict(tools={k:v["previous"]for k,v in changes.items()if v["previous"]},job_files={"a":"original"})
         self.assertTrue(provenance.same_source({"form":{"version":1}},old,new))
         self.assertFalse(provenance.same_source({"form":{"version":2}},old,new))
+        exact_16=dict(new,tools={k:v["current"]for k,v in changes.items()})
+        self.assertTrue(provenance.same_source({"form":{"version":1}},old,exact_16))
+        # 공정 코드 한 파일만 바뀌어도 이전 승인을 물려받을 수 없다.
+        live={k:sha(ROOT/k)for k in changes}
+        for path in ("scripts/workflow.py","scripts/reference/inputs.py","scripts/appearance/display.py"):
+            with self.subTest(path=path):
+                mixed=dict(new,tools={**table,path:live[path]})
+                self.assertFalse(provenance.same_source({"form":{"version":1}},old,mixed))
+        self.assertFalse(provenance.same_source({"form":{"version":1}},old,dict(new,tools=live)))
         new["tools"]["tools/geometry/curves.py"]="0"*64
         self.assertFalse(provenance.same_source({"form":{"version":1}},old,new))
 

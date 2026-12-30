@@ -1,0 +1,52 @@
+<style>
+.decision{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:15px 0;border-top:1px solid #e4e9ee;padding-top:12px}
+.decision select,#checkCard textarea,#checkCard button{border:1px solid #cbd5dd;color:#1b3247;background:white;font:inherit;border-radius:8px;padding:8px}
+.decision select{font-weight:650;min-width:110px}
+.decision select[data-status="확인"]{color:#0c735e;background:#edfaf6}
+.decision select[data-status="보완 필요"]{color:#8e3a10;background:#fff2e9}
+.jump{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}.viewlink{display:inline-block;color:#075870;text-decoration:none;font-weight:650;font-size:13px;border-radius:6px;background:#edf4f7;padding:5px 9px}
+.viewlink:hover{background:#dcebed}.viewlink:focus-visible{outline:3px solid #146477}
+.issues{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.issues article{border-left:3px solid #679e99;padding:4px 16px 8px;background:#f5f8fa;border-radius:0 10px 10px 0}
+h3{margin:7px 0;font-size:16px}.issues p,li{font-size:14px}.check{color:#275a6d;margin:8px 0}
+#checkCard textarea{width:100%;box-sizing:border-box;resize:vertical}#checkCard button{background:#19354b;color:white;border:none;font-weight:650;padding:10px 16px;cursor:pointer}
+.feedback{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;margin-top:8px}
+#record{font-size:13px;color:#52647a}#status{font-weight:bold}
+@media(max-width:660px){.issues{grid-template-columns:1fr}.decision{align-items:start}.decision select{font-size:13px;min-width:100px}.viewlink{padding:5px 6px;font-size:12px}}
+</style>
+<section id="checkCard"><small>최종 확인 · 사용자용</small><h2>동작별로 다시 보기</h2>
+<p>버튼을 누르면 같은 프레임의 착장과 소체가 새 탭에서 열립니다. 시선 화면에서는 양쪽 감기와 대각 응시, 미소와 입 벌림을 함께 확인하세요.</p>
+%%CHECKS%%
+<label for="manual"><b>의견</b></label>
+<textarea id="manual" rows="3" placeholder="예) 달리기 8f, 왼쪽 소매 안쪽을 확대해서 확인"></textarea>
+<div class="feedback"><span id="status" aria-live="polite"></span><button id="save">판독 메모 저장</button></div>
+<p id="record">브라우저에 표시한 판단은 공정의 승인 기록을 바꾸지 않습니다. 메모 저장은 이 기기에만 파일을 만듭니다.</p></section>
+<script>
+(() => {
+ const card=document.getElementById('checkCard'), rows=Array.from(card.querySelectorAll('select')), note=card.querySelector('textarea');
+ const key="d3d-approval-%%ID%%";
+ function sync(persist){
+   for(const b of rows)b.dataset.status=b.value;
+   const counts=rows.map(b=>b.selectedIndex);
+   card.querySelector('#status').textContent=['미확인','확인','보완 필요'].map((k,i)=>k+' '+counts.filter(x=>x===i).length).join('　');
+   if(persist)try{localStorage.setItem(key,JSON.stringify([counts,note.value]))}catch{
+     card.querySelector('#record').textContent='브라우저 저장을 사용할 수 없습니다. 창을 닫기 전에 판독 메모를 파일로 저장하세요.';
+   }
+ }
+ try{
+    const old=JSON.parse(localStorage.getItem(key));
+    if(Array.isArray(old)&&old[0]?.length===rows.length&&typeof old[1]==='string'){
+        rows.forEach((b,i)=>{if([0,1,2].includes(old[0][i]))b.selectedIndex=old[0][i]});note.value=old[1];
+    }
+ }catch{}
+ sync(false);card.addEventListener('change',()=>sync(true));note.oninput=()=>sync(true);
+ card.querySelector('#save').onclick=()=>{
+    const title=document.querySelector("h1").textContent;
+    const lines=[title,new Date().toLocaleString(),"GLB SHA-256　%%ID%%","",
+        ...rows.map(x=>x.dataset.name+"　"+x.value),"",note.value,""];
+    const url=URL.createObjectURL(new Blob(["\ufeff"+lines.join("\r\n")],{type:"text/plain;charset=utf-8"}));
+    const a=document.createElement('a');a.href=url;a.download=title.split(' ')[0]+"_판독_%%ID%%".slice(0,12)+'.txt';a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1600);
+ };
+})();
+</script>

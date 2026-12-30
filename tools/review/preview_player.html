@@ -1,0 +1,25 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>@TITLE@ · 전신 동작</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 "Malgun Gothic",sans-serif;color:#173638;background:#f6f7f4}
+main{width:min(1450px,100%);margin:auto;padding:16px 22px}header,nav,.bar{display:flex;align-items:center;gap:7px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:14px}h1{font-size:23px;letter-spacing:-.045em;margin:0}a{color:#155c57;text-decoration:none}button,select{font:inherit;color:inherit;padding:7px 12px;border:1px solid #cbd9d6;background:white;border-radius:8px;cursor:pointer}button[aria-pressed=true],#play{background:#10655b;color:white;border-color:#10655b}button:hover{border-color:#379687}article{display:grid;grid-template-columns:1fr 240px;gap:16px}
+#stage{position:relative;height:clamp(420px,75vh,960px);background:radial-gradient(ellipse at 48% 40%,#f8fbfa,#c0d0d1);border-radius:16px;overflow:hidden;touch-action:none}
+canvas{position:absolute;width:100%;height:100%;pointer-events:none}#scene{cursor:grab;pointer-events:auto}#scene:active{cursor:grabbing}
+#views,.tag{position:absolute;left:14px;right:14px}#views{top:13px}.tag{bottom:12px;display:flex;justify-content:space-between;pointer-events:none;font-weight:bold}#clips{display:grid;gap:6px}#clips button{text-align:left;padding:9px 16px}aside{display:flex;flex-direction:column;gap:12px}aside nav button{flex:auto}p{font-size:13px;color:#536867;margin:0}.bar{margin-top:12px}.bar input{min-width:90px;flex:1;accent-color:#12685c}#error{color:#9a3412}#time{font-variant-numeric:tabular-nums}strong{font-size:13px}#play{min-width:80px}
+@media(max-width:780px){main{padding:10px}article{display:flex;flex-direction:column}aside{display:grid;gap:6px}#clips{display:flex;flex-wrap:wrap}#clips button,button,select{padding:5px 8px;font-size:13px}#stage{height:55vh;min-height:340px}h1{font-size:18px}#views{gap:3px}.bar{gap:4px}}
+</style>
+<main><header><h1>@TITLE@　·　전신 동작</h1><nav><a href="../../Start.html">모델 홈</a></nav></header>
+<article><section><div id="stage"><canvas id="shadow"></canvas><canvas id="scene" aria-label="회전 가능한 전신 모델"></canvas><canvas id="guide"></canvas>
+<nav id="views"><button data-view="0">정면</button><button data-view="45">45°</button><button data-view="90">좌측</button><button data-view="-90">우측</button><button data-view="180">뒤</button><button id="orbit">회전</button><button id="reset">초기화</button></nav>
+<div class="tag"><span id="title">동작 준비 중</span><span id="time"></span></div></div>
+<div class="bar"><button id="play">재생</button><button id="prev" aria-label="이전 프레임">◀</button><input aria-label="프레임" id="frame" type="range" min="0" value="0"><button id="next" aria-label="다음 프레임">▶</button><select aria-label="배속" id="rate"><option value=".25">¼ 배속</option><option value=".5">½ 배속</option><option value="1" selected>1 배속</option><option value="1.5">1.5 배속</option></select></div></section>
+<aside><nav id="tabs" hidden><button id="bodyTab">전신</button><button id="handTab">손가락</button><button id="gripTab">파지</button></nav>
+<strong id="kind"></strong><div id="clips"></div><div id="gestures" hidden></div>
+<nav id="sides" hidden><button data-hand="l">왼손</button><button data-hand="r">오른손</button></nav>
+<nav id="props" hidden><button id="objectToggle">물체 숨김</button></nav>
+<p id="contact" hidden></p>
+<nav id="layers"><button data-mode="worn">착장</button><button data-mode="base">소체</button><button data-mode="both">나란히</button></nav>
+<nav><button id="bones">골격</button><button id="clay">단색</button><button id="portrait">얼굴</button></nav>
+<p id="note"></p><p>드래그로 회전하고 휠로 확대합니다. 스페이스로 멈추고 방향키로 한 프레임씩 이동합니다.</p><p id="error" role="alert"></p></aside></article></main>
+<style>[hidden]{display:none!important}#gestures{display:grid;gap:6px}#gestures button{text-align:left}#tabs button{font-weight:bold}#handTab[aria-pressed=false]{color:#11675d;border-color:#65a99d}@media(max-width:780px){#gestures{display:flex;flex-wrap:wrap}}</style>
+<script type="application/json" id="settings">@CONFIG@</script><script type="text/plain" id="source">@SOURCE@</script><script type="text/plain" id="hands">@HANDS@</script><script type="text/plain" id="poses">@POSES@</script><script>@CODE@</script></html>

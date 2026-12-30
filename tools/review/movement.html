@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>%%NAME%% · 동작 검사</title>
+<style>
+:root{font-family:Inter,"Pretendard Variable","Malgun Gothic",system-ui,sans-serif;color:#202731;background:#f4f6f7;--ink:#182537;--muted:#657382;--tint:%%TINT%%;--spot:%%SPOT%%;--line:#dbe1e6;--accent:#087765;color-scheme:light}
+*{box-sizing:border-box}body,p,h1,h2{margin:0}body{height:100svh;display:flex;flex-direction:column;min-height:570px}
+button,input,select{font:inherit;color:inherit}button,a,select{-webkit-tap-highlight-color:transparent}
+a{text-decoration:none;color:inherit}button,select,a.button{border:1px solid transparent;background:transparent;padding:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:650;border-radius:9px;white-space:nowrap;transition:background .16s,border-color .16s;color:#374350}
+button:hover,select:hover,a.button:hover{background:#ebeff2}button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #0a9989;outline-offset:3px}button svg,a svg{width:18px;height:18px;flex:none;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+nav{display:flex;align-items:center;gap:17px;background:#fff;padding:0 2.2vw;height:68px;flex-shrink:0;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;letter-spacing:.09em;font-size:12px;font-weight:780}.brand svg{width:35px;height:35px}nav i{height:20px;border-left:1px solid var(--line)}nav h1{font-size:18px;font-weight:760;letter-spacing:-.035em}nav .right{margin-left:auto;display:flex;gap:8px}a.button,nav button{font-size:13px;padding:9px 12px;border-color:var(--line)}
+main{padding:18px 2vw;display:grid;flex:1;gap:18px;grid-template-columns:minmax(0,1fr) 322px;grid-template-rows:minmax(0,1fr);min-height:0;max-width:1980px;width:100%;margin:auto}
+.viewer,aside{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}.viewer{display:flex;flex-direction:column;min-width:0;box-shadow:0 2px 3px #111d2a05}
+#stage{position:relative;isolation:isolate;min-height:0;flex:1;overflow:hidden;background:radial-gradient(ellipse at 45% 42%,#fbfcfd 1%,#e5ebf0 99%);touch-action:none;cursor:grab;user-select:none}
+#stage:active{cursor:grabbing}#stage:before{content:"";position:absolute;inset:0;background-image:radial-gradient(#35476415 .75px,transparent .9px);background-size:19px 19px;mask-image:linear-gradient(126deg,#000,transparent 29%,transparent 70%,#000)}
+canvas{position:absolute;width:100%;height:100%;top:0;left:0;pointer-events:none}#shadow{z-index:0}#scene{z-index:1}#guide{z-index:2}
+.stagebar{position:absolute;z-index:4;inset:16px 17px auto;display:flex;justify-content:space-between;gap:6px;pointer-events:none}.stagebar *{pointer-events:auto}
+.segment{display:flex;gap:2px;background:#fffffff2;padding:4px;border-radius:11px;box-shadow:0 1px 5px #1b344510;border:1px solid #cfd8e0af}
+.segment button{padding:8px 12px;font-size:12px;min-height:32px;line-height:1.35}.segment button[aria-pressed=true],.primary{background:var(--ink);color:white}
+.stagebar .view button{padding:8px 10px}
+.tools{position:absolute;display:flex;flex-direction:column;gap:6px;bottom:20px;right:19px;z-index:4}.tools button{height:37px;width:37px}.tools button[aria-pressed=true]{color:var(--ink);background:var(--tint);border-color:var(--spot)}
+.floating,.tools button{border:1px solid #d7dfe5;background:#fffffff2;box-shadow:0 1px 5px #2023330c}
+.tools button:hover{background:white;box-shadow:0 1px 8px #20233328}.floating{position:absolute;left:18px;bottom:18px;z-index:4;border-radius:11px;display:flex;align-items:center;justify-content:center;gap:9px;padding:10px 14px;pointer-events:none}
+.control-title{font-weight:780;font-size:13px;line-height:1.2}.dot{height:8px;width:8px;background:var(--accent);border-radius:50%}
+#groundStatus{font-size:12px;font-weight:600;color:var(--muted);border-left:1px solid var(--line);padding-left:10px}
+.transport{padding:17px 21px 16px;border-top:1px solid var(--line)}.scrub{display:flex;gap:13px;align-items:center}.track{flex:1;height:26px;display:flex;align-items:center;position:relative}
+#slider,#fineRange{appearance:none;outline-offset:3px;cursor:pointer;background:linear-gradient(to right,var(--ink) 0 var(--pos,0%),#dfe6eb var(--pos,0%) 100%);height:5px;width:100%;border-radius:12px;margin:0}
+#slider::-webkit-slider-thumb,#fineRange::-webkit-slider-thumb{appearance:none;width:15px;height:15px;background:#fff;border-radius:50%;box-shadow:0 0 0 3px var(--ink) inset,0 1px 4px #0002}
+#marks{position:absolute;inset:0 7px;pointer-events:none}#marks b{position:absolute;width:2px;height:5px;border-radius:4px;top:20px;background:#a6b1bc}#marks .cut{background:#d15729;top:0;width:4px}
+.numeric{font-family:"Cascadia Mono",Consolas,monospace;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.controlbar{display:flex;align-items:center;gap:8px;margin-top:11px}.controlbar button,.controlbar select{font-size:13px;height:36px;min-width:36px;padding:7px}
+.controlbar select{border-color:var(--line);background:white;border-radius:8px}.controlbar .primary{width:41px;height:41px;border-radius:50%}.primary:hover{background:#34475d}
+#keyhint{margin-left:auto;color:var(--muted);font-size:12px}.small{color:var(--muted);font-size:12px;line-height:1.6;word-break:keep-all}
+aside{overflow:auto;padding:22px;scrollbar-width:thin}aside h2{font-size:16px;letter-spacing:-.025em}
+aside section+section{border-top:1px solid var(--line);margin-top:20px;padding-top:18px}
+.topline{display:flex;justify-content:space-between;align-items:center}.tag{font-family:Consolas,monospace;padding:4px 7px;background:#f0f4f7;color:#586775;border-radius:5px;letter-spacing:.015em;font-size:12px}
+#clips{display:grid;gap:5px;margin-top:15px}
+.clip{display:grid;grid-template-columns:37px 1fr auto;min-height:51px;gap:8px;padding:6px 11px 6px 6px;text-align:left;justify-items:start;border:1px solid transparent}
+.clip svg{width:35px;height:35px;padding:4px;background:#f2f4f6;color:#485769;border-radius:9px}.clip>span{font-size:14px;letter-spacing:-.015em}.clip small{font-size:11px;font-weight:500;letter-spacing:0;display:block;color:var(--muted);margin-top:3px}.clip b{font:12px Consolas,monospace;color:var(--muted)}
+.clip[aria-pressed=true]{background:var(--tint);border-color:color-mix(in srgb,var(--spot) 50%,#fff);color:var(--ink)}.clip[aria-pressed=true] svg{background:#fff;color:var(--ink)}
+#events{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 10px}#events button{font-size:12px;border:1px solid var(--line);padding:8px 10px}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.metrics>div{background:#f3f6f8;border-radius:9px;padding:10px;font-size:12px;color:#52616e}.metrics strong{font-family:Consolas,monospace;font-size:18px;display:block;color:var(--ink);margin-top:3px}
+#notice{margin-bottom:8px;font-size:12px;font-weight:bold;color:var(--accent);display:flex;gap:5px;align-items:center}#notice.warn{color:#b24516}#notice button{color:inherit;background:#fff1e6;padding:6px 9px}
+#loading{position:absolute;z-index:5;inset:0;display:grid;place-items:center;font-size:14px;color:#44556a;background:#ecf1f4;padding:36px;text-align:center}
+#loading[hidden]{display:none}#loading span:before{content:"";display:block;margin:0 auto 13px;width:20px;height:20px;border:3px solid #bac6cf;border-top-color:#273b51;border-radius:50%;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-height:765px) and (min-width:821px){nav{height:52px}main{padding-top:10px;padding-bottom:10px}.transport{padding:9px 16px}.controlbar{margin-top:5px}aside{padding:15px}.clip{min-height:41px}aside section+section{margin-top:12px;padding-top:12px}}
+@media(max-width:1060px){#keyhint{display:none}main{grid-template-columns:minmax(0,1fr) 278px;padding:12px;gap:12px}aside{padding:16px}.stagebar .segment button,.stagebar .view button{padding:6px 8px}.stagebar{inset:12px 10px auto}}
+@media(max-width:820px){body{display:block;height:auto}nav{height:58px;padding:0 13px;gap:10px}nav .brand span,nav i,nav .right span{display:none}main{display:flex;flex-direction:column;padding:9px;gap:10px}
+.viewer{height:min(80svh,794px);min-height:500px;border-radius:13px}.transport{padding:8px 13px}.controlbar{gap:5px;margin-top:5px}.stagebar{inset:9px 8px auto;justify-content:space-between}.stagebar .segment button,.stagebar .view button{padding:5px 6px;font-size:11px;min-height:26px}.segment{padding:3px;gap:0}
+.floating{bottom:10px;left:10px;padding:8px 10px}.tools{gap:5px;right:9px;bottom:10px}.tools button{width:32px;height:32px}
+#clips{grid-template-columns:1fr 1fr;margin-top:9px}.clip{min-height:46px;grid-template-columns:30px 1fr auto;padding:4px;gap:6px}.clip>span{font-size:13px}.clip svg{width:30px;height:30px}.clip b{font-size:11px}aside{overflow:visible}.clip small{font-size:10px}aside section+section{margin-top:15px;padding-top:14px}.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}.metrics strong{font-size:15px}.metrics>div{padding:8px}}
+@media(max-width:435px){.clip b{display:none}.metrics{grid-template-columns:1fr 1fr}.controlbar .numeric{margin-left:auto}.stagebar .segment button,.stagebar .view button{padding:4px 5px}.stagebar .view button{font-size:10.8px}.controlbar{gap:1px}.controlbar select{padding:6px}#time{font-size:11px}.floating{gap:5px}.floating #groundStatus{font-size:11px;padding-left:6px}}
+@media(max-width:360px){.stagebar{flex-wrap:wrap}.stagebar .view button{padding:4px}.controlbar .numeric{font-size:10px}#time{display:none}}
+#axisBox{font-size:13px;margin:9px 0 0;border:1px solid #dce4e8;border-radius:9px;padding:10px 11px}
+#axisBox summary{cursor:pointer;font-weight:700}#axisBox label{display:block;margin:10px 0 4px}
+#axis,#yogaChoice{width:100%;display:block;font-size:13px;padding:9px 6px;border:1px solid #cdd9e0;min-width:0;background:white;margin:5px 0 8px}
+.axis-range{display:flex;align-items:center;gap:11px}.axis-range input{flex:1;min-width:0;accent-color:#087765}
+#angles{display:flex;gap:3px;flex-wrap:wrap;margin:10px 0}
+#angles button,#backclip,#showGuide,#rangeLoop{padding:5px 7px;border:1px solid #d9e4e5;font-size:12px}
+#angles button[aria-pressed=true],#showGuide[aria-pressed=true],#rangeLoop[aria-pressed=true]{background:#183249;color:#fff}
+#chapter{background:#edf7f6;border-radius:10px;margin-top:12px;padding:9px 10px;font-size:13px;color:#123f42}
+#chapter[hidden]{display:none}.chapter-heading{display:flex;justify-content:space-between;align-items:center;gap:4px}
+#chapter label{font-weight:680;margin-right:auto}#showGuide,#rangeLoop{background:white}
+#axisBox[open]{background:#f7f9fa}.axis-range b{min-width:43px;text-align:right}
+#clipTitle{max-width:230px;overflow:hidden;text-overflow:ellipsis}
+button:disabled,select:disabled,input:disabled{opacity:.45;cursor:default}
+@media(max-width:470px){#clipTitle{max-width:120px}}
+
+#focusFace,#seeFaceSheet{border:1px solid #c2e3dc;color:#08685e;background:#e9f8f4;width:100%;min-height:34px;margin:10px 0 0;font-size:13px}
+#focusFace[hidden],.finepanel,.finechoices,.fine #focusFace,.fine .transport,.fine aside>section:not(.finechoices),.fine #portrait,.fine #orbit,.fine #bones,.fine [data-angle="180"]{display:none}
+.fine .finechoices,.fine .finepanel{display:block}
+.finepanel{padding:14px 18px;border-top:1px solid var(--line)}
+.fineActions,.facePoses{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.facePoses{margin:16px 0 24px}
+.faceAngles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
+.finechoices button,.finepanel button,.finepanel select{font-size:13px;padding:8px 10px;border:1px solid #dbe3e7}
+.finechoices button[aria-pressed=true],.finepanel .primary{background:var(--ink);color:#fff}
+.finepanel .primary[aria-pressed=true]{background:#117565}
+.facePoses button{flex:1}
+.fineActions{margin-top:9px}
+.fine #exitFine{margin-left:auto}
+#fineRead{color:#096e61;min-width:64px;text-align:right;font-size:16px;font-weight:700}
+.finechoices h3{font-size:13px;margin:14px 0 9px}
+.finechoices p{font-size:13px;line-height:1.65;color:#586578;word-break:keep-all;margin:16px 0}
+@media(max-width:820px){
+ .fine .viewer{min-height:492px;height:min(72svh,760px)}
+ .finepanel{padding:10px 9px}
+ .finepanel .scrub{gap:4px}
+ .fineActions{gap:4px}
+ .finepanel button,.finepanel select{padding:8px 6px;font-size:12px}
+ .finechoices p{margin:8px 0}
+ .facePoses{margin:10px 0}
+ #fineRead{font-size:14px;min-width:54px}
+ .fineActions>*{flex:1 1 auto}
+}
+
+#edition{display:inline-block;font:12px Consolas,monospace;color:#47657b;border-left:1px solid #d7e0e6;padding-left:12px;margin-left:12px}
+#events .eyeEvent{background:#ecf8f5;border-color:#c2e8df;color:#11594f}
+#marks .blink{background:#087e69;top:1px;height:4px;width:3px}
+@media(max-width:940px){#edition{display:none}}
+
+.finechoices .facePoses{margin:10px 0 6px}
+.finechoices h3{margin:12px 0 7px}
+.finechoices .selectRow{display:flex;gap:6px;margin:6px 0;align-items:stretch}
+.finechoices .selectRow select{padding:7px 6px;border:1px solid #cedbe3;flex:1;min-width:64px;background:#fff;font-size:13px}
+.selectRow button{flex:1}
+#facesPanel,#curvesPanel{border-top:1px solid #e2e9ec;margin-top:12px;padding-top:2px}
+#prevPose,#nextPose{flex:0 0 40px}
+#poseSelect,#faceZone{color:#1b4056}
+#showLine,#checkRim{color:#10675c;border-color:#b1d9cf;background:#f2fbf7}
+#showLine[aria-pressed=true]{background:#09685f;color:#fff}
+#checkRim{width:100%}
+#facesPanel h3{margin:8px 0}
+#curvesPanel p,.finechoices .fineNote{font-size:12px;margin:8px 0 4px;line-height:1.55}
+#poseMissing{color:#845023;margin:7px 0;font-size:12px}
+.fine #seeFaceSheet{font-size:13px;margin-top:8px}
+@media(max-width:820px){
+ .fine .finechoices{grid-column:1/-1}
+ .fine #curvesPanel{margin-top:10px}
+ .fine .viewer{position:relative}
+}
+@media(min-height:701px) and (max-width:820px){
+ .fine main{height:calc(100svh - 58px);display:grid;grid-template-columns:100%;grid-template-rows:minmax(0,1.55fr) minmax(0,1fr)}
+ .fine .viewer{min-height:0;height:auto}
+ .fine aside{overflow:auto}
+ .fine aside .finechoices{padding-bottom:3px}
+}
+.fine button[aria-pressed=true]{transition:none}
+.fine .finechoices [hidden]{display:none}
+#poseSelect{font-weight:700}
+@media(max-width:380px){
+ .fine #poseCycle{font-size:12px}
+ .fine .fineActions select{width:75px;padding:6px 3px}
+}
+@media(max-height:700px)and (max-width:820px){
+ .fine .viewer{position:relative}
+}
+button#projectionBtn{background:#eaf5f1;border:1px solid #9bd2c7;color:#0a6657;padding:4px 9px;font-weight:650}#projectionBtn[aria-pressed=true]{background:#0a6657;color:white}#outfit .segment{display:flex;width:100%;margin-top:10px}#outfit button{flex:1;padding:8px 5px;font-size:12px}#outfit p{margin:10px 0 0;line-height:1.6}body.fine #outfit{display:none}
+</style>
+</head>
+<body>
+<nav>
+  <div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#172638"/><path d="m18 6 11 6v12l-11 6-11-6V12zm0 0v11M7 12l11 6 11-6M18 18v12" stroke="#fff" fill="none" stroke-width="1.6"/><circle cx="18" cy="18" r="3.5" fill="var(--spot)"/></svg><span>D3D STUDIO</span></div>
+  <i></i><h1>%%NAME%% <span style="color:#647482;font-weight:500;font-size:14px"> · 동작 검사</span><small id="edition"></small></h1>
+  <div class="right"><a class="button" href="%%EYES%%" title="시선과 표정 검사" aria-label="시선과 표정 검사"><svg viewBox="0 0 24 24"><path d="M2 12Q12 -2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3.3"/></svg><span>시선·표정</span></a>
+  <a href="%%BACK%%" class="button" title="모델 홈" aria-label="모델 홈"><svg viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v10h-6v-7H9v7H3z"/></svg><span>모델 홈</span></a></div>
+</nav>
+<main>
+<section class="viewer" aria-label="3D 동작 뷰어">
+<div id="stage">
+<canvas id="shadow"></canvas><canvas id="scene" aria-label="관절과 의상 변형을 포함한 실제 3차원 모델"></canvas><canvas id="guide"></canvas>
+<div class="stagebar">
+<div class="segment" id="layers" aria-label="표시"><button data-mode="worn">착장</button><button data-mode="base">소체</button><button data-mode="both">나란히</button></div>
+<div class="segment view" aria-label="카메라">
+<button data-angle="0">정면</button><button data-angle="45">45°</button><button data-angle="90">좌측</button><button data-angle="-90">우측</button><button data-angle="180">뒤</button>
+</div></div>
+<div class="tools">
+<button id="orbit" title="360° 회전 (O)" aria-pressed="false" aria-label="360도 회전"><svg viewBox="0 0 24 24"><path d="M15 17c4-.5 7-2.3 7-5s-4.5-5-10-5S2 9.4 2 12s4 5 10 5l-3-3m3 3-3 3M12 3v10"/></svg></button>
+<button id="portrait" title="얼굴 확대 (F)" aria-pressed="false" aria-label="얼굴 확대"><svg viewBox="0 0 24 24"><path d="M7 3H3v4M17 3h4v4M7 21H3v-4m14 4h4v-4"/><circle cx="12" cy="10" r="4"/><path d="M6 18q6-7 12 0"/></svg></button>
+<button id="bones" title="관절선 표시 (B)" aria-label="관절선 표시" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="4" r="2"/><path d="M12 6v8m-8-5h16M8 21l4-7 4 7"/><circle cx="12" cy="14" r="1.8"/></svg></button>
+<button id="clay" title="단색으로 보기" aria-label="단색으로 보기" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.8"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button>
+<button id="plus" title="확대" aria-label="확대"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+<button id="minus" title="축소" aria-label="축소"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+<button id="reset" title="구도 초기화 (R)" aria-label="구도 초기화"><svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/><circle cx="12" cy="12" r="2"/></svg></button>
+</div>
+<div class="floating"><span class="dot"></span><span class="control-title" id="clipTitle">걷기</span><span id="groundStatus">준비 중</span></div>
+<div id="loading"><span>3D 모델을 불러오고 있습니다</span></div>
+</div>
+<div class="finepanel">
+  <div class="scrub">
+    <button id="fineLeft" aria-label="얼굴 왼쪽으로 0.5도">−0.5°</button>
+    <div class="track"><input type="range" id="fineRange" min="-90" max="90" step=".5" value="39" aria-label="얼굴 수평 각도"></div>
+    <button id="fineRight" aria-label="얼굴 오른쪽으로 0.5도">+0.5°</button><output id="fineRead" class="numeric" for="fineRange"></output>
+  </div>
+  <div class="fineActions">
+    <button id="sweep" class="primary" aria-pressed="false">왕복 재생</button>
+    <select id="fineBounds" aria-label="왕복 각도">
+      <option value="left">30° ~ 60°</option><option value="right">−60° ~ −30°</option>
+      <option value="both">−60° ~ 60°</option><option value="wide">−90° ~ 90°</option>
+    </select>
+    <select id="fineRate" aria-label="회전 속도"><option value="2">초당 2°</option><option value="5" selected>초당 5°</option><option value="10">초당 10°</option></select>
+    <button id="exitFine">동작으로</button>
+  </div>
+</div>
+<div class="transport">
+<div class="scrub"><div class="track"><input id="slider" type="range" min="1" max="29" value="1" step="1" aria-label="동작 프레임"><div id="marks"></div></div><b class="numeric" id="frame">01 / 29</b></div>
+<div class="controlbar">
+<button id="play" class="primary" title="재생 (Space)" aria-label="재생"></button>
+<button id="prev" title="이전 프레임 (←)" aria-label="이전 프레임"><svg viewBox="0 0 24 24"><path d="M6 5v14m13-13-9 6 9 6z" fill="currentColor"/></svg></button>
+<button id="next" title="다음 프레임 (→)" aria-label="다음 프레임"><svg viewBox="0 0 24 24"><path d="M18 5v14M5 6l9 6-9 6z" fill="currentColor"/></svg></button>
+<select id="speed" aria-label="재생 속도"><option value=".125">⅛ 배속</option><option value=".25">¼ 배속</option><option value=".5">½ 배속</option><option value="1" selected>1 배속</option><option value="1.5">1.5 배속</option></select>
+<span id="time" class="numeric"></span>
+<span id="keyhint">드래그 회전 · 휠 확대 · Shift + 드래그 이동</span>
+</div></div>
+</section>
+<aside>
+<div id="tabs" class="segment" aria-label="전신과 손 시험" hidden><button id="bodyTab">전신</button><button id="handTab">손가락</button><button id="gripTab">파지</button></div>
+<section id="handPanel">
+  <div class="topline"><h2 id="kind">GLB 저장 동작</h2><span class="tag">화면 시범</span></div>
+  <div id="sides" class="segment" hidden><button data-hand="l">왼손</button><button data-hand="r">오른손</button></div>
+  <div id="gestures" hidden></div>
+  <div id="props" hidden><button id="objectToggle">물체 숨김</button></div>
+  <p id="contact" hidden></p><p id="note" class="small"></p>
+  <p class="small">실제 인계본의 손을 이 화면에서만 구동합니다. 전신을 누르면 직전의 저장 동작으로 돌아갑니다.</p>
+</section>
+<section class="finechoices">
+  <div class="topline"><h2>얼굴 정밀 회전</h2><span class="tag">직교 · 0.5°</span></div>
+  <div class="facePoses"><button data-face-pose="neutral">중립</button><button data-face-pose="smile">미소</button><button data-face-pose="open">입 벌림</button></div>
+  <div id="facesPanel">
+    <div class="topline"><h3>표정</h3><span id="poseNumber" class="tag"></span></div>
+    <div class="selectRow">
+      <button id="prevPose" aria-label="이전 표정">←</button>
+      <select id="poseSelect" aria-label="안면 검사 표정"></select>
+      <button id="nextPose" aria-label="다음 표정">→</button>
+    </div>
+    <div class="selectRow">
+      <button id="poseCycle" aria-pressed="false">표정 순회</button>
+      <button id="neutralHold">중립 복귀</button>
+    </div>
+    <p id="poseMissing" hidden></p>
+  </div>
+  <h3>가로 각도</h3>
+  <div class="faceAngles">
+     <button data-face-angle="0">정면</button><button data-face-angle="34">34°</button><button data-face-angle="39">39°</button>
+     <button data-face-angle="45">45°</button><button data-face-angle="52.5">52.5°</button><button data-face-angle="60">60°</button>
+     <button data-face-angle="-34">−34°</button><button data-face-angle="-39">−39°</button><button data-face-angle="-45">−45°</button>
+  </div>
+  <div id="curvesPanel">
+    <h3>부위별 재확인</h3>
+    <div class="selectRow">
+      <select id="faceZone" aria-label="안면 검사 부위"></select>
+      <button id="showLine" aria-pressed="false">단면 보기</button>
+    </div>
+    <div class="selectRow">
+      <button id="detailLow" title="음의 각도에서 굴곡이 큰 지점"></button>
+      <button id="detailHigh" title="양의 각도에서 굴곡이 큰 지점"></button>
+      <button id="otherSide">반대편</button>
+    </div>
+    <button id="checkRim" title="같은 쪽의 별도 윤곽 단차 위치"></button>
+    <p id="peakNote"></p>
+  </div>
+  <p class="fineNote">← → 0.5° 이동　·　[ ] 표정 변경<br>세로 기울기　<b id="facePitch" class="numeric">0°</b></p>
+  <a id="seeFaceSheet" class="button" href="Start.html#cheek">표정과 단면 비교 ↗</a>
+</section>
+<section><div class="topline"><h2>동작 선택</h2><span class="tag">직교 · 24 FPS</span></div><button id="focusFace" hidden>얼굴 정밀 회전　0.5°</button><div id="clips"></div>
+<div id="chapter" hidden><div class="chapter-heading"><label for="yogaChoice">요가 구간</label><button id="showGuide" aria-pressed="true" title="동작에 맞춰 측면과 정면을 전환합니다">자동 구도</button><button id="rangeLoop" aria-pressed="false">구간 반복</button></div><select id="yogaChoice"></select><div class="small" id="yogaFrame"></div></div>
+<details id="axisBox"><summary>관절별 단독 회전</summary>
+<label for="axis">본과 회전축</label>
+<select id="axis" aria-label="본과 회전축"></select>
+<div class="axis-range"><input id="degrees" type="range" min="-1" max="1" step=".25" value="0" aria-label="단독 관절 각도"><b class="numeric" id="degree">0°</b></div>
+<div id="angles"></div><button id="backclip">동작으로 복귀</button>
+<p class="small">등록된 휴식축과 가동 범위입니다. 주관절만 돌려 보고, 실제 클립에서는 피부와 연동되는 보조 본과 비교하세요.</p>
+</details></section>
+<section id="outfit" hidden><h2>신발과 소체</h2>
+<div class="segment" aria-label="착장 전환"><button data-mode="worn">착장</button><button data-mode="off">신발 해제</button><button data-mode="body">소체 복원</button></div>
+<p class="small" id="outfitNote"></p></section>
+<section><h2>관찰 지점</h2><div id="events"></div><p id="hint" class="small"></p></section>
+<section><div class="topline"><h2>현재 자세</h2><span class="tag" id="stamp">GLB</span></div>
+<div class="metrics">
+<div>왼발 높이<strong id="footL"></strong></div><div>오른발 높이<strong id="footR"></strong></div>
+<div>왼쪽 무릎<strong id="legL"></strong></div><div>오른쪽 무릎<strong id="legR"></strong></div>
+</div>
+<div id="notice"></div>
+<p class="small" id="scope">발 높이와 접지는 착장 밑창 기준입니다. 소체는 신발을 가려도 같은 높이에 있습니다. 교차는 양쪽 다리, 하의와 하체·아래팔에서 검사한 삼각형 기준입니다. 부속과 장식은 직접 확인하세요.</p>
+</section>
+</aside>
+</main>
+<style>
+#handPanel,.hands aside>section:not(#handPanel),.hands #marks,.fine #tabs,[hidden]{display:none!important}
+.hands #handPanel{display:block!important}
+#tabs{margin-bottom:12px;width:100%}
+#tabs button,#sides button{flex:1;font-weight:700;padding:8px}
+#handPanel{font-size:14px;line-height:1.65}
+#handPanel #sides{margin-top:14px;width:100%}
+#gestures{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:15px 0}
+#gestures button,#objectToggle{padding:10px 6px;border:1px solid var(--line);border-radius:9px}
+#gestures button[aria-pressed=true]{background:#116d63;border-color:#116d63;color:white}
+#contact{padding:12px;border-radius:10px;color:#076256;background:#e7f5ef}
+</style>
+<script type="text/plain" id="hands">%%HANDS%%</script>
+<script type="application/json" id="settings">%%META%%</script>
+<script type="application/octet-stream" id="source">%%BYTES%%</script>
+<script>
+%%ENGINE%%
+</script></body></html>

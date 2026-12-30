@@ -12,6 +12,7 @@ from mathutils.kdtree import KDTree
 
 from scripts.base import ROOT, digest, need, read, safe, sha, write
 from scripts.model_pipeline.joint_probe import Probe, signed_twist
+from scripts.validation.functional import ClipSlots
 from scripts.deform.contract import scenarios, validate
 from scripts.deform.metrics import Area, assess_pair, neighborhood
 
@@ -43,7 +44,7 @@ def match(source, actual, tolerance):
     return np.array(result), np.asarray(split, dtype=int).reshape(-1, 2)
 
 
-class LocalProbe(Probe):
+class LocalProbe(ClipSlots,Probe):
     # 기존 Probe에서 자세 초기화, 월드 기준 회전, 모프 클립과 별칭 처리를 공유한다.
     def setup_camera(self):
         pass

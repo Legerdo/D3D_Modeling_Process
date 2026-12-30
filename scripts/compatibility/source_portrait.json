@@ -1,0 +1,7 @@
+{
+  "scripts/reference/inputs.py": {"previous":"1f27994756f440735130a0264ba0871f56985ffe13002d6e67e78a69ac50e597","current":"1b8426fa576d7d6dadf0811debff500afa863176036492f4fd96be6977179f81"},
+  "scripts/presentation.py": {"previous":"e000349d5527d1d3e52a212a26f2b511bd5b0c6cf97ca346778ba230b8765cf0","current":"b5b2885bc71c77900618fad3eeaf5244daeff49a87abae590697f59abba015c7"},
+  "scripts/outputs.py": {"previous":"13f83dd31d1adbbe8e899b4068442a466fb5330289996ee77b67f1b28f4db699","current":"1ab091e57840cc60aa256c42624711abafba242fdb389ea408d9911fd555865b"},
+  "scripts/form/provenance.py": {"previous":"1a847331710689748323ca7dffccb11970487dfea5ec82b557b41ba4f0f56d65","current":"13f47036446334dc09f2077f3bd9ebce253c6f18859f82e4a580c7395a911bc2"},
+  "scripts/candidates/registry.py": {"previous":"88c48657bbb837a82756a5d6728b91b9a7a86c567ad2d52b6a9c48068f35fe70","current":"919031398108443468b7e69de7ef6ea66ede89b5fb86afbd7c5065222e3c4ff5"}
+}

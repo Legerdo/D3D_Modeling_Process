@@ -25,6 +25,9 @@ def questions(result):
     if result.get("face"):
         rows["face"] = ("양쪽 45°·60°와 측면의 먼 눈, 입꼬리에서 볼과 턱·목으로 이어지는 면은 어떻습니까?"
                         if "form" in result else "양 사선·양 측면의 눈과 입, 턱·뒷목·옷깃이 어떻게 이어집니까?")
+    if result.get("gaze"):
+        rows["gaze"] = ("시선과 관찰 방향을 따로 바꿔 보세요. 코와 귀 쪽 가림, 위아래 추종, "
+                        "끝각에서 감았을 때의 틈·관통과 중립 복귀는 어떻습니까?")
     if result.get("expressions"):
         rows["expression"] = "미소·개구 등 실제 제공된 표정의 중간과 끝, 복귀에서 달라지는 부분은 무엇입니까?"
     if result.get("target_viewer"):
@@ -139,7 +142,12 @@ def figure(url, title, extra=""):
 def caption(shot, wardrobe):
     labels = {"base": "가림 해제" if shot.get("visibility_only") else "중립 소체",
               "body": "소체 전환", "worn": "착장" if wardrobe else "전체"}
-    title = labels[shot["state"]] + " · " + str(shot["yaw"]) + "°"
+    camera = (f'원근 보조 · {shot["distance_m"]:.3f} m · 세로 {shot["vfov"]:.1f}°'
+              if shot.get("distance_m") is not None else '직교')
+    title = camera + " · " + labels[shot["state"]] + " · " + str(shot["yaw"]) + "°"
+    if shot["category"] == "gaze":
+        x, y, w = shot["gaze"]
+        return f"{title} · 시선 가로 {x:g}° 세로 {y:g}° · 감기 {w:.0%}"
     if shot["category"] == "face":
         return title + " · 얼굴과 목"
     if shot["category"] == "orbit":
@@ -177,8 +185,8 @@ def caption(shot, wardrobe):
             title += " " + part[1] + "%"
     if "animation" in shot:
         title += f" · 동작 {shot['animation'] + 1} · {shot['seconds']:.3f}초"
-    if shot["category"] == "extra":
-        title += " · " + ("원근" if shot["distance_m"] else "고도 " + str(shot["elevation"]) + "°")
+    if shot["category"] == "extra" and shot.get("distance_m") is None:
+        title += " · 고도 " + str(shot["elevation"]) + "°"
     if code == "mipmap_far":
         title += " · 원거리"
     return title + " · " + channel
@@ -197,6 +205,7 @@ def board(d, job, plan, lock=None):
         "<p>45° 사선에서 시작합니다. 방향 버튼과 좌우 방향키로 "
         + subject
         + " 돌려보세요. 사진을 누르면 원본을 엽니다.</p>"
+        "<p>조형은 직교 회전에서 대조하세요. 원근 보조 사진은 시선과 가림을 볼 때 씁니다. 원화 비교에는 등록한 카메라를 사용합니다.</p>"
     )
     shots = info["shots"]
 
@@ -241,6 +250,10 @@ def board(d, job, plan, lock=None):
                 + "</div></details>"
             )
 
+    if "gaze" in result:
+        body.append('<p><a href="appearance/gaze.html">3D 시선·표정 조작 열기</a> · 카메라와 시선을 각각 조작합니다.</p>')
+        group("시선과 눈꺼풀 · 양안, 좌우 사선과 측면",
+              [render(s) for s in shots if s["category"] == "gaze"], opened=True)
     for code, title in [
         ("oral", "입선과 받침 · 같은 구도에서 구강과 받침을 차례로 가린 대조"),
         ("holdout", "선발에 쓰지 않은 별도 시점과 동작"),
@@ -504,6 +517,13 @@ def report(out, summary):
         table(["검사", "상태", "내용"], [[x["topic"], x["status"], x["reason"]] for x in summary["flags"]]),
         "</section>",
     ]
+    if "gaze" in summary:
+        g = summary["gaze"]
+        t.append('<h2>안구 가동</h2><p><a href="gaze.html">조작 화면</a> · '
+                 '<a href="gaze.json">수치 원본</a> · ' + str(g["samples"]) + '자세</p>')
+        t.append(table(["눈", "검사 형태", "안구 반지름 범위 mm", "상향 추종 mm", "하향 추종 mm", "테두리 탐색 최댓값 mm", "당시 시선·감기"],
+                       [[side, data["shape"], data["radius_mm"], data["up_mm"], data["down_mm"], data["rim_peak_mm"], data["rim_pose"]]
+                        for side, data in g["eyes"].items()]))
     t.extend(tables(out))
     if "form" in summary:
         form = summary["form"]

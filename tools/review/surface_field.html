@@ -1,0 +1,78 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>전신 표면 검토</title><style>
+:root{background:#f6f7f7;color:#1b2b3a;font:16px/1.6 "Segoe UI","Malgun Gothic",sans-serif}
+*{box-sizing:border-box}body{margin:0}main{width:min(94%,1536px);margin:1.6rem auto 3.2rem}
+header,nav,.bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.7rem}
+header{border-top:6px solid #087263;padding-top:1.1rem}header b{letter-spacing:.12em;font-size:13px;color:#087263}
+h1{font-size:clamp(27px,3vw,40px);margin:.6em 0 .16em;letter-spacing:-.05em}h2{font-size:17px;margin:4px 0 8px}
+a{color:#085e57;font-weight:bold;text-underline-offset:4px}nav{gap:1.2rem}p,footer{color:#495d72;margin:4px 0 18px;word-break:keep-all}
+#tabs{display:flex;gap:6px;flex-wrap:wrap}button{background:white;border:1px solid #ced8df;border-radius:7px;cursor:pointer;font:inherit;font-weight:600;font-size:15px;padding:9px 16px;color:inherit}
+button[aria-pressed=true]{background:#096658;color:white;border-color:#096658}
+input{accent-color:#086658}section{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}article{min-width:0}
+canvas{width:100%;display:block;background:#1b2330;cursor:crosshair;touch-action:none;border-radius:9px}
+#reading{margin:16px 0 10px;min-height:4rem;border-bottom:1px solid #c5d1d8;padding-bottom:12px;font-variant-numeric:tabular-nums}footer{font-size:14px}
+@media(max-width:760px){section{grid-template-columns:1fr}button{padding:7px 11px}canvas{max-width:560px}#reading{position:sticky;bottom:0;background:white;padding:9px;border-radius:8px}}
+</style></head>
+<body><main>
+<header><b>D3D　/　SURFACE STUDY</b><nav><a href="../Start.html">← 검토 홈</a><a href="../Showroom.html">전신 3D</a></nav></header>
+<h1>같은 위치에서 보는 색과 깊이</h1>
+<p id="description"></p>
+<div class="bar"><div id="tabs"></div><label><input type="checkbox" id="contour" checked> 5 mm 등고선</label></div>
+<section><article><h2>정점색</h2><canvas></canvas></article><article><h2>카메라 기준 법선</h2><canvas></canvas></article>
+<article><h2>표면 깊이</h2><canvas></canvas></article></section>
+<div id="reading"></div><div class="bar"><a id="raw">원본 깊이 16비트 PNG ↓</a><span id="status"></span></div>
+<footer><p>세 화면을 가리키거나 터치하면 같은 픽셀을 표시합니다. 깊이는 중심을 지나는 기준면에서 카메라 쪽이 양수입니다. 밝은 색일수록 가깝습니다. 어두운 바깥은 배경입니다.</p>
+<p>인계본의 실제 삼각형과 모프를 표본으로 사용했습니다. 조명과 그림자를 뺀 정점색이며 겉옷·머리카락·외곽선을 걷었습니다. 이 사진은 재질 렌더링이나 보이지 않는 내부의 두께를 나타내지 않습니다.</p><code id="meta"></code></footer>
+</main>
+<script>
+const data=%%FIELDS%%;
+const el=k=>document.getElementById(k),panels=[...document.querySelectorAll("canvas")];
+let current,heights,frames=[],index=0,version=0;
+const buttons=data.sheets.map((s,i)=>{const b=document.createElement("button");b.textContent=s.title;b.onclick=()=>select(i);el("tabs").append(b);return b});
+async function select(i){
+ index=i;const code=++version,s=data.sheets[i],n=s.size;
+ const images=await Promise.all([s.colors,s.normal].map(async src=>{
+   const im=new Image();im.src="data:image/png;base64,"+src;await im.decode();return im}));
+ if(code!==version)return;
+ current=s;buttons.forEach((b,k)=>b.setAttribute("aria-pressed",i===k));
+ heights=new Uint16Array(Uint8Array.from(atob(s.values),c=>c.charCodeAt(0)).buffer);
+ const result=new ImageData(n,n);let min=65535,max=1;
+ for(const v of heights)if(v){min=Math.min(min,v);max=Math.max(max,v)}
+ const line=el("contour").checked;
+ const step=k=>Math.floor((k-32768)*s.pitch/5);
+ heights.forEach((v,j)=>{
+   if(!v)return;
+   let u=(v-min)/Math.max(max-min,1);
+   const pencil=line&&((heights[j-1]&&step(v)!==step(heights[j-1]))||(heights[j-n]&&step(v)!==step(heights[j-n])));
+   result.data.set([23+199*u,61+176*u,87+103*u+29*Math.sin(Math.PI*u),255],j*4);
+   if(pencil)for(let k=0;k<3;k++)result.data[j*4+k]*=.68;
+ });
+ frames=panels.map((p,j)=>{p.width=p.height=n;let c=p.getContext("2d");if(j===2)return result;c.drawImage(images[j],0,0);return c.getImageData(0,0,n,n)});
+ el("description").textContent=s.description;
+ el("raw").href="data:image/png;base64,"+s.z16;el("raw").download="depth_"+(i+1)+".png";
+ el("status").textContent="수평 "+s.yaw+"°　/　시야 "+(s.span_m*1000).toFixed(1)+" mm　/　1단계 "+s.pitch+" mm";
+ el("meta").textContent="GLB "+data.asset.slice(0,12)+"　·　(저장값 − 32,768) × "+s.pitch+" mm　·　배경 0";
+ draw();
+}
+function draw(x=-1,y=-1){
+ const n=current.size;
+ for(const [i,p] of panels.entries()){
+   const c=p.getContext("2d");c.putImageData(frames[i],0,0);
+   if(x<0)continue;
+   for(const [w,color]of [[3,"#092233"],[1,"#fff"]]){
+     c.strokeStyle=color;c.lineWidth=w;c.beginPath();c.moveTo(x+.5,0);c.lineTo(x+.5,n);c.moveTo(0,y+.5);c.lineTo(n,y+.5);c.stroke()
+   }
+ }
+ const j=y*n+x,v=heights[j];
+ el("reading").textContent=x<0?"위치를 가리키면 깊이와 법선 방향을 함께 표시합니다.":v?
+ "픽셀 ("+x+", "+y+")　　깊이 "+((v-32768)*current.pitch).toFixed(2)+" mm　　법선 ["+
+ [...frames[1].data.subarray(4*j,4*j+3)].map(a=>(a/127.5-1).toFixed(2)).join(", ")+"]":"배경";
+}
+for(const p of panels){
+ const mark=e=>{if(!current)return;const b=p.getBoundingClientRect();
+  const fit=u=>Math.max(0,Math.min(current.size-1,Math.floor(u*current.size)));
+  draw(fit((e.clientX-b.left)/b.width),fit((e.clientY-b.top)/b.height))};
+ p.onpointermove=p.onpointerdown=mark;p.onpointerleave=()=>{if(current)draw()}
+}
+el("contour").onchange=()=>select(index);select(0);
+</script></body></html>

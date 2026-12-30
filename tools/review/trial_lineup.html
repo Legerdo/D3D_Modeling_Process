@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>가동 전신 · 독립 검토</title>
+<style>
+:root{--ink:#142e3e;--mint:#097464;--line:#d6dfe3;--slate:#4f6876;font-family:"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;color:var(--ink);font-size:15px;line-height:1.65}
+*{box-sizing:border-box}body{margin:0;background:#eef2f4;word-break:keep-all}header{background:#142e3e;color:#fff}
+main,header>div{width:min(96%,1630px);margin:auto;padding:22px}
+header>div{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header p{font-size:14px;color:#cee5ea;margin:0}small{font-size:13px;color:var(--slate)}
+h1,h2,h3{line-height:1.35;margin:0;letter-spacing:-.045em}h1{font-size:clamp(1.5rem,3vw,2.2rem);margin:5px 0}
+h2{font-size:1.38rem}h3{font-size:16px}header strong{font:600 13px Consolas,monospace;color:#91e0cf;letter-spacing:.08em}header output{background:#244a57;border-radius:12px;padding:13px 18px;font-weight:650}
+a{color:#00695d;text-underline-offset:3px}button,select,.link{line-height:1.45;text-decoration:none;font-family:inherit;font-size:14px;font-weight:650;color:var(--ink);background:#fff;border:1px solid #c3d1d6;border-radius:7px;padding:8px 12px;cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #db8828;outline-offset:2px}
+button[aria-pressed=true],button.primary,.link.primary{background:var(--mint);border-color:var(--mint);color:white}
+button:hover,.link:hover{border-color:#005a50}
+.controls,section{background:white;border-radius:14px;border:1px solid var(--line);padding:16px;margin-bottom:16px}
+.line{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px}
+[hidden]{display:none!important}
+#seek{flex:1;min-width:120px;accent-color:var(--mint)}output{font-variant-numeric:tabular-nums}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(305px,100%),1fr));gap:13px;margin-bottom:21px}
+article{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.caption{padding:11px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.caption code{color:var(--slate);font-size:12px}
+.media{aspect-ratio:1.2;background:#19232f;display:grid;grid-template: minmax(0,1fr)/minmax(0,1fr);place-items:center;font-size:13px;color:white}
+.media img,.media video{width:100%;height:100%;max-height:100%;min-height:0;min-width:0;object-fit:contain;display:block}
+.media video{background:#13202f}
+body[data-mode=worn] .media{aspect-ratio:.92}
+body[data-mode=film] #cards{grid-template-columns:repeat(auto-fit,minmax(min(480px,100%),1fr))}
+body[data-mode=film] .media{aspect-ratio:16/9}
+article .line{padding:11px;gap:6px}article .link{padding:6px 9px;font-size:13px}
+article .line a:first-child{background:#0a7264;border-color:#0a7264;color:#fff}
+article details{margin:auto 12px 11px;font-size:13px;color:var(--slate)}summary{cursor:pointer}details code{display:block;word-break:break-all}
+section p{margin:.6rem 0;color:var(--slate);font-size:14px}.table{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+th,td{padding:11px 10px;border-bottom:1px solid var(--line)}th{background:#edf4f6}
+td:first-child,th:first-child{text-align:left}td:first-child{font-weight:650}
+#stamp{display:block;margin:18px 0}#notice{color:#8e4c20}
+@media(min-width:1160px){#cards:has(article:nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr))}#cards:has(article:only-child){width:min(100%,750px);margin-inline:auto}.controls{position:sticky;top:0;z-index:3}}
+@media(max-width:950px){main,header>div{padding:12px 5px}#cards{grid-template-columns:repeat(2,minmax(0,1fr))}.caption code{display:none}.caption{padding:10px}.link,button,select{font-size:13px;padding:7px 9px}article .line{padding:8px}article .link{font-size:12px;padding:6px}.controls{padding:10px}}
+@media(max-width:550px){header output{font-size:12px}h3{font-size:14px}#cards{gap:7px}.media{aspect-ratio:1}article details{margin:6px 9px 12px}.caption{min-height:56px}#status{max-width:100%}.line{gap:5px}}
+</style>
+</head>
+<body>
+<header><div><div><strong>D3D　/　DELIVERY REVIEW</strong><h1>가동 전신 · 인계 후보 대조</h1>
+<p>같은 구도의 인계 사진과 실제 동작을 선택해 보세요. 기존 모델 홈은 그대로 유지합니다.</p></div><output id="status"></output></div></header>
+<main>
+<div class="controls"><div class="line" id="modes"></div><div class="line" id="angles"></div>
+<div class="line" id="film" hidden>
+<button id="play" class="primary">함께 재생</button>
+<select id="chapters" aria-label="영상 구간"></select><button id="back">−1f</button><input aria-label="영상 시점" type="range" min="0" max="959" step="1" value="0" id="seek"><button id="next">+1f</button><output id="time"></output>
+</div></div>
+<div id="notice" role="status"></div><div id="cards"></div>
+<section><h2>검증한 파일과 가동 범위</h2>
+<p>각 항목은 같은 작업 ID로 확인한 결과입니다. 시선·표정 교차·구강은 각각의 검사 표본 수입니다. 폭은 동작 중 가장 가늘어진 관절 단면과 중립 폭의 비율입니다. 링크를 누르면 해당 자세를 엽니다.</p>
+<div class="table"><table><thead><tr><th>인물</th><th>저장 동작</th><th>자세</th><th>시선</th><th>교차</th><th>구강</th><th>손 시범</th><th>밑창 아래 노출</th><th>최소 단면 폭</th><th>첫 도약</th></tr></thead><tbody id="audit"></tbody></table></div>
+<p>밑창 아래 노출은 중립, 요가 824, 점프 20에서 발목을 기준으로 신발 안쪽의 발 피부가 아래로 보인 표본 수입니다. 양발을 합쳐 여섯 경우를 봅니다. 의도한 개방과 투명 재질은 해당 장면에서 확인하세요.</p>
+<p>전신 동작은 BLEND와 GLB에 저장했습니다. 손가락과 파지 탭의 보정은 열람 전용입니다. 40초 발췌 영상은 첫 인사의 저장 표정과 다른 구간의 시연 표정을 포함합니다. 여러 영상의 동시 재생이 느리면 멈춘 뒤 한 프레임씩 대조하세요.</p>
+</section>
+<small id="stamp"></small></main>
+<script type="application/json" id="rows">%%DATA%%</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),doc=JSON.parse($("rows").textContent),rows=doc.items;
+const add=(p,tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;p.append(e);return e};
+const link=(p,text,url,cls)=>{const e=add(p,"a",text,cls);e.href=url;e.target="_blank";e.rel="noopener";return e};
+const videos=[],cards=[],chapters=rows[0].chapters;
+const number=n=>n.toLocaleString("ko-KR"),sum=key=>rows.reduce((z,v)=>z+v[key],0);
+$("status").textContent=rows.length+"종　·　저장 동작 "+sum("clips")+"개　·　"+number(sum("frames"))+"프레임";
+$("stamp").textContent="대조표 생성 "+doc.created+"　·　작업지와 독립 검토판의 원래 경로를 유지하세요.";
+let mode="face_worn",angle=0,playing=false,token=0,frame=0;
+for(const [key,label] of [["face_worn","얼굴 · 착장"],["face_base","얼굴 · 가림 해제"],["worn","전신"],["film","동작"]]){
+ const el=add($("modes"),"button",label);el.dataset.mode=key;el.onclick=()=>switchMode(key)
+}
+for(const c of chapters)add($("chapters"),"option",c.label).value=c.start;
+for(const row of rows){
+ const card=add($("cards"),"article"),caption=add(card,"div",null,"caption");
+ add(caption,"h3",row.title);add(caption,"code",row.asset.slice(0,10));
+ const media=add(card,"div",null,"media");cards.push(media);
+ const links=add(card,"div",null,"line");
+ for(const [title,url]of [["3D 돌려보기",row.view],["얼굴 30°",row.view+"#face/30/neutral/worn"],["표정",row.gaze],["동작 기록",row.detail]])link(links,title,url,"link");
+ if(row.hands){link(links,"손가락",row.view+"#hands","link");link(links,"파지",row.view+"#grip","link")}
+ if(row.off)link(links,"신발 해제",row.view+"#Walk/8/45/off","link");
+ const detail=add(card,"details");add(detail,"summary","작업 번호와 파일 지문");link(detail,row.job+" · "+row.revision,row.home);
+ add(detail,"code","GLB "+row.asset);add(detail,"code","BLEND "+row.native);
+ const tr=add($("audit"),"tr");link(add(tr,"td"),row.title,row.home);
+ for(const v of [row.clips,row.frames,row.eyes,row.cross,row.oral,row.hands])add(tr,"td",v==null?"미측정":number(v));
+ const sole=add(tr,"td");
+ if(row.sole){
+   const feet=row.sole.poses.flatMap(v=>Object.values(v.feet)),shown=feet.filter(v=>v.exposed>0);
+   const check=link(sole,shown.length+" / "+feet.length+(row.sole.review?" · 확인":""),row.view+"#Yoga/824/158/worn");
+   if(row.sole.review)check.style.color="#a33e25";
+   check.title="아래로 돌려 확인 · 최대 피부 노출 "+Math.max(...feet.map(v=>v.visible_pct)).toFixed(1)+"%";
+ }else sole.textContent="미측정";
+ const w=row.narrow;
+ link(add(tr,"td"),(100*w.ratio).toFixed(2)+"% · "+w.clip+" "+w.frame+"f",row.view+"#"+encodeURIComponent(w.clip)+"/"+w.frame+"/45/both").title=w.part;
+ link(add(tr,"td"),row.hops[0]+"f",row.view+"#"+encodeURIComponent(row.hello)+"/"+row.hops[0]+"/30/worn");
+}
+function still(){
+ for(const b of $("angles").children)b.setAttribute("aria-pressed",Number(b.dataset.angle)===angle);
+ rows.forEach((r,i)=>{
+   let k=mode+"_"+String((angle+360)%360).padStart(3,"0");cards[i].replaceChildren();
+   if(!r.pictures[k]){cards[i].textContent="촬영 자료 없음";return}
+   let im=add(cards[i],"img");im.alt=r.title+" "+angle+"°";im.src=r.pictures[k];
+ })
+}
+function switchMode(key){
+ pause();videos.forEach(v=>{v.removeAttribute("src");v.load()});videos.length=0;
+ mode=key;document.body.dataset.mode=key;$("angles").replaceChildren();$("notice").textContent="";
+ for(const b of $("modes").children)b.setAttribute("aria-pressed",b.dataset.mode===key);
+ $("film").hidden=key!=="film";
+ if(key==="film"){
+   rows.forEach((r,i)=>{cards[i].replaceChildren();const v=add(cards[i],"video");videos.push(v);
+     v.muted=true;v.playsInline=true;v.preload="metadata";v.poster=r.pictures.worn_000;
+     v.setAttribute("aria-label",r.title+" 동작 영상");
+     v.onloadedmetadata=()=>{v.currentTime=frame/24};
+     v.onerror=()=>{if(v.hasAttribute("src"))$("notice").textContent="영상 연결을 확인하세요. "+r.title};
+     v.src=r.video;v.onclick=toggle;
+   });seek(frame);return
+ }
+ const list=key==="worn"?[-135,-90,-45,0,45,90,135,180]:[-90,-60,-45,0,45,60,90];
+ if(!list.includes(angle))angle=0;
+ for(let v of list){const b=add($("angles"),"button",v?(v>0?"+":"")+v+"°":"정면");b.dataset.angle=v;b.onclick=()=>{angle=v;still()}}
+ still()
+}
+function ui(){
+ $("time").textContent=(frame+1)+" / 960 f";$("seek").value=frame;
+ $("chapters").value=chapters.find(c=>c.start<=frame&&frame<c.start+c.count)?.start||0
+}
+function pause(){playing=false;token++;videos.forEach(v=>v.pause());$("play").textContent="함께 재생"}
+function seek(f){pause();frame=Math.max(0,Math.min(959,f));videos.forEach(v=>{if(v.readyState)v.currentTime=frame/24});ui()}
+async function toggle(){
+ if(playing){pause();seek(frame);return}
+ if(frame===959)seek(0);
+ const own=++token;playing=true;$("play").textContent="일시정지";
+ try{await Promise.all(videos.map(v=>v.play()))}catch(e){
+    if(own===token){pause();$("notice").textContent="동시에 열지 못한 영상이 있습니다. 개별 3D 화면에서 확인하세요."}return
+ }
+ function update(){
+   if(own!==token)return;
+   const v=videos[0];frame=Math.min(959,Math.floor(v.currentTime*24));ui();
+   for(const p of videos.slice(1))if(!p.seeking&&Math.abs(v.currentTime-p.currentTime)>.15)p.currentTime=v.currentTime;
+   if(v.ended)seek(959);else requestAnimationFrame(update)
+ }
+ update()
+}
+$("play").onclick=toggle;$("seek").oninput=()=>seek(+$("seek").value);
+$("back").onclick=()=>seek(frame-1);$("next").onclick=()=>seek(frame+1);
+$("chapters").onchange=()=>seek(+$("chapters").value);
+switchMode(mode)
+</script></body></html>

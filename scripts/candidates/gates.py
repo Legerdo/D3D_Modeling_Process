@@ -5,11 +5,22 @@ import json
 from ..base import need, read, safe
 from ..plan import ordered
 from .. import workflow
-from .registry import selection, binding, matching_binding
+from .registry import selection, binding, matching_binding, epoch
 
 
 def check(folder, plan, stop, *, history=False):
     chosen = selection(folder, plan, stop, verify_history=history)
+    # Blender의 선발 재현에는 호스트의 Pillow 등 판독용 의존성을 가져오지 않는다.
+    if "handoff" in plan:
+        from ..stage_inputs import selection_key
+        stamps = {}
+        for name, row in chosen.items():
+            req = row["request"]
+            source_stage = req["stage"]
+            if source_stage not in stamps:
+                stamps[source_stage] = selection_key(workflow.source_key(folder, plan, source_stage))
+            need(req.get("stage_source") == stamps[source_stage],
+                 name+"의 선발 근거가 바뀌었습니다. 조형·표정·법선 조건을 확인하고 generate --restart 하세요.")
     phases = ordered(plan)
     expected = binding(chosen)
     for i, sid in enumerate(phases[: phases.index(stop) + 1]):
@@ -20,7 +31,7 @@ def check(folder, plan, stop, *, history=False):
             k: v for k, v in expected["selections"].items() if chosen[k]["request"]["stage"] in phases[: i + 1]
         }
         actual = read(d, "measurements.json").get("candidates")
-        if not matching_binding(actual, dict(expected, selections=active), plan.get("form", {}).get("version")):
+        if not matching_binding(actual, dict(expected, selections=active), epoch(plan)):
             return sid
     return None
 

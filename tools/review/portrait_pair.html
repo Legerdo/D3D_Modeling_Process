@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>두상 이식 전후</title>
+<style>
+:root{color-scheme:dark;--bg:#10161e;--fg:#ecf1f3;--dim:#a1b2c2;--line:#323d4c;--mint:#9fe6cf}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 "Segoe UI","Malgun Gothic",sans-serif;word-break:keep-all}
+main{width:min(94%,1220px);margin:auto;padding:24px 0 36px}header,nav,.tools,.row,footer{display:flex;gap:10px;align-items:center;flex-wrap:wrap}header,footer{justify-content:space-between}
+.brand{font:700 13px/1.6 Consolas,monospace;letter-spacing:.17em;color:var(--mint)}nav{gap:22px}
+h1{font-size:clamp(25px,3vw,38px);letter-spacing:-.05em;line-height:1.2;margin:18px 0 10px}p{margin:8px 0;color:var(--dim)}
+a{color:var(--fg);text-decoration-color:#607789;text-underline-offset:4px;font-weight:600}a:hover{color:var(--mint)}
+#angles{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0}button{font:inherit;font-weight:600;font-size:14px;cursor:pointer;appearance:none;border:1px solid var(--line);background:#1c2532;color:#ccdae3;padding:8px 13px;border-radius:6px}button:hover{background:#2e4053}button[aria-pressed=true]{color:#112723;background:var(--mint);border-color:var(--mint)}
+#angles .sub{width:100%;font-size:12px;color:var(--mint);font-weight:650;letter-spacing:.07em}
+#angles .sub:not(:first-child){margin-top:6px}
+#nape{display:block;border:1px solid var(--line);border-radius:9px;margin:12px 0;padding:13px;background:#151f2a}
+#nape[hidden]{display:none}#nape b{color:var(--mint)}#chart{display:block;width:100%;height:155px;max-width:740px}
+#panels{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:relative;isolation:isolate}
+figure{margin:0;overflow:hidden;position:relative;border-radius:10px;background:#191f27;display:grid;place-items:center}
+img{display:block;max-width:100%;max-height:min(64vh,680px);object-fit:contain}
+figcaption{position:absolute;left:12px;top:12px;color:white;padding:5px 11px;background:#0d131ccc;border:1px solid #566375;border-radius:6px;font-weight:600}
+#next figcaption{left:auto;right:12px;background:#103a33dc;border-color:#508577;color:#ceffed}
+.split#panels{grid-template-columns:1fr} .split figure{grid-area:1 / 1} .split #next{clip-path:inset(0 0 0 var(--divider))}.split #divider{display:block}
+#divider{display:none;position:absolute;pointer-events:none;top:0;bottom:0;width:2px;background:#b7f9e1;left:var(--divider)}
+.row{justify-content:space-between;margin-bottom:10px}#position{font-size:15px;color:#dae4ed}input{accent-color:var(--mint);width:min(42vw,344px)}
+footer{margin-top:17px;border-top:1px solid var(--line);padding-top:12px;color:var(--dim);font-size:13px}code{color:#8fa7bb}
+@media(max-width:690px){main{padding:14px 0}.brand{font-size:11px}nav{font-size:13px}#angles{margin:12px 0;gap:4px}button{font-size:12px;padding:6px 8px}figcaption,#next figcaption{top:6px;padding:3px 6px;font-size:11px}figcaption{left:5px}#next figcaption{right:5px}#position{font-size:13px}#panels:not(.split) figure{padding-top:22px}footer{font-size:11px}}
+</style>
+</head><body><main>
+<header><span class="brand">D3D　 /　 PORTRAIT</span><nav><a href="Start.html">검토 홈</a><a href="Showroom.html#face/69/neutral/base">69°에서 돌려보기 ↗</a></nav></header>
+<h1>두상 이식 전후</h1>
+<p id="title"></p>
+<div id="angles" role="group" aria-label="시점과 표정"></div>
+<div class="row"><b id="position" aria-live="polite"></b><div class="tools">
+<button id="side" aria-pressed="true">나란히</button><button id="wipe" aria-pressed="false">겹쳐 보기</button>
+<input id="slide" aria-label="전후 구분선" type="range" min="0" max="100" value="50" hidden></div></div>
+<div id="panels" style="--divider:50%"><figure><img id="a"><figcaption>기존 전신</figcaption></figure>
+<figure id="next"><img id="b"><figcaption>전신 이식본</figcaption></figure><div id="divider"></div></div>
+<section id="nape" hidden><b id="nvalue"></b><p>구버전의 피부와 신버전의 피부를 목 뒤에서 같은 높이에 두고 중앙과 좌우 두 쌍을 재었습니다. 중앙선 그래프는 오른쪽이 뒤통수 방향입니다. 머리카락과 귀는 제외합니다.</p><canvas id="chart" role="img" aria-label="뒷목 중앙의 원형과 현재 단면 비교"></canvas></section>
+<footer><span>← → 로 구도 전환　·　양쪽의 같은 이름 표정은 각각의 GLB 키를 사용합니다.</span><code id="sha"></code></footer>
+</main><script>
+const data=%%PROOF%%,el=id=>document.getElementById(id);
+el('title').textContent=data.title+'　·　직교 시야 '+data.width_mm+' mm　·　각 쌍을 같은 배율·조명·높이로 촬영했습니다.';
+let index=1;
+const buttons=data.cases.map(([label],i)=>{
+ if(data.nape&&(i===0||i===data.first_nape)){
+  const t=document.createElement("div");t.className='sub';t.textContent=i===0?'01　얼굴과 표정':'02　뒷목과 머리카락'; el("angles").appendChild(t)
+ }
+ const b=document.createElement('button');b.textContent=label;b.onclick=()=>choose(i);el("angles").appendChild(b);return b;
+});
+function drawRear(){
+ const panel=el('nape'),active=!!data.nape&&index>=data.first_nape;
+ panel.hidden=!active;if(!active)return;
+ const {release:c,center_mm:rows}=data.nape;
+ el('nvalue').textContent='최대 후퇴량　뒷목 '+c.nape_mm.toFixed(2)+' mm　·　뒤통수 포함 '+c.peak_mm.toFixed(2)+' mm';
+ const cv=el("chart"),ctx=cv.getContext("2d"),w=cv.clientWidth,h=cv.clientHeight;
+ cv.width=w*2;cv.height=h*2;ctx.scale(2,2);
+ const start=rows[0][0],end=rows[rows.length-1][0],left=Math.min(...rows.flatMap(r=>r.slice(1))),right=Math.max(...rows.flatMap(r=>r.slice(1)));
+ const sc=Math.min((w*.5-12)/Math.max(1,right-left),(h-14)/(end-start)),cols=['','#f6b692','#7de2cd'];
+ for(let n of [1,2]){
+  ctx.strokeStyle=ctx.fillStyle=cols[n];ctx.setLineDash(n===1?[5,3]:[]);ctx.lineWidth=2.2;ctx.beginPath();
+  rows.forEach(([z,a,b],i)=>ctx[i?'lineTo':'moveTo'](12+((n===1?a:b)-left)*sc,h-7-(z-start)*sc));ctx.stroke();
+  ctx.fillRect(w*.54,36*n+2,15,3);ctx.font="14px system-ui";ctx.fillText(n===1?'기존 전신':'전신 이식본',w*.54+21,36*n+9)
+ }
+}
+window.addEventListener('resize',drawRear);
+function choose(i){
+ index=(i+buttons.length)%buttons.length;
+ const [name,yaw,mode]=data.cases[index];
+ el('position').textContent=(mode==='worn'?'착장':'가림 해제')+'　/　'+(yaw>0?'+':'')+yaw+'°　·　'+name;
+ for(let k=0;k<2;k++){let img=el(k?'b':'a');img.src='data:image/png;base64,'+data.samples[k].photos[index];img.alt=(k?'전신 이식본':'기존 전신')+' '+name}
+ drawRear();buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j||index===j));
+}
+function split(show){
+ el("panels").classList.toggle("split",show);el('slide').hidden=!show;el('side').setAttribute("aria-pressed",!show);el("wipe").setAttribute("aria-pressed",show);
+}
+el("side").onclick=()=>split(false);el("wipe").onclick=()=>split(true);
+el("slide").oninput=e=>el("panels").style.setProperty('--divider',e.target.value+'%');
+document.addEventListener("keydown",e=>{if(e.target.tagName==="INPUT"||!["ArrowRight","ArrowLeft"].includes(e.key))return;
+ e.preventDefault();choose(index+(e.key==="ArrowRight"?1:-1))});
+el("sha").textContent=data.samples.map(t=>t.asset.slice(0,12)).join("　→　");choose(data.nape&&location.hash==='#nape'?data.first_nape+1:index);
+</script></body></html>

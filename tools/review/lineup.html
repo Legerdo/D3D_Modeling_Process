@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>D3D · 전신 동작 검토실</title>
+<style>
+:root{background:#f2f5f7;font-family:"Malgun Gothic",system-ui,sans-serif;color:#19283b}
+*{box-sizing:border-box}body{margin:0}a{color:inherit;text-decoration:none;display:block}button{font:inherit;cursor:pointer}
+main,nav>div{max-width:1880px;margin:auto;padding:0 clamp(18px,3.6vw,70px)}
+nav{background:white;border-bottom:1px solid #dce1e6}
+nav>div,header,section,footer{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+nav>div{height:67px;font:650 12px Consolas,monospace;letter-spacing:.06em}
+.brand{display:flex;align-items:center;gap:11px;font:750 13px system-ui;letter-spacing:.1em}.brand svg{width:34px}
+header{margin:36px 0 25px}h1,h2,p{margin:0}h1{font-size:clamp(26px,2.6vw,39px);letter-spacing:-.055em}
+p{font-size:14px;line-height:1.65;margin-top:9px;color:#54677a;word-break:keep-all}
+.switch{padding:5px;background:#e5ebef;border-radius:12px;display:flex;gap:3px;flex-wrap:wrap}
+button{padding:11px 16px;border:0;border-radius:8px;font-size:14px;font-weight:650;background:none;color:#4c5a68}
+button:hover{background:#f6fafa}button[aria-pressed=true]{background:#18283f;color:white}
+button:focus-visible,a:focus-visible{outline:3px solid #098970;outline-offset:2px}
+.grid{display:grid;gap:clamp(8px,.95vw,20px);grid-template-columns:repeat(auto-fit,minmax(147px,1fr))}
+article{min-width:0;border:1px solid #dce2e7;border-radius:16px;overflow:hidden;background:#fff;transition:border-color .18s,box-shadow .18s}
+article:hover{border-color:#87b7af;box-shadow:0 6px 15px #2238400d}
+.poster{height:clamp(192px,22vw,377px);position:relative;background:linear-gradient(168deg,#fbfcfd,#e3eaf0);padding:15px 0 5px;display:grid;align-items:center;border-bottom:1px solid #e2e7ec;overflow:hidden}
+.poster:after{content:"";position:absolute;bottom:4%;left:22%;right:22%;height:7px;border-radius:50%;background:#3945592b;filter:blur(5px)}
+.poster .neutral{position:absolute;width:100%;height:94%;z-index:1;object-fit:contain;transition:transform .19s ease-out}
+.poster:hover .neutral{transform:scale(1.04)}.number{position:absolute;left:11px;top:12px;color:#657887;font:12px Consolas,monospace}
+.meta{padding:16px 13px 14px}h2{font-size:clamp(15px,1.2vw,22px);letter-spacing:-.048em;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
+.meta .edition{display:block;margin:4px 0 3px;color:#166961;font-size:12px;font-weight:650;letter-spacing:0}
+.meta small{overflow-wrap:anywhere}
+.homeLink{font:600 13px "Malgun Gothic",sans-serif;letter-spacing:0;color:#13695c}
+small{font:12px Consolas,monospace;color:#5e7186}
+.buttons{padding:0 11px 12px}.buttons a{border-radius:8px;color:#415570;text-align:center;padding:9px 4px;line-height:1.33;font-weight:630;font-size:13px;margin-top:3px}
+.buttons a:hover{background:#eaf3f4;color:#1d4a4c}.buttons .primary{background:#183249;color:#fff;padding:11px 14px;display:flex;justify-content:space-between;align-items:center;gap:3px;font-size:14px}
+.buttons .primary:hover{background:#0b7364;color:white}.buttons .primary span{font:16px system-ui}
+footer{padding:18px 0 29px;margin-top:22px;border-top:1px solid #d5dde3;font-size:13px;color:#52647a}
+kbd{font:12px Consolas,monospace;border:1px solid #ccd6dd;background:white;padding:3px 5px;border-radius:5px}
+@media(max-width:1190px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.poster{height:315px}}
+@media(max-width:790px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.poster{height:276px}.switch button{font-size:13px;padding:10px 12px}}
+@media(max-width:570px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}button{flex:1;white-space:nowrap}.switch{width:100%}.switch button{padding:9px 7px}.poster{height:242px}header{margin:25px 0 18px}h2{font-size:17px}.buttons a{font-size:13px}.meta{padding:12px}.number{top:8px;left:7px}nav>div{height:54px}.brand{font-size:11px}footer{line-height:2}}
+[hidden]{display:none!important}
+.grid{margin-top:18px;grid-template-columns:repeat(auto-fit,minmax(144px,1fr));align-items:stretch}
+article{display:flex;flex-direction:column;position:relative}.meta{flex:1}.buttons a{font-weight:650}
+.poster{height:auto;aspect-ratio: .66;isolation:isolate;display:grid;justify-items:center}
+.poster .neutral{top:3%}.poster .capture{width:100%;aspect-ratio:170/240;overflow:hidden;position:absolute;left:0;top:50%;transform:translateY(-50%);z-index:1}
+.poster .capture img{position:absolute;display:block;width:800%;max-width:none;height:auto;transition:none}
+.poster .number,.poster .frame{z-index:2;position:absolute;top:8px;border-radius:5px;padding:3px 5px;background:#fcfdffdf;color:#36536b;font:700 11px Consolas,monospace}
+.poster .number{left:6px}.poster .frame{right:6px;color:#0e7263}
+.poster.series{background:#eff3f7}.series:after{display:none}
+header{margin:26px 0 17px}header p{max-width:640px}
+.control{display:flex;flex-direction:column;align-items:stretch;gap:10px;margin:0}
+.switch{padding:4px;justify-content:space-around;gap:1px}
+.switch button{min-width:max-content;flex:1}
+.row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.row .label{font-size:13px;color:#53677a;font-weight:650;margin-right:7px}
+select{font:inherit;font-size:14px;font-weight:650;min-width:245px;border-radius:9px;border:1px solid #cdd9df;color:#20364c;padding:9px 14px;background:#fff;flex:1;max-width:370px}
+.row button{background:#fff;padding:9px 13px;border:1px solid #dce4ea;font-size:13px;line-height:1.4}
+.row button:hover{background:#e0e8ed}.row button[aria-pressed=true]{background:#12354c;color:white}.row button:disabled,select:disabled{opacity:.55;cursor:default}
+#angle{min-width:82px;text-align:center;font-size:13px;font-weight:650}
+.row .group{display:flex;gap:5px;align-items:center}.note{font:13px system-ui;color:#34506a;line-height:1.55;word-break:keep-all}#guide{margin-left:auto;max-width:490px}
+a:focus-visible,select:focus-visible{outline:3px solid #098970;outline-offset:2px}
+@media(min-width:1191px){.grid{grid-template-columns:repeat(7,minmax(0,1fr))}.poster{max-height:340px}.buttons a{padding:7px 3px}.switch button{font-size:14px}}
+@media(max-width:1190px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}#guide{display:none}}
+@media(max-width:820px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.row .label{display:none}.row .group{justify-content:flex-start}.row button{padding:7px 9px}}
+@media(max-width:570px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.row .group{width:100%}.row select{width:100%;max-width:none}.switch button{min-width:19%;font-size:12px;line-height:1.45}.meta small{font-size:10px}.poster .number,.poster .frame{font-size:9px;padding:3px}.meta h2{font-size:16px;white-space:normal}.buttons a{font-size:12px}.buttons .primary{font-size:13px;padding:9px 8px}.row button{font-size:12px}}
+.buttons a.movie{color:#0c5c5c;background:#e9f6f3;font-weight:700;padding-block:9px}
+.buttons a.movie:hover{background:#cfece6}
+
+#screen{border:0;border-radius:18px;padding:0;width:min(1180px,96vw);max-width:none;max-height:96dvh;background:#fbfcfe;color:#182a3e;box-shadow:0 24px 96px #18263150}
+#screen::backdrop{background:rgba(9,20,32,.67)}
+body:has(#screen[open]){overflow:hidden}
+#screen video{display:block;max-height:calc(96dvh - 164px);min-height:152px;width:100%;aspect-ratio:16/9;background:#162636}
+.filmhead,.filmfoot{display:flex;gap:9px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:14px 20px}
+.filmhead select{min-width:133px;max-width:245px}
+#films,#screen button{display:flex;align-items:center;justify-content:center;gap:10px;line-height:1.3}
+#films{background:#09665e;color:#fff;border-radius:12px;padding:14px 22px;box-shadow:0 3px 6px #18324914;letter-spacing:-.03em}
+#films:hover{background:#074940}
+#films span{font-size:11px;color:#d4ffed}
+#screen .steps{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+#screen .steps button{white-space:nowrap;padding:10px 13px}
+#screen .steps button:hover{background:#e0eeec;color:#0d6558}
+#screen .steps button[aria-current=true]{background:#15364f;color:white}
+#screen .close{padding:9px 13px;border:1px solid #d4dfe5;margin-left:auto}
+#screen a{font-size:13px;color:#08685e;font-weight:700;padding:8px 4px;text-decoration:underline;text-underline-offset:4px}
+#screen .hint{flex-basis:100%;font-size:13px;color:#54677a;line-height:1.5;word-break:keep-all}
+#screen #sequence{color:#30685f;font:650 14px Consolas,monospace;min-width:55px}
+@media(max-width:660px){
+ .filmhead,.filmfoot{padding:10px 12px;gap:6px}
+ #screen .steps button{padding:8px;font-size:12px}
+ #screen .close{flex:0}
+ #screen .filmhead select{width:auto;min-width:0;max-width:none;padding:8px}
+ #screen .hint{font-size:12px}
+ #screen video{max-height:calc(94dvh - 225px)}
+ #films{padding:11px 16px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #screen .hint{display:none}
+ #screen .filmfoot,#screen .filmhead{padding:5px 10px}
+ #screen .steps button{font-size:12px;padding:7px}
+ #screen video{max-height:calc(96dvh - 102px)}
+}
+
+#bands{margin:22px 0 0;background:#fff;padding:0 clamp(14px,1.5vw,26px);border:1px solid #dce2e7;border-radius:15px}
+#bands[open]{padding-bottom:18px}
+#bands summary{font-weight:750;cursor:pointer;padding:18px 0;color:#19283b;font-size:16px;letter-spacing:-.03em}
+#bands summary span{display:inline-block;padding-left:10px;font-weight:500;font-size:12px;color:#506479}
+#bands .statsTop,.statsChoice,#bands label{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#bands .statsTop{justify-content:space-between;font-size:12px;color:#53677a}
+#bands .statsChoice{gap:10px 19px}
+#bands label{font-weight:700;gap:7px}
+#bands select{font:inherit;font-size:13px;min-width:102px}
+#bands p{font-size:12px;line-height:1.7;margin:10px 0 2px}
+.barIcon{display:inline-block;background:#36a591;width:19px;height:6px;border-radius:3px;margin-right:5px;vertical-align:2px}
+#bandRows{margin:14px 0 6px}
+.statLine{display:grid;grid-template-columns:minmax(128px,1fr) repeat(4,minmax(94px,1fr)) minmax(152px,1.5fr);align-items:center;gap:8px;padding:7px 4px;border-top:1px solid #e3e9ec;text-align:center;font-size:13px}
+.statLine.names{font-weight:650;color:#566b7e;font-size:12px;background:#f5f8fa;border:0;border-radius:7px}
+.statLine strong{text-align:left;padding-left:11px;overflow-wrap:anywhere}
+.statLine a{border-radius:7px;padding:6px;color:#13695c;background:#f1f9f7;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.statLine a:hover,.statLine a:focus-visible{background:#126455;color:#fff}
+.statLine small{display:block;margin-top:2px;font-size:11px;font-weight:500;white-space:nowrap}
+.spark{position:relative;margin:0 10%;height:9px;background:#e9eff1;border-radius:6px}
+.spark:after{position:absolute;content:"";background:#1a334a;height:17px;width:1px;left:50%;top:-4px}
+.spanMark{position:absolute;background:#36a591;top:0;height:100%;min-width:2px;border-radius:5px}
+@media(max-width:815px){
+ .statLine{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:10px 0;border:0}
+ .statLine strong,.statLine .spark{grid-column:span 2}
+ .statLine strong{padding:0;font-size:14px}
+ .statLine.names{display:none}
+ .statLine .spark{grid-area:1/3/2/5;width:97%;margin:0}
+ .statLine a{font-size:clamp(12px,2.6vw,14px);padding:6px 0}
+ .statLine a:before{content:attr(data-mark);display:block;font-size:10px;font-weight:500;margin-bottom:4px}
+ .statLine small{font-size:10px}
+ #bands .statsChoice{gap:10px;width:100%}
+ #bands summary span{font-size:11px;padding-left:4px}
+ #bands select{width:auto;min-width:0;padding:8px}
+}
+
+body:has(#faceBoard[open]){overflow:hidden}
+.boardActions{display:flex;flex-wrap:wrap;gap:10px}
+#viewFaces,#closeFaces{color:#29475c;background:#fff;border:1px solid #d4dfe5;border-radius:12px}
+#viewFaces:hover,#closeFaces:hover{color:#0e665f;background:#eff8f7}
+#faceBoard{width:min(1250px,96vw);padding:0;border:0;max-width:none;max-height:96dvh;overflow:auto;border-radius:20px;background:#f1f4f7;color:#182c42;box-shadow:0 24px 96px #18263150}
+#faceBoard::backdrop{background:rgba(9,20,32,.67)}
+#faceBoard .faceBar{position:sticky;top:0;z-index:1;border-bottom:1px solid #d0dde5;padding:19px 25px 14px;background:#fff}
+.faceHeading,.faceTools,.faceTools>div{display:flex;align-items:center;gap:6px;justify-content:space-between}
+#faceHeading{font-size:24px;letter-spacing:-.03em}
+#closeFaces{flex:0 0 auto;padding:8px 14px;white-space:nowrap}
+.faceTools{justify-content:flex-start;gap:24px;flex-wrap:wrap;margin-top:12px}
+.faceTools [role=group],.faceStep{background:#eaf0f3;border-radius:10px;padding:4px}
+#faceBoard .faceTools button{padding:8px 15px}
+.faceStep select{border:0;color:#134458;font-weight:700;background:white;padding:8px;border-radius:6px;font-size:14px;min-width:94px}
+.headSlider{flex:1;min-width:185px}
+#headStep{width:100%;cursor:pointer;accent-color:#087e6c}
+#headAngle{min-width:80px;text-align:right;color:#087469;font:700 20px Consolas,monospace}
+#faceGrid{padding:18px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#faceGrid a{background:white;border:1px solid #dce5ef;border-radius:15px;overflow:hidden}
+#faceGrid a:hover{border-color:#0c7b65}
+#faceGrid img{display:block;width:100%;height:auto;aspect-ratio:1;background:#192737}
+#faceGrid span{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;font-size:15px;font-weight:700;letter-spacing:-.03em}
+#faceGrid span:after{content:"↗";color:#0b756c}
+@media(max-width:880px){
+ #faceGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .faceTools{gap:8px}
+ .headSlider{flex-basis:192px}
+}
+@media(max-width:670px){
+ #faceBoard .faceBar{padding:11px 13px 9px}
+ #faceHeading{font-size:19px}
+ #faceBoard p{font-size:12px;line-height:1.55;margin-top:2px}
+ #closeFaces{padding:6px 10px}
+ .faceTools{gap:6px;margin-top:8px}
+ .faceTools [role=group],.faceTools .faceStep{flex:auto;gap:1px}
+ #faceBoard .faceTools button{font-size:12px;padding:8px 6px}
+ .faceStep select{padding:6px 1px;min-width:70px;font-size:12px}
+ .headSlider{flex-basis:100%}
+ #headAngle{font-size:16px;min-width:65px}
+ #faceGrid{grid-template-columns:repeat(2,minmax(0,1fr));padding:8px;gap:7px}
+ #faceGrid span{font-size:13px;padding:9px}
+ .boardActions{width:100%}
+ #viewFaces,#films{font-size:13px;padding:11px 10px}
+}
+@media(max-height:510px){#faceBoard .faceBar{position:relative}}
+
+#openCases{border:1px solid #b2c7cf;color:#163553;background:#fff}
+#openCases:hover{background:#e0f2ef}
+body:has(#caseBoard[open]){overflow:hidden}
+#caseBoard{padding:0;border:none;border-radius:18px;color:#173049;box-shadow:0 24px 96px #0b243e45;max-height:96dvh;max-width:none;width:min(1590px,96vw);overflow:auto}
+#caseBoard::backdrop{background:#081420ba}
+.caseTools,.caseActions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.caseTools{padding:13px 17px;justify-content:space-between;border-bottom:1px solid #ccd9de}
+.caseTools label{font-weight:750;letter-spacing:-.03em;margin-right:4px}
+#caseSelect{flex:auto;min-width:0;max-width:620px;font-size:14px}
+.caseActions{font-size:13px;justify-content:space-between}
+.caseActions button{padding:9px 13px}
+#caseClose{background:#17324a;color:#fff}
+#caseFile{color:#11645c;text-decoration:underline;text-underline-offset:4px;margin:0 9px}
+#caseCount{font:13px Consolas,monospace;white-space:nowrap}
+.caseFrame{background:#f1f4f7;display:grid;place-items:center}
+.caseFrame>*{display:block;width:100%;max-height:calc(96dvh - 78px);object-fit:contain}
+.caseFrame>[hidden]{display:none}
+#caseStill{cursor:zoom-in}
+#caseZoom{background:#e6f1f0;color:#0a5a50}
+#caseZoom[aria-pressed=true]{color:white;background:#11645c}
+.caseFrame.magnified{display:block;overflow:auto;overscroll-behavior:contain;max-height:calc(96dvh - 78px)}
+.caseFrame.magnified #caseStill{cursor:zoom-out;width:auto;max-height:none;max-width:none;margin:auto}
+@media(max-width:810px){.caseFrame.magnified{max-height:calc(96dvh - 146px)}#caseFile{margin:0 1px}}
+@media(max-width:810px){.caseTools{padding:12px}.caseTools label{font-size:14px}#caseSelect{max-width:100%;font-size:13px;padding:9px 4px}.caseActions{width:100%;gap:5px}.caseActions button{padding:9px 10px}.caseFrame>*{max-height:calc(96dvh - 146px)}}
+
+</style>
+</head>
+<body>
+<nav><div><div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#172638"/><path d="m18 6 11 6v12l-11 6-11-6V12zm0 0v11M7 12l11 6 11-6M18 18v12" stroke="white" fill="none" stroke-width="1.6"/><circle cx="18" cy="18" r="3.5" fill="#64cbb2"/></svg>D3D STUDIO</div><div>%%COUNT%%</div></div></nav>
+<main>
+<header><div><h1>전신 동작 검토실</h1>
+<p>같은 자세를 여덟 방향에서 대조합니다. 모델을 누르면 선택한 순간을 3D로 볼 수 있습니다.</p></div><div class="boardActions"><button type="button" id="openCases" hidden>수정 전후</button><button type="button" id="viewFaces" hidden>얼굴 비교</button><button type="button" id="films" hidden><span aria-hidden="true">▶</span> 동작 영상 이어보기</button></div></header>
+<section class="control" aria-label="비교 구도">
+<div class="switch" role="group" aria-label="동작">
+<button data-clip="Rest" aria-pressed="true">기본</button>
+<button data-clip="Walk">걷기</button><button data-clip="SitStand">앉기·기립</button>
+<button data-clip="Run">달리기</button><button data-clip="Jump">점프</button>
+<button data-clip="Shuffle">셔플</button><button data-clip="Yoga">요가 테스트</button>
+<button data-clip="Hello">인사</button><button data-clip="Body">소체</button>
+</div>
+<div class="row">
+<label for="pose" class="label">관찰 시점</label>
+<select id="pose" aria-label="관찰 시점"></select>
+<div class="group">
+<button id="prev" aria-label="이전 각도">←</button><span id="angle" aria-live="polite">정면</span><button id="next" aria-label="다음 각도">→</button>
+<button id="orbit" aria-pressed="false">자동 회전</button><button id="front">정면 복귀</button>
+</div><span class="note" id="guide"></span>
+</div>
+</section>
+<div class="grid">%%CARDS%%</div>
+<details id="bands" hidden>
+<summary>관절 변화가 큰 순간 <span>폭 · 면적 · 부피 비교</span></summary>
+<div class="statsTop">
+<div class="statsChoice">
+<label>동작<select id="bandClip"></select></label>
+<label>관절<select id="zone"></select></label>
+<label>재생본<select id="format"><option value="glb">GLB</option><option value="native">Blender</option></select></label>
+</div><div><span class="barIcon" aria-hidden="true"></span>부피 범위　│　중립 100%</div>
+</div>
+<p>수치를 눌러 같은 프레임의 3D 교환본을 엽니다. 좌우 중 변화가 가장 큰 쪽을 표시합니다. 폭은 선택한 단면의 가장 짧은 폭을 중립과 대조한 값입니다.</p>
+<div id="bandRows" aria-live="polite"></div>
+<p id="scope"></p>
+</details>
+<footer><span><strong>검토 기록</strong>에서 수정한 부분과 판독 메모를 확인하세요.</span><span><kbd>Space</kbd> 3D 재생　<kbd>←</kbd> <kbd>→</kbd> 프레임 이동　<kbd>B</kbd> 관절선</span></footer>
+</main>
+<script id="faceIndex" type="application/json">%%PORTRAITS%%</script>
+<script type="application/json" id="studyIndex">%%STUDIES%%</script>
+<dialog id="caseBoard" aria-label="수정 전후">
+ <div class="caseTools"><label for="caseSelect">수정 전후</label>
+  <select id="caseSelect"></select>
+  <div class="caseActions">
+   <button type="button" id="casePrev" aria-label="이전 자료">←</button>
+   <output id="caseCount"></output>
+   <button type="button" id="caseNext" aria-label="다음 자료">→</button>
+   <button type="button" id="caseZoom" aria-pressed="false" aria-controls="caseFrame">확대</button>
+   <a id="caseFile" target="_blank" rel="noopener">원본 열기 ↗</a>
+   <button type="button" id="caseClose" autofocus>닫기</button>
+  </div>
+ </div>
+ <div id="caseFrame" class="caseFrame">
+   <img id="caseStill" alt="">
+   <video id="caseFilm" controls muted playsinline preload="none" hidden></video>
+ </div>
+</dialog>
+<dialog id="faceBoard" aria-labelledby="faceHeading">
+ <div class="faceBar">
+   <div class="faceHeading"><h2 id="faceHeading">볼과 턱선 비교</h2><button id="closeFaces" type="button" autofocus>닫기</button></div>
+   <div class="faceTools">
+    <div role="group" aria-label="얼굴 표정">
+      <button data-view-face="neutral">중립</button><button data-view-face="smile">미소</button><button data-view-face="open">입 벌림</button>
+    </div>
+    <div class="faceStep">
+      <button id="headPrevious" aria-label="이전 얼굴 각도">←</button>
+      <select id="headPoint" aria-label="얼굴 각도"></select>
+      <button id="headNext" aria-label="다음 얼굴 각도">→</button>
+    </div>
+    <div class="headSlider">
+      <input type="range" min="0" step="1" id="headStep" aria-label="같은 시점으로 얼굴 돌리기">
+      <output for="headStep" id="headAngle"></output>
+    </div>
+   </div>
+   <p>같은 각도에서 눈 아래부터 입 옆까지 비교하세요. 얼굴을 누르면 해당 모델을 0.5°씩 돌려 볼 수 있습니다.</p>
+ </div>
+ <div id="faceGrid"></div>
+</dialog>
+<dialog id="screen" aria-label="동작 영상 이어보기">
+<div class="filmhead">
+<span id="sequence" aria-live="polite"></span>
+<select id="cast" aria-label="같은 시점에서 모델 교체"></select>
+<button class="close" type="button" id="closeScreen" autofocus>닫기</button>
+</div>
+<video id="reel" controls playsinline muted preload="none" aria-label="동작과 표정"></video>
+<div class="filmfoot"><div class="steps" id="cuts" role="group" aria-label="영상 구간"></div>
+<a id="openMP4" target="_blank" rel="noopener">MP4 열기 ↗</a>
+<div class="hint" id="reelHint">한 편이 끝나면 다음 모델로 이어집니다. 일시 정지하고 위에서 다른 모델을 고르면 같은 순간의 자세와 표정을 비교할 수 있습니다.</div>
+</div>
+</dialog>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const choices=[...document.querySelectorAll(".switch button")];
+const entries=[...document.querySelectorAll("article")].map(element=>({element,poses:JSON.parse(element.dataset.poses)}));
+let group="Rest",dir=0,timer=null;
+const headings=["정면","왼쪽 45°","왼쪽 90°","왼쪽 135°","뒤 180°","오른쪽 135°","오른쪽 90°","오른쪽 45°"];
+const names={Rest:"동작 보기",Walk:"걷기",SitStand:"앉기·기립",Run:"달리기",Jump:"점프",Shuffle:"셔플",Yoga:"요가 테스트",Hello:"인사",Body:"소체 확인"};
+function stop(){
+  if(timer!==null)clearInterval(timer);
+  timer=null;$("orbit").setAttribute("aria-pressed","false");$("orbit").textContent="자동 회전";
+}
+function show(memory=true){
+  const idle=group==="Rest",i=+$("pose").value;
+  const degree=(dir<5?dir:dir-8)*45;
+  $("angle").textContent=headings[dir];
+  const cue=idle?null:entries[0].poses[group][i];
+  $("guide").textContent=idle?"동작을 먼저 고르면 시점과 각도를 바꿀 수 있습니다.":
+    group==="Hello"?"인사는 각 인물의 동작 길이에 맞춰 비교합니다.":
+    group==="Body"?"신발을 숨긴 상태로 착장 동작의 발 높이를 유지합니다.":
+    cue.frame===241?"정면으로 놓고 고개를 움직이는 동안 두 눈을 보세요.":
+    cue.frame===327?"눈과 손 확대에서 손바닥을 돌리는 세 시점을 확인하세요.":
+    "검토 기록에서 관절과 의상에 변화가 큰 프레임을 확인하세요.";
+  for(const {element:el,poses} of entries){
+    const panel=el.querySelector(".poster"),capture=el.querySelector(".capture"),image=capture.querySelector("img"),frame=el.querySelector(".frame");
+    el.querySelector(".neutral").hidden=!idle;capture.hidden=frame.hidden=idle;panel.classList.toggle("series",!idle);
+    let route="Walk";
+    if(!idle){
+      const motion=poses[group][i],file=el.dataset.model+"/Preview/Review/images/"+motion.sheet+".webp";
+      if(image.getAttribute("src")!==file)image.src=file;
+      image.style.left=(-dir*100)+"%"; image.style.top=(-motion.row*279/240*100)+"%";
+      frame.textContent=motion.frame+" f";
+      image.alt=el.dataset.name+" · "+motion.label+" · "+headings[dir];
+      route=[motion.clip,motion.frame,degree,motion.mode,"plain"].join("/");
+    }
+    el.querySelector("a.primary b").textContent=names[group];
+    for(const a of el.querySelectorAll(".launch"))a.hash=route;
+  }
+  if(memory && !timer)history.replaceState(null,"","#"+[group,i,dir].join("/"));
+}
+function pick(key,i,angle=0,memory=true){
+  stop();
+  group=Object.hasOwn(names,key)?key:"Rest";
+  dir=Number.isInteger(angle)&&angle>=0&&angle<8?angle:0;
+  choices.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.clip===group)));
+  const idle=group==="Rest",select=$("pose");
+  const data=idle?[{label:"기본 착장"}]:entries[0].poses[group];
+  select.replaceChildren(...data.map((r,j)=>new Option(r.label,j)));
+  select.selectedIndex=Number.isInteger(i)&&i>=0&&i<data.length?i:group==="Yoga"?7:group==="SitStand"?2:group==="Jump"?1:0;
+  for(const id of ["pose","prev","next","orbit","front"])$(id).disabled=idle;
+  if(!$("bands").hidden&&Array.from($("bandClip").options).some(t=>t.value===group)){
+    $("bandClip").value=group;
+    setZones();
+  }
+  show(memory);
+}
+function step(n){dir=(dir+n+8)%8;show()}
+choices.forEach(b=>b.onclick=()=>pick(b.dataset.clip,undefined,dir));
+$("pose").onchange=()=>{stop();show()};
+$("prev").onclick=()=>{stop();step(-1)};
+$("next").onclick=()=>{stop();step(1)};
+$("front").onclick=()=>{stop();dir=0;show()};
+$("orbit").onclick=()=>{
+  if(timer!==null){stop();show();return}
+  $("orbit").textContent="회전 정지";$("orbit").setAttribute("aria-pressed","true");
+  timer=setInterval(()=>step(1),940);
+};
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stop()});
+document.addEventListener("keydown",event=>{
+ if(dialog.open||$("caseBoard").open||$("faceBoard").open||group==="Rest"||event.altKey||event.ctrlKey||event.metaKey||event.target.matches("select,option,input")||event.target.closest("#bands"))return;
+ if(["ArrowLeft","ArrowRight"].includes(event.key)){event.preventDefault();stop();step(event.key==="ArrowRight"?1:-1)}
+});
+function restore(){const [k,n,d]=location.hash.slice(1).split("/");if(k==="Before"&&studies.length){showCase(Number(n)-1);return}if(cases.open)cases.close();if(k==="Faces"&&portraits.length){openPortraits(n,d);return}if(compare.open)compare.close();pick(k,Number(n),Number(d),false)}
+
+const dialog=$("screen"), reel=$("reel"), cast=$("cast");
+const playlist=entries.flatMap(({element:el})=>{
+  const link=el.querySelector(".movie");
+  return link?[{name:el.dataset.name,url:link.href,times:JSON.parse(link.dataset.chapters)}]:[];
+});
+$("films").hidden=!playlist.length;
+cast.replaceChildren(...playlist.map((film,i)=>new Option(film.name,i)));
+const hint=$("reelHint").textContent;
+let changeNumber=0;
+function markCut(){
+  if(!dialog.open)return;
+  const chapter=playlist[cast.selectedIndex].times;
+  const frame=Math.floor(reel.currentTime*24);
+  [...$("cuts").children].forEach((btn,i)=>btn.setAttribute("aria-current",String(
+    frame>=chapter[i].start && (i===chapter.length-1||frame<chapter[i+1].start))));
+}
+function loadMovie(index,at,playing){
+  const token=++changeNumber;
+  const film=playlist[index];
+  reel.pause();
+  cast.selectedIndex=index;
+  $("openMP4").href=film.url;
+  $("sequence").textContent=(index+1)+" / "+playlist.length;
+  $("reelHint").textContent=hint;
+  $("cuts").replaceChildren(...film.times.map(row=>{
+    const btn=document.createElement("button");
+    btn.textContent=row.label;
+    btn.onclick=()=>{reel.currentTime=(row.start+.4)/24;markCut()};
+    return btn
+  }));
+  reel.onloadedmetadata=()=>{
+    if(token!==changeNumber||!dialog.open)return;
+    reel.currentTime=Math.min(at,reel.duration-.6/24);
+    markCut();
+    if(playing)reel.play().catch(()=>{
+      if(dialog.open&&token===changeNumber)$("reelHint").textContent="영상의 재생 단추를 눌러 이어서 볼 수 있습니다."
+    });
+  };
+  reel.onerror=()=>{
+    if(token===changeNumber&&dialog.open)$("reelHint").textContent="이 브라우저에서 영상을 읽을 수 없습니다. MP4 열기로 원본을 확인하세요."
+  };
+  reel.src=film.url;
+  reel.load();
+}
+cast.onchange=()=>loadMovie(cast.selectedIndex,reel.currentTime,!reel.paused&&!reel.ended);
+reel.addEventListener("timeupdate",markCut);
+reel.addEventListener("seeked",markCut);
+reel.addEventListener("ended",()=>{
+  if(!dialog.open)return;
+  if(cast.selectedIndex<playlist.length-1)loadMovie(cast.selectedIndex+1,0,true);
+  else $("reelHint").textContent="모든 영상을 보았습니다. 위에서 원하는 모델을 다시 고를 수 있습니다.";
+});
+$("films").onclick=()=>{stop();dialog.showModal();loadMovie(0,0,true)};
+$("closeScreen").onclick=()=>dialog.close();
+dialog.addEventListener("close",()=>{
+  changeNumber++;
+  reel.pause();
+  reel.removeAttribute("src");
+  reel.load();
+});
+
+const ledgers=entries.map(e=>e.element.dataset.bands?JSON.parse(e.element.dataset.bands):null);
+const measures=["최소 폭","최소 면적","최소 부피","최대 부피"];
+function make(tag,where,value,style){
+  const elem=document.createElement(tag);
+  if(value!=null)elem.textContent=value;
+  if(style)elem.className=style;
+  where.append(elem);return elem;
+}
+function drawBands(){
+  const grid=$("bandRows"),mode=$("format").value,key=$("bandClip").value,kind=$("zone").value;
+  grid.replaceChildren();
+  const rows=ledgers.map(data=>data[key]);
+  const title=make("div",grid,null,"statLine names");
+  make("strong",title,"모델");
+  for(const caption of measures)make("div",title,caption);
+  const peak=Math.max(.25,...rows.flatMap(d=>d.zones[kind]?.[mode].slice(2).map(x=>Math.abs(1-x[0]))||[]));
+  const spread=Math.ceil(peak*20)/20;
+  make("div",title,"부피 범위");
+  let error=0;
+  let count=0;
+  rows.forEach((data,i)=>{
+    const vals=data.zones[kind]?.[mode];
+    if(!vals)return;
+    const {element:el}=entries[i];
+    const name=el.dataset.name;
+    const line=make("div",grid,null,"statLine");
+    make("strong",line,name);
+    count+=data.frames;
+    error=Math.max(error,data.error);
+    vals.forEach(([value,t,side],index)=>{
+      const display=(100*value).toFixed(1)+"%";
+      const item=make("a",line,display);
+      item.dataset.mark=measures[index];
+      const angle=side==="왼쪽"?90:side==="오른쪽"?-90:42;
+      item.href=el.dataset.room+"#"+[encodeURIComponent(data.clip),t,angle,"both","bones"].join("/");
+      item.target="_blank";item.rel="noopener";
+      item.setAttribute("aria-label",[name,names[key],kind,measures[index],display,side,t+"프레임"].join(" "));
+      make("small",item,side+" · "+t+" f");
+    });
+    const bar=make("div",line,null,"spark");
+    const mark=make("div",bar,null,"spanMark");
+    mark.style.left=(50+50*(vals[2][0]-1)/spread)+"%";
+    mark.style.width=50*(vals[3][0]-vals[2][0])/spread+"%";
+    bar.setAttribute("aria-hidden","true");
+  });
+  $("scope").textContent=names[key]+" · "+kind+"　"+count.toLocaleString("ko-KR")+"프레임 합계　|　막대 눈금 "+Math.round((1-spread)*100)+"~"+Math.round((1+spread)*100)+"%　|　이 동작의 전체 측정점에서 두 재생본의 최대 위치 차이 "+error.toFixed(3)+" mm. 표에 없는 관절은 해당 동작에 등록되지 않았습니다.";
+}
+function setZones(){
+  const key=$("bandClip").value;
+  const list=Object.keys(ledgers[0][key].zones).filter(zone=>ledgers.every(d=>d[key].zones[zone]));
+  const opt=$("zone"),previous=opt.value;
+  opt.replaceChildren(...list.map(t=>new Option(t,t)));
+  if(list.includes(previous))opt.value=previous;
+  drawBands();
+}
+if(ledgers.length&&ledgers.every(Boolean)){
+  const actions=["SitStand","Run","Walk","Jump","Shuffle","Yoga","Hello"].filter(k=>
+    ledgers.every(o=>o[k])&&Object.keys(ledgers[0][k].zones).some(zone=>ledgers.every(o=>o[k].zones[zone])));
+  if(actions.length){
+    $("bands").hidden=false;
+    $("bandClip").replaceChildren(...actions.map(k=>new Option(names[k],k)));
+    $("bandClip").onchange=setZones;
+    $("format").onchange=drawBands;
+    $("zone").onchange=drawBands;
+    $("bands").addEventListener("toggle",()=>{if($("bands").open)stop()});
+    setZones();
+  }
+}
+
+const portraits=JSON.parse($("faceIndex").textContent);
+const faceTitles={neutral:"중립",smile:"미소",open:"입 벌림"};
+const compare=$("faceBoard"), jump=$("viewFaces");
+let faceRow=0,faceKey="neutral";
+function drawPortraits(){
+  const angle=portraits[0].angles[faceRow],value=(angle>0?"+":"")+angle+"°";
+  $("headPoint").value=faceRow;
+  $("headAngle").textContent=value;
+  $("headStep").value=faceRow;
+  $("headPrevious").disabled=faceRow===0;
+  $("headNext").disabled=faceRow===portraits[0].angles.length-1;
+  for(const b of compare.querySelectorAll("[data-view-face]"))b.setAttribute("aria-pressed",b.dataset.viewFace===faceKey);
+  for(const [n,element]of Array.from($("faceGrid").children).entries()){
+    const data=entries[n].element.dataset,image=element.querySelector("img");
+    element.href=data.room+"#face/"+angle+"/"+faceKey+"/base";
+    image.src="data:image/webp;base64,"+portraits[n].series[faceKey][faceRow];
+    image.alt=data.name+" · "+faceTitles[faceKey]+" "+value+" 정밀 회전 열기";
+  }
+  history.replaceState(null,"","#Faces/"+angle+"/"+faceKey);
+}
+function openPortraits(angle=39,key="neutral"){
+  if(!portraits.length||dialog.open)return;
+  stop();
+  faceRow=portraits[0].angles.indexOf(Number(angle));
+  if(faceRow<0)faceRow=portraits[0].angles.indexOf(39);
+  faceKey=Object.hasOwn(faceTitles,key)?key:"neutral";
+  if(!compare.open)compare.showModal();
+  drawPortraits();
+}
+function rowStep(amount){
+  faceRow=Math.max(0,Math.min(portraits[0].angles.length-1,faceRow+amount));drawPortraits()
+}
+if(portraits.length){
+  jump.hidden=false;
+  for(const {element}of entries){
+    const a=document.createElement("a"),img=document.createElement("img"),name=document.createElement("span");
+    name.textContent=element.dataset.name;
+    img.width=img.height=308;
+    a.append(img,name);$("faceGrid").append(a)
+  }
+  $("headPoint").replaceChildren(...portraits[0].angles.map((a,i)=>new Option((a>0?"+":"")+a+"°",i)));
+  $("headStep").max=portraits[0].angles.length-1;
+  jump.onclick=()=>openPortraits();
+  $("closeFaces").onclick=()=>compare.close();
+  $("headPrevious").onclick=()=>rowStep(-1);
+  $("headNext").onclick=()=>rowStep(1);
+  $("headPoint").onchange=$("headStep").oninput=e=>{faceRow=+e.target.value;drawPortraits()};
+  for(const b of compare.querySelectorAll("[data-view-face]"))b.onclick=()=>{faceKey=b.dataset.viewFace;drawPortraits()};
+  compare.addEventListener("close",()=>{if(location.hash.startsWith("#Faces"))show()});
+  compare.addEventListener("keydown",e=>{
+    if(e.target.closest("input,select")||e.ctrlKey||e.altKey||e.metaKey)return;
+    if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();rowStep(e.key==="ArrowLeft"?-1:1)}
+  });
+}
+
+const studies=JSON.parse($("studyIndex").textContent),cases=$("caseBoard"),caseMedia=$("caseFilm");
+function magnify(on,event){
+  const image=$("caseStill"),panel=$("caseFrame"),toggle=$("caseZoom");
+  if(on&&(image.hidden||!image.complete||!image.naturalWidth))return;
+  const box=image.getBoundingClientRect();
+  let x=.5,y=.5;
+  if(on&&event&&box.width&&box.height){
+    const scale=Math.min(box.width/image.naturalWidth,box.height/image.naturalHeight);
+    x+=(event.clientX-box.left-box.width/2)/(image.naturalWidth*scale);
+    y+=(event.clientY-box.top-box.height/2)/(image.naturalHeight*scale);
+  }
+  panel.classList.toggle("magnified",on);
+  toggle.setAttribute("aria-pressed",String(on));
+  toggle.textContent=on?"맞춤":"확대";
+  panel.scrollLeft=on?x*image.naturalWidth-panel.clientWidth/2:0;
+  panel.scrollTop=on?y*image.naturalHeight-panel.clientHeight/2:0;
+}
+function showCase(n){
+  if(!studies.length||dialog.open)return;
+  if(compare.open)compare.close();
+  stop();
+  const i=Math.max(0,Math.min(studies.length-1,Number.isInteger(n)?n:0));
+  const item=studies[i],still=$("caseStill");
+  $("caseSelect").value=String(i);
+  $("caseCount").value=(i+1)+" / "+studies.length;
+  $("casePrev").disabled=i===0;
+  $("caseNext").disabled=i===studies.length-1;
+  $("caseFile").href=item.url;
+  magnify(false);
+  $("caseZoom").hidden=item.movie;
+  still.hidden=item.movie;
+  caseMedia.hidden=!item.movie;
+  caseMedia.pause();
+  if(item.movie){
+    caseMedia.src=item.url;
+    caseMedia.setAttribute("aria-label",item.label);
+  }else{
+    still.src=item.url;
+    still.alt=item.label;
+  }
+  if(!cases.open)cases.showModal();
+  history.replaceState(null,"","#Before/"+(i+1));
+}
+if(studies.length){
+  $("openCases").hidden=false;
+  $("caseSelect").replaceChildren(...studies.map((o,i)=>new Option(o.label,i)));
+  $("caseSelect").onchange=e=>showCase(+e.target.value);
+  $("openCases").onclick=()=>showCase(+$("caseSelect").value);
+  $("caseClose").onclick=()=>cases.close();
+  const enlarged=()=>$("caseFrame").classList.contains("magnified");
+  $("caseZoom").onclick=()=>magnify(!enlarged());
+  $("caseStill").onclick=event=>magnify(!enlarged(),event);
+  cases.addEventListener("close",()=>{caseMedia.pause();if(location.hash.startsWith("#Before"))show()});
+  const step=d=>showCase(+$("caseSelect").value+d);
+  $("casePrev").onclick=()=>step(-1);
+  $("caseNext").onclick=()=>step(1);
+  cases.addEventListener("keydown",e=>{
+    if(e.target.closest("select,video")||e.ctrlKey||e.altKey||e.metaKey)return;
+    if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();step(e.key==="ArrowLeft"?-1:1)}
+  });
+}
+
+window.addEventListener("hashchange",restore);restore();
+</script></body></html>

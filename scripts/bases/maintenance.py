@@ -16,9 +16,14 @@ def relative(folder):
 
 
 def blender_worker(module, log, *args):
+    return run_bundled("bases/" + module, log, *args)
+
+
+def run_bundled(module, log, *args):
+    """저장소 안의 제작·검증 모듈을 별도 시작 환경으로 실행한다."""
     exe = environment.blender()
     need(exe, "Blender를 찾지 못했습니다.")
-    script = safe(ROOT, "scripts/bases/" + module + ".py", file=True)
+    script = safe(ROOT/"scripts", module + ".py", file=True)
     cmd = [exe, "-b", "--factory-startup", "--disable-autoexec", "--python-exit-code", "1",
            "-P", str(script), "--", *args]
     env = {k: v for k, v in os.environ.items() if k not in ("PYTHONHOME", "PYTHONPATH", "PYTHONSTARTUP")}

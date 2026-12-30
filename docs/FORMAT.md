@@ -1,5 +1,11 @@
 # 작업 폴더와 입력 형식
 
+신규 리그 사람형의 `reference_manifest.json`과 `plan.json`에는 `handoff`가 함께 들어간다. 초기 범위와 단일 피부·분리 두상의 역할표는 [가동 전신 인계 기준](ACTIVE_DELIVERY.md)에서 확인한다. 과거에 잠근 작업에는 추가하지 않는다.
+
+카메라별 `projection`과 `basis`, 서로 다른 방식이 섞이거나 같은 묶음에서 배율·높이가 크게 달라질 때 필요한 `projection_note`는 [카메라 등록](CAMERA.md)을 따른다.
+
+신규 리깅 사람형에는 최초 등록의 `gaze=1`과 [계획의 안구 설정](EYES.md)이 함께 생긴다. 기존 작업에는 추가하지 않는다.
+
 신규 1.7은 대장과 계획의 `form.version`이 정수 2다. 계획의 `form.refinement`에 [공통점·가동·입 부품 설정](SCULPT.md)을 두며 대장은 조형 버전과 원본 역할만 보관한다. 기존 작업 형식 3, 외관 1, 후보 2는 유지한다. 1.6 제작본에 1.7의 필드를 붙이거나 버전을 소급하지 않는다.
 
 1.6은 작업 형식 3과 [외관 검사 형식 1](APPEARANCE.md)에 [후보 형식 2](CANDIDATES.md)와 [원본별 조형 설정](FORM.md)을 둔다. 최초 대장의 `candidates`와 계획의 `candidates.version`은 정수 2다. 대장과 계획의 `form.version`은 정수 1, `form.sources`는 원본 순서와 같은 문자열 배열이다. `source_analysis/registration.json`과 `appearance.json`은 `init`으로 생성하고 `prepare`와 `lock`에서 고정한다. 1.5의 후보 형식 1과 구형 2·3형식은 원래의 표식과 파일을 유지한다.

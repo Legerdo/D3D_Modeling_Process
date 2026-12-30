@@ -71,6 +71,70 @@ class OutputTests(unittest.TestCase):
         )
         return folder
 
+    def test_new_rigged_character_records_gaze_only_on_that_job(self):
+        for kind, rig, active in (("character",True,True), ("character",False,False), ("prop",True,False)):
+            args=Namespace(name="Trial", kind=kind, rig=rig, date="20261226", images=[str(self.art)])
+            stream=io.StringIO()
+            with redirect_stdout(stream):
+                policy.initialize(args)
+            folder=base.ROOT / json.loads(stream.getvalue())["job"]
+            self.assertTrue(policy.enabled(folder))
+            plan=read(folder,"plan.json")
+            manifest=read(folder,"reference_manifest.json")
+            self.assertEqual("gaze" in plan,active)
+            self.assertEqual("gaze" in manifest,active)
+            self.assertEqual("handoff" in plan,active)
+            if active:
+                self.assertEqual(plan["handoff"],manifest["handoff"])
+                self.assertEqual(plan["handoff"]["mode"],"active")
+                self.assertEqual(manifest["gaze"],1)
+                self.assertEqual(plan["gaze"]["mode"],"rigid")
+                self.assertIsNone(plan["gaze"]["eyes"]["L"]["iris_xz_m"])
+
+    def test_preview_is_explicit_and_scope_cannot_disappear(self):
+        args=Namespace(name="Optional",kind="character",rig=True,date="20261226",
+                       images=[str(self.art)],handoff="preview",handoff_reason="")
+        with self.assertRaises(ValueError):
+            policy.initialize(args)
+        self.assertFalse((base.projects()/args.name).exists())
+        args.handoff_reason="저장 없이 리그 시범을 요청한 시험"
+        with redirect_stdout(io.StringIO()) as stream:
+            policy.initialize(args)
+        d=base.ROOT/json.loads(stream.getvalue())["job"]
+        p=read(d,"plan.json")
+        self.assertEqual(p.pop("handoff")["mode"],"preview")
+        write(d/"plan.json",p,replace=True)
+        with self.assertRaisesRegex(ValueError,"인계 범위"):policy.enabled(d)
+
+    def test_failed_active_gate_keeps_existing_home(self):
+        previous=self.finished(self.new("Independent"),"first")
+        outputs.collect(previous)
+        home=self.models/"Independent"/"Start.html"
+        before=sha(home)
+        new=self.finished(self.new("Independent"),"next")
+        new_plan=dict(read(new,"plan.json"),handoff=dict(version=1,mode="active",reason=""))
+        write(new/"plan.json",new_plan,replace=True)
+        with self.assertRaises(ValueError):
+            outputs.collect(new)
+        self.assertEqual(sha(home),before)
+        self.assertEqual(job("Independent"),previous)
+
+    def test_approved_gaze_preview_is_copied_and_sealed(self):
+        f=self.finished(self.new("Linked"), "data")
+        rel="validation/stages/assembly/r0001/appearance/gaze.html"
+        write(f/rel,"시선 화면")
+        rec=read(f,"delivery.json")
+        rec["files"][rel]=sha(f/rel)
+        write(f/"delivery.json",rec,replace=True)
+        outputs.collect(f)
+        dst=self.models/"Linked"
+        self.assertIn("Preview/Gaze.html",(dst/"Start.html").read_text("utf8"))
+        self.assertEqual(sha(dst/"Preview/Gaze.html"),sha(f/rel))
+        outputs.verify_visible(f)
+        write(dst/"Preview/Gaze.html","다른 내용",replace=True)
+        with self.assertRaisesRegex(ValueError,"변경"):
+            outputs.verify_visible(f)
+
     def test_same_day_and_next(self):
         f = self.new()
         self.assertEqual(f.name, "예제_02_20261224_Blender")
@@ -227,7 +291,15 @@ class OutputTests(unittest.TestCase):
     def test_compatibility_pair_only(self):
         entry = read(base.ROOT, "scripts/compatibility/candidates_1_5.json")
         current = registry.tools()
-        self.assertEqual(entry["after"], current)
+        self.assertEqual(entry["handoff"], current)
+        self.assertNotEqual(entry["portrait"], current)
+        self.assertTrue(registry.compatible(entry["portrait"], current, "gaze"))
+        self.assertFalse(registry.compatible(entry["portrait"], current, "handoff"))
+        self.assertFalse(registry.compatible(entry["portrait"], "0" * 64, "gaze"))
+        self.assertNotEqual(entry["after"], current)
+        self.assertTrue(registry.compatible(entry["after"], current, "gaze"))
+        self.assertFalse(registry.compatible(entry["after"], "0" * 64, "gaze"))
+        self.assertFalse(registry.compatible(entry["form_1_7"], current, "gaze"))
         self.assertTrue(registry.compatible(entry["before"], current))
         self.assertTrue(registry.compatible(entry["previous"][0], current))
         self.assertFalse(registry.compatible(entry["before"], "0" * 64))

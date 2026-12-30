@@ -30,10 +30,13 @@ def compose(stop, preview):
     ids = ordered(w.PLAN)
     before = ids.index(stop) - int(preview)
     choices = selection(w.BASE, w.PLAN, ids[before]) if before >= 0 else {}
+    from scripts.stage_inputs import observe
+    begin = observe(w.BASE,w.PLAN)
     cfg = read(w.BASE, "appearance.json")
     checks = []
     for stage in w.PLAN["stages"]:
         sid = stage["id"]
+        begin(sid)
         path = safe(w.BASE, "source/" + sid + ".py", file=True)
         spec = importlib.util.spec_from_file_location("part_" + sid, path)
         mod = importlib.util.module_from_spec(spec)

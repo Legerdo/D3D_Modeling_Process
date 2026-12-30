@@ -149,7 +149,12 @@ def input_files(folder, manifest, plan):
     from ..bases import library
     from ..deform import contract
     refs=[folder/"reference_manifest.json", folder/"plan.json", *library.assets(folder, plan, require_catalog=True)]
+    from .. import handoff
+    refs.extend(handoff.preflight(folder, plan))
     refs.extend(contract.frozen(folder, plan))
+    if "integration" in plan:
+        from ..fullbody import dependencies
+        refs.extend(dependencies(folder,plan))
     if "appearance" in plan:
         from ..appearance.contract import frozen
         refs.extend(frozen(folder, plan))
@@ -172,7 +177,7 @@ def input_files(folder, manifest, plan):
         need(spec.get("garment") and spec.get("views") and spec.get("poses"),"의상 부품·구도·자세를 지정하세요.")
         need(bool(spec.get("static"))== (not plan["rig"]),"의상의 정적·가동 구분이 리그 계획과 다릅니다.")
         refs.append(cloth)
-    return refs
+    return list(dict.fromkeys(refs))
 
 
 def prepare(folder):
@@ -182,6 +187,8 @@ def prepare(folder):
     for key in ("PRODUCTION.md","PARTS.md","reference/README.md"):
         safe(folder,key,file=True)
     out=next_folder(safe(folder,"source_analysis"),"prep-")
+    from .projection import registration
+    projection=registration(plan)
     files=input_files(folder,manifest,plan)
     details={}
     if plan["version"]>=3:
@@ -215,6 +222,12 @@ def prepare(folder):
             Image.fromarray(display).save(path)
             files.append(path)
             details[key]={"size":[w,h],"bbox":list(mask.getbbox()),"pixels":int(np.count_nonzero(mask))}
+    if plan["kind"]=="character":
+        from tools.geometry.facial_hair import intake
+        facial_hair = intake(plan, out)
+        write(out / "facial_hair.json", facial_hair)
+        files.append(out / "facial_hair.json")
+        print("수염·피부 원화 판독", facial_hair["state"], facial_hair["note"])
     if plan["version"]>=3:
         from ..validation.details import check_reference
         check_reference(plan,out)
@@ -234,11 +247,11 @@ def prepare(folder):
         if not p.exists():
             write(p,template("stage.py",{"title":stage["id"]}))
     path=out/"prepared.json"
-    data={"created":clock(),"path":out.relative_to(folder).as_posix(),"views":details,
+    data={"created":clock(),"path":out.relative_to(folder).as_posix(),"views":details,"projection":projection,
           "inputs":hashes(folder,files),"scope":coverage(plan)}
     write(path,data)
     write(folder/"source_analysis"/"current.json",{"path":data["path"],"sha256":sha(path)},replace=True)
-    print(json.dumps({"directory":data["path"],"coverage":data["scope"],
+    print(json.dumps({"directory":data["path"],"projection_review":projection["conflicts"],"coverage":data["scope"],
          "next":"각 *_outline.png를 원본과 비교하세요. 문제가 없을 때 lock 명령에 관찰을 기록하세요."},ensure_ascii=False))
 
 
@@ -253,6 +266,12 @@ def lock(folder, observation=None):
     p=read(prep,"prepared.json")
     need(p["path"]==ref["path"],"시점 자료 폴더 불일치")
     verify_hashes(folder,p["inputs"])
+    from .. import handoff
+    handoff.preflight(folder,plan,p["inputs"])
+    if "integration" in plan:
+        from ..fullbody import dependencies
+        need(all(x.relative_to(folder).as_posix() in p["inputs"] for x in dependencies(folder,plan)),
+             "통합 원형과 안검·목 연결 기록을 prepare에서 다시 확인하세요.")
     from ..bases import library
     library.frozen(folder, plan, p["inputs"])
     from ..deform import contract
@@ -268,8 +287,12 @@ def lock(folder, observation=None):
     cameras=read(out,"cameras.json")
     need(cameras["meshes"]==0 and cameras["rigs"]==0, "빈 장면에서 등록하세요.")
     need(set(cameras["views"])=={v["id"] for v in plan["views"]},"카메라가 빠졌습니다.")
+    from .projection import registration,validate_lock
+    projection=registration(plan)
+    need(p.get("projection",projection)==projection,"준비 이후 투영 등록이 변경됐습니다.")
+    validate_lock(plan,cameras,projection)
     targets=[path,out/"cameras.json",folder/"source_analysis/current.json"]
-    token={"version":plan["version"],"locked":clock(),"observation":observation.strip(),"cameras":cameras,
+    token={"version":plan["version"],"locked":clock(),"observation":observation.strip(),"cameras":cameras,"projection":projection,
            "reference":p["path"],"coverage":coverage(plan),
            "inputs":{**p["inputs"],**hashes(folder,targets)}}
     write(folder/"review_lock.json",token)

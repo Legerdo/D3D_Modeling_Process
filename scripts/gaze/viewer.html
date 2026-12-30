@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src blob: data:">
+<title>%%NAME%% · 3D 시선과 눈꺼풀</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1460px;padding:2%;color:#153a3c;background:#f4f6f0;font:15px/1.55 system-ui,"Malgun Gothic",sans-serif;word-break:keep-all}
+header,nav,.bar{display:flex;gap:6px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+h1{font-size:clamp(18px,3vw,30px);margin:0}header{margin-bottom:14px}main{display:grid;grid-template-columns:minmax(0,1fr) 322px;gap:14px}
+aside,.view{border-radius:16px;background:white;border:1px solid #cedbd6;overflow:hidden}aside{padding:15px 19px}
+.stage{position:relative;flex:1;min-height:435px;background:radial-gradient(ellipse at 50% 38%,#486267,#162a31)}
+.view{display:flex;flex-direction:column}canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}
+.bar{position:absolute;top:12px;left:11px;right:11px;pointer-events:none;justify-content:flex-start}#angle,#lens{font:14px Consolas,monospace;color:white;background:#163435cb;padding:8px 12px;border-radius:9px}
+nav{padding:10px;justify-content:center}button,select{cursor:pointer;font:600 14px system-ui,"Malgun Gothic",sans-serif;color:#214242;padding:8px;border-radius:8px;background:#f4f7f2;border:1px solid #cedbd6}
+button:hover{background:#d7e7db}button[aria-pressed=true],.active{background:#0b6756;color:white}button:disabled{opacity:.6}
+h2{font-size:16px;margin:3px 0 10px}.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:9px 0}.keys button{font-size:17px}
+.meter{display:grid;grid-template-columns:48px minmax(50px,1fr) 48px;gap:6px;align-items:center;margin-top:11px;font-size:14px}
+input{width:100%;margin:0;accent-color:#228065}output{text-align:right;font:14px Consolas,monospace}hr{border:0;border-top:1px solid #e1e9e3;margin:15px 0}
+p,footer,small{font-size:13px;color:#4c6765}footer{margin-top:13px}p{margin:10px 0 0}b{color:#176352}#error{color:#912d21}
+#auto{width:100%;margin-top:10px}.mini{display:flex;flex-wrap:wrap;gap:5px}.mini>*{flex:1}.mini button{font-size:13px;white-space:nowrap}
+[hidden]{display:none!important}button:focus-visible,canvas:focus-visible{outline:3px solid #e1973d;outline-offset:-3px}
+.mini{min-width:0}#expressions{min-width:0}#expressions select{max-width:100%}
+#faceActions{display:flex;gap:6px;margin-top:9px}#faceActions>*{flex:1}
+#poseGuide{min-height:2.9em}#wide button{font-size:12px;padding:8px 4px}
+body.with-face main{align-items:start}body.with-face .view{position:sticky;top:10px}
+body.with-face .meter{grid-template-columns:58px minmax(42px,1fr) 42px}
+@media(max-width:860px){body.with-face .view{position:static}}
+@media(max-width:860px){main{grid-template-columns:1fr}.stage{min-height:min(56vh,460px)}.keys button{font-size:15px}nav button{font-size:12px;padding:7px 8px}aside{padding:12px}.meter{margin-top:8px}#angle,#lens{font-size:11px;padding:5px 7px}.bar{right:7px}nav{padding:8px;gap:4px}.bar{top:6px;left:7px}}
+.detail{position:absolute;pointer-events:none;display:flex;align-items:start;justify-content:start;
+ outline:2px solid #d4e3df93}
+.detail span{display:block;width:100%;text-align:center;background:#183337;color:#eff8f5;font-size:13px;line-height:23px;font-weight:600}
+#compareAngles{display:flex;align-items:center;justify-content:center;padding:0 10px 10px;gap:5px;flex-wrap:wrap}
+#compareAngles button{font-size:13px;padding:6px 12px}#compareAngles .hint{color:#455e65;font-size:13px;margin-right:4px}
+body.with-face .stage{min-height:clamp(360px,calc(100vh - 265px),775px)}
+@media(max-width:860px){body.with-face .stage{min-height:min(55vh,480px)}.detail span{font-size:11px;line-height:19px}}
+</style></head><body>
+<header><h1>%%NAME%% · 3D 시선과 눈꺼풀</h1><div class="mini"><button id="reset">초기화</button><button id="save">GLB 저장</button></div></header>
+<main><section class="view"><div class="stage"><canvas id="scene" tabindex="0" aria-label="모델 회전과 시선 조작"></canvas>
+<div class="bar"><span id="angle">준비 중</span><span id="lens">직교 · 조형 기준</span></div>
+<div class="detail" id="oblique" hidden><span></span></div><div class="detail" id="profile" hidden><span></span></div>
+</div><nav id="cameras" aria-label="관찰 각도"></nav>
+<div class="mini" style="padding:0 10px 12px"><button data-frame="0">두상</button><button data-frame="1">두 눈</button><button data-frame="2">한쪽 눈</button>
+<button id="mouthZoom" data-frame="3" hidden>입</button>
+<button id="closer">＋</button><button id="farther">−</button><button id="ortho" aria-pressed="false">원근 보기</button></div>
+<div id="compareAngles" role="group" aria-label="같은 표정의 눈매 사선과 측면"><span class="hint">눈매 비교</span><button data-side="0">끄기</button><button data-side="1">좌 45° · 90°</button><button data-side="-1">우 −45° · −90°</button></div></section>
+<aside><h2>시선 방향</h2><div class="keys" id="directions"></div>
+<label class="meter">좌우<input id="x" step="any" type="range"><output id="xx"></output></label>
+<label class="meter">상하<input id="y" step="any" type="range"><output id="yy"></output></label>
+<label class="meter">감기<input id="blink" type="range" step="any" min="0" max="1" value="0"><output id="bb"></output></label>
+<button id="auto" class="active">시선·감기 시험 재생</button><hr>
+<div id="expressions"></div><h2>표시 부품</h2>
+<div class="mini"><button data-parts="base">가림 해제</button><button data-parts="worn">전체</button><button data-parts="eyes">안구만</button><button data-parts="socket">눈구멍</button></div>
+<p>기본과 초기화는 직교입니다. 원근에서 달라 보이면 같은 각도에서 직교로 돌아와 비교하세요. 시선은 정면의 관찰자 기준입니다. 드래그로 카메라를 돌리고 휠로 확대합니다. 방향키로 시선을 바꾸고 Home으로 중앙을 봅니다.</p></aside></main>
+<footer><div id="error" role="alert"></div><b id="hash"></b> · 검수 GLB의 직접 조작 화면입니다. 시험 재생은 뷰어가 시선을 제어합니다. 내장 동작은 GLB에서 확인하세요. 재질과 가림은 별도 기준 렌더링 사진을 함께 봅니다.</footer>
+<script id="source" type="application/octet-stream">%%ASSET%%</script>
+<script id="settings" type="application/octet-stream">%%CONFIG%%</script>
+<script>%%SCRIPT%%</script></body></html>

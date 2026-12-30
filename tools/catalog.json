@@ -2,6 +2,521 @@
   "version": 1,
   "entries": [
     {
+      "id": "soleCoverage",
+      "purpose": "발바닥 가림 · 실제 교환본의 신발 밑면과 피부를 발목 기준의 아래 방향에서 대조",
+      "input": "인계 GLB, 착장 신발 부품, 발목 본과 중립 또는 지정 저장 동작",
+      "output": "프레임과 좌우별 유효 광선 수, 노출 수, 바닥 가림 거리와 판독 신호",
+      "origin": "신발 바닥이 열린 경우 피부가 벽에 전혀 닿지 않아도 밑창 너머로 발이 보임",
+      "use": "여러 밑창 조각을 함께 측정한다. 맨발·의도적으로 열린 신발·투명 재질은 적용 범위를 별도 확인한다.",
+      "check": "python -B tests/test_sole_coverage.py 및 python -B -m tools sole-check 작업ID --pose Yoga 824",
+      "paths": ["tools/review/sole_coverage.py","tests/test_sole_coverage.py","references/sole_coverage.md"]
+    },
+    {
+      "id": "activeDelivery",
+      "purpose": "가동 전신 인계 · 단일 소체와 분리 두상에서 일곱 저장 동작, 재생, 시선과 손 시험을 확인",
+      "input": "최초 인계 범위와 역할표, BLEND 액션과 실제 GLB 관절 채널, 조립·촬영 근거",
+      "output": "인계 검증 결과 또는 기존 모델을 보존하는 독립 전신 검토판과 발췌 영상",
+      "origin": "화면 시범만 있는 인계와 저장 가동본의 혼동, 손 자료가 전용 동작판과 분리되던 사례",
+      "use": "신규 가동 사람형은 기본 적용. 독립 재적용은 실제 저장 클립을 가진 가동 전신에만 사용",
+      "check": "python -B tests/test_active_delivery.py 및 python -B -m tools delivery-check 작업ID",
+      "paths": [
+        "scripts/handoff.py", "scripts/active_proof.py", "scripts/review_package.py",
+        "scripts/compatibility/source_delivery.json", "tools/review/delivery_trial.py",
+        "tools/review/motion_frames.py",
+        "tools/review/trial_lineup.py", "tools/review/trial_lineup.html",
+        "tools/review/hand_port.py", "tools/review/movement_hands.js",
+        "tests/test_active_delivery.py", "docs/ACTIVE_DELIVERY.md", "validation/active_delivery.md"
+      ]
+    },
+    {
+      "id": "reviewReuse",
+      "purpose": "조립 입력 분리와 후보 검토 자료 재사용, 표정 교차의 고정 면과 피부 위치 재사용, 회전 영상만 촬영",
+      "input": "단계별 작업 파일 및 도구, 원화·후보 봉인, 고정된 면 번호와 현재 자세, 승인된 편집본과 교환본",
+      "output": "후보 재사용 판정과 이전 근거, 모든 시선 자세의 검사, 144프레임 영상과 승인 근거 대응표",
+      "origin": "의상만 바꾼 뒤 얼굴 후보가 반복 생성되고 영상 작성 중 승인 GLB가 다시 내보내진 사례",
+      "use": "동일 작업에서 명시한 범위만 재사용. 조립·착장·영상 판정과 재수입 검사는 유지",
+      "check": "python -B tests/test_active_delivery.py 및 python -B tests/test_fullbody.py",
+      "paths": ["scripts/stage_inputs.py", "scripts/orbit.py", "scripts/gaze/probe.py", "tools/review/gaze_cross.py", "docs/ACTIVE_DELIVERY.md"]
+    },
+    {
+      "id": "graspPreview",
+      "purpose": "파지 시험 · 작은 공, 농구공, 컵, 봉, 카드, 필기구와 검지 걸기용 방아쇠울 모형의 근접 간격과 교차 확인",
+      "input": "전신 동작판의 각 손바닥 좌표, 세 마디 스킨과 끝마디 정점, 실물 단위 검사 물체",
+      "output": "Showroom.html#grip의 7개 파지 시범, 손별 삼각면 검사와 근접 거리",
+      "origin": "끝 자세가 맞아도 고리에 들어갈 때 관통하거나 컵을 잡을 때 엄지가 떨어지는 현상",
+      "use": "표준 전신 검토판에서 양손을 각각 점검한다. 양손목 분리 농구공, 작동부 없는 고리. 힘·마찰·전신 도달은 미확인",
+      "check": "python -B tests/test_hand_preview.py 및 docs/GRASP.md의 실제 출력본 시험",
+      "paths": ["tools/geometry/grasp.py", "tools/geometry/finger_fit.py", "tools/review/grasp_view.js", "tools/geometry/hand_pose.py", "tools/review/hand_view.js", "tests/hand_preview_smoke.cjs", "tests/test_hand_preview.py", "docs/GRASP.md"]
+    },
+    {
+      "id": "fingerPreview",
+      "purpose": "전신동작 검토판에서 양손 손가락 펴기, 주먹, 브이, 엄지 올리기, 집기와 중립 복귀 검사",
+      "input": "공용 손목과 손가락 30본을 가진 단일 스킨 GLB, 휴식 관절 위치와 피부 가중치",
+      "output": "Showroom.html#hands의 양손 자세, 프레임별 주름 보정량 및 교차·거리 기록",
+      "origin": "일괄 굽힘에서 엄지가 검지를 통과하고 마디 안쪽 피부가 겹치는 현상",
+      "use": "공용 전신 프리뷰용. 손목 방향과 마디가 다른 구조, 실제 물체 파지, 외부 엔진 동작은 개별 검증",
+      "check": "python -B tests/test_hand_preview.py 및 docs/HAND_PREVIEW.md의 실제 WebGL 점검",
+      "paths": ["tools/geometry/hand_pose.py", "tools/geometry/finger_fit.py", "tools/review/hand_view.js", "tools/review/standard_motion.py", "tools/review/preview_capture.cjs", "scripts/motion_preview.py", "tests/test_hand_preview.py", "tests/hand_preview_smoke.cjs", "docs/HAND_PREVIEW.md"]
+    },
+    {
+      "id": "facialHair",
+      "purpose": "남성·수염·실사·반실사 원화에서 지시 문구 없이 얼굴의 점 분포를 판독하고 짧은 수염을 피부에 고정",
+      "input": "정면 확대와 마스크, 턱끝, 제작자가 대조한 옆면, 부위별 농도와 휴식 UV",
+      "output": "facial_hair.json, 모델별 미세 점 텍스처와 기본색에 곱하는 UV 층",
+      "origin": "짧은 수염이 단색 그늘에서 사라지고 밀도와 점 지름이 커지면 턱에 띠가 생기는 관찰",
+      "use": "사용자가 언급하지 않아도 사람형 prepare에서 확인. 콧수염·긴 수염이 외곽을 바꾸면 별도 모속으로 조형",
+      "check": "python -B tests/test_portrait_motion.py",
+      "paths": ["tools/geometry/facial_hair.py", "scripts/reference/inputs.py", "references/facial_hair.md", "references/portrait_lighting.md", "tests/test_portrait_motion.py"]
+    },
+    {
+      "id": "standardMotion",
+      "purpose": "전신동작 미리보기와 회전 영상. 표준 출력 때 실제 GLB로 3D 검토판 생성",
+      "input": "인계한 가동 전신 GLB와 BLEND, 저장 클립 또는 공용 소체와 발 지지 설정",
+      "output": "Showroom.html, FFmpeg 환경의 movement.mp4와 기존 영상이 없을 때 orbit.mp4",
+      "origin": "기존 수집은 이미 작성된 전용 검토판만 복사해 저장 클립이 없는 전신에서 움직임이 누락됨",
+      "use": "공용 단일 스킨 전신. 전용 판 보존, 열람 시범과 저장 동작 구별, 시범은 심화 관절 검증에서 제외",
+      "check": "python -B tests/test_portrait_motion.py 및 실제 collect와 verify, 오프라인 재생 대조",
+      "paths": ["scripts/motion_preview.py", "tools/review/standard_motion.py", "tools/review/preview_pose.py", "tools/review/preview_player.html", "tools/review/preview_player.js", "tools/review/preview_capture.cjs", "tests/test_portrait_motion.py"]
+    },
+    {
+      "id": "morphProgram",
+      "purpose": "교환 파일의 모프 수와 그리기 프로그램에서 실제로 사용하는 가중치 배열의 길이를 대조",
+      "input": "가동 GLB, 프로젝트의 승인 외관 검사기와 옷감별 잔차 한도",
+      "output": "관측한 노드 수, 불일치 부품·길이, 전신의 어깨별 가동 정밀도",
+      "origin": "베프리 옷깃을 들어 올릴 때 편집본과 달리 표시된 오른쪽 변위",
+      "use": "F4의 불러오기 확인에서 실제로 한 번 그리고 F6에서 인계 파일로 확인",
+      "check": "python -B tests/test_morph_width.py",
+      "paths": [
+        "tools/review/morph_width.py",
+        "tools/review/morph_width.js",
+        "tools/geometry/precise_reach.py",
+        "references/morph_width.md",
+        "tests/test_morph_width.py"
+      ]
+    },
+    {
+      "id": "clothGrid",
+      "purpose": "계산 비용이 큰 의상의 평평한 내부 사각 격자만 성기게 하고 접합선과 자세를 보존",
+      "input": "정규 사각 원단의 정점색·편집 법선·단일 UV·본 분담·오차 한도",
+      "output": "재단선과 좌표를 유지한 편집 격자와 기저면 재투영 거리",
+      "origin": "베프리의 큰 점퍼와 세로 주름에 반복되는 어깨·허리 모프의 복원 크기 조사",
+      "use": "F3 기저형에서만 선택 적용하고 이전 외관·실제 교환 크기·전체 가동을 재검증",
+      "check": "python -B tests/test_cloth_grid.py",
+      "paths": [
+        "tools/geometry/cloth_grid.py",
+        "tests/test_cloth_grid.py",
+        "references/cloth_grid.md"
+      ]
+    },
+    {
+      "id": "poseDrape",
+      "purpose": "목과 허리의 실제 회전에 맞춰 단발 끝·점퍼 밑단의 동작 공간을 분리",
+      "input": "등록된 본과 의상·모발 격자, 팔과 목·허리의 상대 회전, 면별 작용 구역",
+      "output": "기존 액션 안의 변위 키, 같은 신호 병합 수",
+      "origin": "베프리 전신에서 깃과 단발, 옆구리 신전의 점퍼와 치마 침범",
+      "use": "기존 팔·주름 계산 다음에 한 번 적용하고 양쪽 파일의 시점별 교차를 검사",
+      "check": "python -B tests/test_pose_drape.py",
+      "paths": [
+        "tools/geometry/pose_drape.py",
+        "tools/geometry/pose_sample.py",
+        "tests/test_pose_drape.py",
+        "references/pose_drape.md"
+      ]
+    },
+    {
+      "id": "napeTransfer",
+      "purpose": "가동 두상의 뒷목 깊이, 숙임에서 원단과 짧은 모발 끝이 피부에 새로 묻히는지 대조",
+      "input": "전신 원형의 다섯 단면, 가동 두상, 모발 뿌리 역할과 요가 동작",
+      "output": "인물별 보정량과 모발 끝 묻힘, 전후표의 뒷목 14구도",
+      "origin": "니코의 짧은 머리 아래로 드러난 뒷목과 뒤통수 후퇴 재현",
+      "use": "연결 고리와 눈높이 등록 후 얼굴 선발 전에 후면만 조형하고 가동 중 재측정",
+      "check": "python -B tests/test_nape.py",
+      "paths": [
+        "tools/geometry/nape.py",
+        "tools/geometry/nape_mount.py",
+        "tools/review/nape.py",
+        "tools/review/hairline.py",
+        "references/nape_fit.md",
+        "tests/test_nape.py"
+      ]
+    },
+    {
+      "id": "poseBatch",
+      "purpose": "같은 프레임과 스킨의 연산을 공유하되 서로 다른 동작과 형식은 구분. 단독 회전에서는 동일한 축과 각도의 장착물만 모아 대조",
+      "input": "검증한 GLB의 한 자세, 접촉 부품과 스킨",
+      "output": "부품별 실제 좌표와 보수적 공간 경계",
+      "origin": "전신 교차·착장·모발 진단의 같은 행렬 계산 통합",
+      "use": "프레임마다 독립 생성하고 실제 교차와 경계의 일치 확인",
+      "check": "python -B tests/test_pose_batch.py",
+      "paths": [
+        "tools/review/pose_batch.py",
+        "references/pose_reuse.md",
+        "tests/test_pose_batch.py",
+        "tools/review/fit_batch.py",
+        "tests/test_fit_batch.py"
+      ]
+    },
+    {
+      "id": "knitSole",
+      "purpose": "구두 안에서 끝난 양말을 신발 해제에도 유지",
+      "input": "발 단면과 양말 끝 고리, 굽 높이 및 의상 도해",
+      "output": "착장·맨발 복원과 분리된 발끝 원단",
+      "origin": "원래 편집본의 가려진 안단과 지지부를 추적",
+      "use": "조립 전 의상 복사본에 발끝을 연결한 뒤 분리 키와 지지 대조",
+      "check": "python -B tests/test_knit_sole.py",
+      "paths": [
+        "tools/geometry/knit_sole.py",
+        "references/knit_sole.md",
+        "tests/test_knit_sole.py"
+      ]
+    },
+    {
+      "id": "portraitField",
+      "purpose": "가동 두상의 곡면과 표정에 같은 단면 변환을 적용하고 회전 구와 목 자리를 유지",
+      "input": "등록 편집 원형, 얼굴 부품·본, 구면 중심과 배율, 턱·코·볼·입선·이마 단면과 홍채색",
+      "output": "작업 전용 독립 두상 편집본과 파일 지문",
+      "origin": "승인된 가동 격자의 안검·구강 연결을 보존하고 인물마다 별도 조형",
+      "use": "전신 이식의 F0에서 원시 투영과 대응을 확인한 후 적용하고 결합 전후 교차와 가동을 다시 대조",
+      "check": "python -B tests/test_portrait_field.py",
+      "paths": [
+        "tools/geometry/portrait_field.py",
+        "tools/geometry/lid_arc.py",
+        "tools/geometry/body_source.py",
+        "tools/geometry/layer_motion.py",
+        "tools/geometry/action_fit.py",
+        "tools/geometry/action_space.py",
+        "tools/geometry/stitch_band.py",
+        "tools/geometry/side_fit.py",
+        "tests/test_layer_motion.py",
+        "tests/test_portrait_field.py",
+        "references/portrait_transfer.md"
+      ]
+    },
+    {
+      "id": "splitHead",
+      "purpose": "별도 두상과 전신의 실제 경계를 연결하고 기존 리그와 가중치, 안검과 입의 역할을 확인",
+      "input": "원형 두 편집본의 지문, 기준 고리, 안와·안검·목과 골격, 지지부 등록",
+      "output": "파생 정점·면 대장, 연결 띠의 본·법선·색·키 대조, 양말 통로와 신발 지지선의 높이 검토",
+      "origin": "바닥이 닫힌 두상과 목 피부를 일대일 봉합할 수 없는 경우",
+      "use": "prepare 전 body-check, 가동 전신의 body-publish 후 movement와 film, collect 한 번과 verify",
+      "check": "python -B tests/test_fullbody.py",
+      "paths": [
+        "scripts/fullbody.py",
+        "tools/geometry/transplant.py",
+        "tools/geometry/neck.py",
+        "tools/review/join_checks.py",
+        "tools/review/integration.py",
+        "tests/test_fullbody.py",
+        "docs/FULL_BODY_PILOT.md",
+        "validation/full_body.md",
+        "references/full_body.md"
+      ]
+    },
+    {
+      "id": "orbitalProjection",
+      "purpose": "교차하는 면이 없어도 사선에서 구체가 피부 실루엣을 넘는지 검사",
+      "input": "실제 GLB의 안구 본과 정점, 양쪽 피부와 모프 역할",
+      "output": "기본·교차 자세별 수평 361방향의 외곽 이탈과 가장 작은 여유",
+      "origin": "관자놀이 쪽 흰 구가 얼굴 밖으로 보이던 사례",
+      "use": "회전축에서 잰 바깥구를 쓴다. 비구면의 외곽 경보와 실제 노출은 구분한다.",
+      "check": "python -B -m tools body-check 작업ID --final",
+      "paths": [
+        "tools/review/orbital.py"
+      ]
+    },
+    {
+      "id": "activePose",
+      "purpose": "두 손 도약 인사와 좌우 신전·런지·균형을 구동하고 실제 지지·이륙·손높이를 대조",
+      "input": "24 fps 전신 리그, 발과 손의 기준점, 척추 및 옷 움직임 설정",
+      "output": "인사와 요가 액션, 팔과 소매의 연동 모프, 접지와 쇄골·팔 단면 검사",
+      "origin": "팔을 머리 위로 올리면 피부가 얇아지며 티셔츠 문양이 가려진 사례",
+      "use": "선발 전 upper_support에서 가슴과 팔 분담을 정하고 조립에서 reach와 dynamic_pose를 사용",
+      "check": "python -B tests/test_fullbody.py",
+      "paths": [
+        "tools/geometry/dynamic_pose.py",
+        "tools/geometry/upper_support.py",
+        "tools/geometry/pose_controls.py",
+        "tools/geometry/reach.py",
+        "tools/review/active_pose.py"
+      ]
+    },
+    {
+      "id": "shoeChange",
+      "purpose": "상의·양말을 유지한 채 신발을 해제하고 발의 기울기에 따라 지지 높이를 복구",
+      "input": "신발 가림 목록, 발 받침과 양말 키, 발가락 노출 시 실제 발바닥 표면, 밑창 기준면과 저장한 동작",
+      "output": "부분 착탈 채널 번호와 높이, 외부 14컷과 편집본 6컷의 대응 및 관통 대조",
+      "origin": "로퍼를 숨긴 뒤 발끝으로 지지하는 동안 생기는 유격",
+      "use": "전신 시범의 한 가지 부분 착탈에 한한다. 여러 벌을 자유 교체하는 기능과 구분한다.",
+      "check": "python -B -m tools movement 작업ID",
+      "paths": [
+        "tools/geometry/footwear.py",
+        "tools/geometry/heel_support.py",
+        "tools/review/wardrobe.py",
+        "tools/review/wardrobe_native.py",
+        "tools/review/wardrobe.html"
+      ]
+    },
+    {
+      "id": "surfaceReview",
+      "purpose": "같은 GLB 자세의 정점색, 카메라 법선, 16비트 깊이를 픽셀별로 확인",
+      "input": "인계본과 표정·동작·안구 외곽 측정 및 지지점, 선택적으로 이전 전신과 입력 지문",
+      "output": "표면 4구도 및 선택한 두상 전후 비교 14쌍",
+      "origin": "카메라·조명 차이로 볼·입·목의 실제 굴곡을 판단하기 어려운 경우",
+      "use": "움직임 검토 결과에서 제공한다. --origin-portrait는 별도 인계 원본과 원화가 일치할 때만 사용한다.",
+      "check": "python -B -m tools movement 작업ID --origin-portrait",
+      "paths": [
+        "tools/review/surface_field.py",
+        "tools/review/surface_field.html",
+        "tools/review/portrait_pair.py",
+        "tools/review/portrait_pair.html"
+      ]
+    },
+    {
+      "id": "coverageIndex",
+      "purpose": "같은 검사 형식·시점·채널에서 RGBA가 같은 의상 화면을 한 번씩 판독",
+      "input": "전체 차수의 원본 해시와 PNG",
+      "output": "원본을 보존하는 로컬 판독표와 파일·고유 화소·보수적 묶음 수",
+      "origin": "자세마다 같은 부위 촬영을 반복할 때 생기는 중복 판독",
+      "use": "최초 관찰을 고정한 뒤 사용한다. 형식이나 확인 목적이 다르면 따로 남긴다.",
+      "check": "python -B -m tools evidence 작업ID --save",
+      "paths": [
+        "tools/review/evidence.py"
+      ]
+    },
+    {
+      "id": "projectionReview",
+      "purpose": "투영 방식과 카메라 중심·화각·배율, 편집 탭과 보조 촬영 구분",
+      "input": "원화 구도와 잠금, 저장한 편집본과 GLB 실측",
+      "output": "카메라별 투영·거리·높이와 실제 행렬 및 뷰포트 대조",
+      "origin": "사선에서 가림과 투영 차이를 메시 변형과 구분",
+      "use": "원화 등록 전과 잠금, 매 단계 저장과 재개방, 최종 검토",
+      "check": "python -B tests/test_camera_review.py",
+      "paths": [
+        "scripts/reference/projection.py",
+        "scripts/blender/stage_views.py",
+        "docs/CAMERA.md",
+        "tests/test_camera_review.py"
+      ]
+    },
+    {
+      "id": "portraitTurn",
+      "purpose": "같은 표정과 시점으로 머리를 한 바퀴 돌려 볼과 턱선의 접합, 옆머리 가림을 대조",
+      "input": "검증한 인계 GLB와 같은 지문의 회전 검토판, 중립 안구·입 제어",
+      "output": "별도 비교 폴더의 15초 무음 1080p MP4와 영상 지문",
+      "origin": "정면과 옆 모습이 일치해도 45도 부근의 먼 볼만 안으로 들어간 사례",
+      "use": "정면과 양 사선의 추가 검토가 필요할 때만 촬영한다. 수평각 27~63도는 프레임당 0.5도씩 대조한다.",
+      "check": "python -B -m tools face-turn 작업ID",
+      "paths": [
+        "tools/review/face_turn.py",
+        "tools/review/face_turn.mjs"
+      ]
+    },
+    {
+      "id": "irisVisibility",
+      "purpose": "실제 인사 중 뜬 눈의 흰자에 홍채가 일부 가려지는 구간과 의도한 눈 감기를 분리",
+      "input": "가동 안구와 표정이 등록된 인계 GLB, 시선 본, 홍채 반경과 인사 클립",
+      "output": "양안 표면의 15개 표본, 실제 감기·윙크 시점과 시선 본 추종 오차, 검토실의 인사 확대 지점",
+      "origin": "별도 홍채가 움직여서 흰자와 교차했으나 동공 전체는 보이는 것처럼 남았던 관찰",
+      "use": "시선 부품의 연결 검사를 거친 구면 안구에 적용하고 장식과 옆모습은 착장 상태로 대조한다.",
+      "check": "python -B -m tools greeting-eyes 작업ID",
+      "paths": [
+        "tools/review/iris_track.py"
+      ]
+    },
+    {
+      "id": "faceSweep",
+      "purpose": "가동 인물의 안와 아래와 볼, 윗입술 옆과 아래턱을 실제 표정별로 수평 회전 검사",
+      "input": "교환본의 피부·윤곽·안구·표정, 입선과 눈높이, 0.5도 간격 직교 투영",
+      "output": "표정별 양 사선 재확인 위치와 윤곽 단차, 동작 검토판의 중립선 비교와 표정 순회",
+      "origin": "정면과 측면은 양호하나 중간 각도나 특정 표정에서만 나타난 볼 꺼짐과 코 밑 역면 노출",
+      "use": "가동 인물의 두상과 조립 검수. 보조각은 원화 대응 점수와 구분하며 사람이 재확인한다.",
+      "check": "python -B -m tools face-sweep 작업ID --summary",
+      "paths": [
+        "tools/review/face_sweep.py",
+        "tools/review/lid_check.py",
+        "tools/review/face_controls.js"
+      ]
+    },
+    {
+      "id": "faceVolume",
+      "purpose": "사선에서 광대와 입 옆·하악의 실제 표면과 음영 문제를 구분",
+      "input": "현재 작업의 기준점, 안구, 피부와 별도 윤곽, 부위별 조형량",
+      "output": "표정 유지 조형, 실제 17구도, 0.5도 정밀 회전과 중립·미소·개구의 수평 단면, 선택형 전후 비교",
+      "origin": "동일 자세의 양 사선에서 입 주변과 볼의 전환을 대조한 작업",
+      "use": "정면과 턱선에 맞춘 깊이 단독 모드 또는 독립 폭 조형. 체형별로 선택하고 고정점·표정·윤곽을 다시 검사",
+      "check": "python -B -m tools face-sections 작업ID",
+      "paths": [
+        "tools/geometry/face_volume.py",
+        "docs/FACE_VOLUME.md",
+        "tools/review/face_section.py",
+        "tools/review/face_section.html"
+      ]
+    },
+    {
+      "id": "refreshFiles",
+      "purpose": "열린 검토 폴더의 이름을 바꿀 수 없을 때 승인 사본을 파일 단위로 갱신",
+      "input": "공식 인계 ID, 최신 사본의 current.json과 파일별 지문",
+      "output": "변경 파일 수와 크기, 적용 시 오프라인 모델 폴더와 최신 대장",
+      "origin": "열린 폴더의 전체 교체가 거부되어도 검증한 기존 사본을 보존하며 같은 자료를 구성",
+      "use": "기존 파일이 온전하고 하위 폴더 구성이 같으며 제거할 자료가 없을 때만 사용",
+      "check": "python -B -m tools refresh-files 작업ID",
+      "paths": [
+        "tools/review/refresh.py"
+      ]
+    },
+    {
+      "id": "motionFilm",
+      "purpose": "검토한 착장과 표정으로 기본 25초 또는 도약 인사와 신전·런지를 담은 40초 영상을 만든다.",
+      "input": "검증한 24 fps 인계 GLB, 전신 검토의 전체 프레임과 얼굴 제어 대장",
+      "output": "Review/Motion.mp4와 report/film.json, 검토 홈 구간 이동, 선택한 인물의 비교 영상과 지문",
+      "origin": "전신 판독 중 표정의 움직임도 바로 볼 수 있도록 같은 3D 자세를 두 방향에서 촬영",
+      "use": "실제 머리 직계 안구와 눈썹·입 키, 일치하는 인사·보행 동작이 있는 인물 전용. 기본 작업의 요가는 3D 화면에서, 확대 동작은 영상과 3D 화면에서 판독",
+      "check": "python -B -m tools film 작업ID",
+      "paths": [
+        "tools/review/film.py",
+        "tools/review/ensemble.py",
+        "tools/review/film.mjs"
+      ]
+    },
+    {
+      "id": "motionTurns",
+      "purpose": "기본 인사·보행·춤·요가의 8방향 전신과 소체를 실제 교환본 뷰어에서 비교",
+      "input": "같은 인계본의 동작별 검토 자세와 유효성 대조 기록",
+      "output": "8방향 회전표 6장, 시선·손 확대표, 이전 인계가 있으면 굽힘 전후표",
+      "origin": "정면에서 가려지던 무릎과 팔꿈치의 눌림을 다른 방향에서 검출",
+      "use": "같은 자세를 8방향에서 보며 측정한 골반 위치와 판독판에서 사용한 값을 대조",
+      "check": "python -B -m tools movement 작업ID",
+      "paths": [
+        "tools/review/turns.py",
+        "tools/review/turns.mjs",
+        "tools/review/flexion_plate.py",
+        "tools/review/hinge_plate.py"
+      ]
+    },
+    {
+      "id": "yoga",
+      "purpose": "전신 회전·정지와 비틀기, 머리가 움직일 때 정면 보상 주시, 본 주변의 윤곽 검사",
+      "input": "가동 기준·홍채 중심, 인물별 리그와 겉옷, 승인본 및 교환본",
+      "output": "요가 테스트 액션, 17구간의 전 프레임 중심선과 직경 점검, 목·양팔·눈의 실제 반응",
+      "origin": "무릎 바로 아래와 위팔에서 단일 검사 고리 밖의 국소 붕괴를 찾고 수선하는 절차",
+      "use": "원래 단면·부피와 전신 작동을 함께 대조하고 각 인물에서 다시 촬영",
+      "check": "python -B tests/test_movement.py",
+      "paths": [
+        "tools/geometry/yoga.py",
+        "tools/geometry/yoga_rig.py",
+        "tools/geometry/joint_envelope.py",
+        "tools/review/limb_guard.py",
+        "tools/review/yoga_check.py",
+        "docs/YOGA.md"
+      ]
+    },
+    {
+      "id": "motionPrecheck",
+      "purpose": "승인 착장에서 단독 회전, 클립 등록, 관절 부피·접지·하의 접촉을 조립 촬영 전에 대조",
+      "input": "현재 작업의 승인 착장과 잠근 관절·변형 계약, 조립 호출부",
+      "output": "선발 전 허벅지·무릎·발목 예측, 재단선 진단, 두 형식의 축·각도·최초 프레임과 상태 요약",
+      "origin": "끝각에서만 나타나는 관절 눌림과 연속 동작의 의상 교차",
+      "use": "한 번에 하나씩 자동 진단한 후 정식 촬영과 검토로 인계 여부를 판정",
+      "check": "python -B -m tools movement-check 작업ID",
+      "paths": [
+        "tools/review/movement_check.py",
+        "tools/review/movement_scene.py",
+        "tools/review/hip_draft.py",
+        "tools/review/drape_probe.py",
+        "validation/movement.md"
+      ]
+    },
+    {
+      "id": "movementReview",
+      "purpose": "재생 중 교차와 관절 변형의 발생 시점을 실제 검토 화면에 연결",
+      "input": "인계 지문, 단면·면 변형, 가동 및 시선 근거, 원인별 재검토 기록",
+      "output": "프레임 바로 가기, 작성자 기록, 사용자 판독 및 메모 저장",
+      "origin": "동작 결함을 공통 절차로 재현하고 수정한 뒤 확인하는 방법",
+      "use": "제작자와 사용자의 판단을 서로 구분하며 자동으로 승인하지 않는다",
+      "check": "python -B tests/test_movement.py",
+      "paths": [
+        "tools/review/confirmation.py",
+        "tools/review/decision.html",
+        "docs/MOTION_REPAIR.md"
+      ]
+    },
+    {
+      "id": "videoWorkspace",
+      "purpose": "인계가 끝난 회전 영상의 작업용 중복 파일 대조",
+      "input": "현재 인계 ID와 영상 원본, 조립 근거",
+      "output": "대상 목록과 크기, 요청 시 확인한 임시 촬영만 제거",
+      "origin": "중간 프레임이 프로젝트 공간에 쌓이지 않도록 정리",
+      "use": "공식 검증 후 사용하며 기본 실행은 읽기 전용",
+      "check": "python -B -m tools video-workspace 작업ID",
+      "paths": [
+        "tools/review/video_workspace.py"
+      ]
+    },
+    {
+      "id": "lineup",
+      "purpose": "전신 가동 검토판에 대한 로컬 색인",
+      "input": "현재 models의 인계별 검증 파일과 3D 화면",
+      "output": "projects/_checks/comparisons/Motion.html 하나",
+      "origin": "여러 리그의 같은 동작과 가동 중 관절 단면의 극값을 골라 확인",
+      "use": "승인된 개별 폴더를 유지하고 같은 표정·사선의 축소 비교와 정밀 회전 링크를 선택해 표시",
+      "check": "python -B -m tools lineup --bands --faces",
+      "paths": [
+        "tools/review/lineup.py",
+        "tools/review/lineup.html"
+      ]
+    },
+    {
+      "id": "orbitalFit",
+      "purpose": "단일 안구와 안와·눈꺼풀의 대응, 이마와 입술의 표면 여유",
+      "input": "같은 인물의 중립 표면과 눈의 작업별 기준",
+      "output": "실제 안구와 네 단계 감기, 상하 추종·눈썹 키와 턱 윤곽 복귀",
+      "origin": "가동 안구와 표정 교차 시험",
+      "use": "실제 피부와 별도의 윤곽선을 구분하고 조립 단계에서 의상까지 다시 검사",
+      "check": "python -B tests/gaze_smoke.py --face",
+      "paths": [
+        "tools/geometry/eyefit.py",
+        "tools/geometry/eye_arrays.py",
+        "tools/geometry/ocular_uv.py",
+        "tools/geometry/ocular_rig.py",
+        "docs/GAZE_CROSS.md"
+      ]
+    },
+    {
+      "id": "movement",
+      "purpose": "편집본·교환본의 걷기, 앉기, 달리기, 제자리 점프, 연속 셔플 동작",
+      "input": "전신 리그와 밑창, 선발 전 무릎·발목 분담, 진동선 뒤 여유와 겹치는 옷의 안팎 관계와 등 뒤 가닥의 깊이·지지 몫과 팔꿈치의 후방 이동, 실제 클립, 출력 지문",
+      "output": "24 fps 기본 동작·요가, 전신 검토 화면과 교차·가동 단면·봉제선 간격 기록, 선택한 긴 머리 단면과 등 지지 가중치",
+      "origin": "시선과 독립적으로 전신에서 착장·관절의 손상을 검토",
+      "use": "동작을 등록한 뒤 한 사람씩 제작하며 실측 후 실제 동작 화면도 확인",
+      "check": "python -B -m tools movement-bands 작업ID 및 python -B -m tools movement 작업ID",
+      "paths": [
+        "tools/geometry/articulation.py",
+        "tools/geometry/strides.py",
+        "tools/geometry/posture_cloth.py",
+        "tools/geometry/stitch.py",
+        "tools/geometry/garment_binding.py",
+        "tools/geometry/lining.py",
+        "tools/geometry/overcoat.py",
+        "tools/geometry/shoulder_ease.py",
+        "tools/geometry/sash.py",
+        "tools/geometry/packed_skin.py",
+        "tools/geometry/drape_transfer.py",
+        "tools/geometry/flexion.py",
+        "tools/geometry/locomotion.py",
+        "tools/review/movement.py",
+        "tools/review/movement.js",
+        "tools/review/movement.html",
+        "tools/review/movement_probe.py",
+        "tools/review/shell_side.py",
+        "tools/geometry/outline_pair.py",
+        "tests/test_shell_side.py",
+        "tools/review/inbetweens.py",
+        "tools/review/key_tracks.py",
+        "docs/MOVEMENT.md",
+        "references/movement.md"
+      ]
+    },
+    {
       "id": "registry",
       "purpose": "공용 도구 대장, 누락 파일과 임시 의존 조사",
       "input": "저장소 또는 배포 사본",
@@ -63,7 +578,11 @@
       "origin": "실제 경계 투영에서 얻는 양방향 최근접점과 방향 대조",
       "use": "시험 자세 보조. 반복 도중 점이나 각도는 호출자가 제한하고 재촬영한다.",
       "check": "python -B -m unittest discover -s tests -p test_tools.py",
-      "paths": ["tools/geometry/fitting.py", "references/geometry.md", "tests/test_tools.py"]
+      "paths": [
+        "tools/geometry/fitting.py",
+        "references/geometry.md",
+        "tests/test_tools.py"
+      ]
     },
     {
       "id": "outlineSystem",
@@ -73,7 +592,11 @@
       "origin": "여러 부품이 한 실루엣을 이루는 경우의 국소 피팅과 가시점 보간",
       "use": "직교 투영의 1회 선형 근사. 실제 제어 한계와 접합, 가시성 재검사는 호출부 책임",
       "check": "python -B -m unittest discover -s tests -p test_tools.py",
-      "paths": ["tools/geometry/fitting.py", "references/geometry.md", "tests/test_tools.py"]
+      "paths": [
+        "tools/geometry/fitting.py",
+        "references/geometry.md",
+        "tests/test_tools.py"
+      ]
     },
     {
       "id": "quadBands",
@@ -83,7 +606,11 @@
       "origin": "사각형 마주 보는 변의 폐회로와 끝점 대응 검사",
       "use": "단면 등록 보조. 위치와 가중치 및 동작 범위는 실제 작업에서 결정한다.",
       "check": "python -B -m unittest discover -s tests -p test_tools.py",
-      "paths": ["tools/geometry/fitting.py", "references/geometry.md", "tests/test_tools.py"]
+      "paths": [
+        "tools/geometry/fitting.py",
+        "references/geometry.md",
+        "tests/test_tools.py"
+      ]
     },
     {
       "id": "quadRefine",
@@ -93,7 +620,11 @@
       "origin": "사선에서 외곽선의 각짐과 표정 변위 이탈을 함께 살핀 결과",
       "use": "분리한 테두리와 추가 표면에만 사용한다. 등록한 바탕은 바꾸지 않는다.",
       "check": "python -B -m unittest discover -s tests -p test_tools.py",
-      "paths": ["tools/geometry/fitting.py", "references/geometry.md", "tests/test_tools.py"]
+      "paths": [
+        "tools/geometry/fitting.py",
+        "references/geometry.md",
+        "tests/test_tools.py"
+      ]
     },
     {
       "id": "fitting",
@@ -175,6 +706,74 @@
       ]
     },
     {
+      "id": "motionGuide",
+      "purpose": "보행과 달리기, 기립, 점프, 셔플의 검토 근거와 적용 경계 확인",
+      "input": "리깅된 전신, 신발과 착장, 작품별 가동 조건",
+      "output": "전신 동작별 지지 전환과 의상 간섭을 확인할 관찰 항목",
+      "origin": "references/movement.md의 보행과 기립 연구, 동작 예와 glTF 원문",
+      "use": "작품별 동작 검토 지침이며 보편적 관절 한계나 인계 승인 근거로 사용하지 않는다.",
+      "check": "python -B -m tools list motionGuide",
+      "paths": [
+        "docs/MOVEMENT.md",
+        "references/movement.md"
+      ]
+    },
+    {
+      "id": "faceControls",
+      "purpose": "눈썹 곡면 이동과 중심선 보정, 미간·꼬리 독립 제어, 정면과 45°·90° 동시 관찰, 입술과 눈의 결합, 피부의 입 가림과 착장·폐안 교차 점검",
+      "input": "실제 GLB의 표정 키와 눈 주위 피부, 인물별 기준 좌표와 부품",
+      "output": "선택형 눈썹 키, 입술선·속눈썹·주변 장식의 교차 표본, 조작 화면과 사진",
+      "origin": "같은 형상의 여러 시선과 발화 조합을 대조한 자체 실험. 용도와 한계는 docs/GAZE_CROSS.md 참고",
+      "use": "시선 계약 1의 후속 검사. 눈썹은 격자 키가 있는 모델만 적용한다.",
+      "check": "python -B -m unittest discover -s tests -p test_face_controls.py && python -B tests/gaze_smoke.py --face",
+      "paths": [
+        "tools/geometry/brows.py",
+        "tools/geometry/expressions.py",
+        "tools/geometry/mouth.py",
+        "tools/review/oral.py",
+        "tools/review/gaze_cross.py",
+        "tools/review/gaze_shots.py",
+        "tools/review/face_detail.py",
+        "references/face_poses.json",
+        "docs/GAZE_CROSS.md",
+        "tests/face_fixture.py",
+        "tests/test_face_controls.py"
+      ]
+    },
+    {
+      "id": "eyeFit",
+      "purpose": "기준 피부의 정점 순서를 유지하며 안와와 안구·눈꺼풀의 단계별 배열을 준비",
+      "input": "작업별 optics.json 및 eye_fields.npz 또는 같은 인물의 이전 인계 데이터",
+      "output": "안와와 윤곽의 보정 배열, 감기·추종·속눈썹 형태",
+      "origin": "전신 적용 작업의 기준망 변형과 표면 표본화. references/eyes.md 참고",
+      "use": "기초 입력 자료와 정점 대응을 확인한 작업에서만 쓰며 합격 근거는 실제 GLB로 남긴다.",
+      "check": "python -B -m unittest discover -s tests -p test_face_controls.py",
+      "paths": [
+        "tools/geometry/eyefit.py",
+        "tools/geometry/eye_arrays.py"
+      ]
+    },
+    {
+      "id": "gaze",
+      "purpose": "가동 안구의 구면·안와 설계, 눈꺼풀 추종과 폐안, 실제 GLB 시선·가림 검사 및 오프라인 조작",
+      "input": "작업별 plan.gaze, 실제 GLB 또는 인계 ID, 등록한 가동 범위와 눈꺼풀 키",
+      "output": "구면과 피부 배열, 가동·접촉 표본, 검수 사진과 3D 시선 화면",
+      "origin": "구형 안구의 회전과 눈꺼풀 접촉을 분리한 시편 시험. 근거는 references/eyes.md에 기록",
+      "use": "새 리깅 사람형에서 등록한다. 단독 GLB 진단은 기존 승인을 변경하지 않는다.",
+      "check": "python -B -m unittest discover -s tests -p test_gaze.py && python -B tests/gaze_smoke.py",
+      "paths": [
+        "scripts/gaze",
+        "tools/geometry/eyes.py",
+        "tools/review/gaze.py",
+        "docs/EYES.md",
+        "references/eyes.md",
+        "validation/gaze.md",
+        "tests/test_gaze.py",
+        "tests/gaze_smoke.py",
+        "tests/gaze_blender.py"
+      ]
+    },
+    {
       "id": "sculpt",
       "purpose": "1.7 전개도의 공통 중립점, 높이별 곡면·옆볼·입술 받침, 부위별 가동과 피벗 검토",
       "input": "정지 전개도와 공통점, 조형 좌표계·단면, 입술 닫힘·압박과 손발의 실제 키·관절",
@@ -235,7 +834,9 @@
       "origin": "동일 크기 다각도 시트를 일괄 등분할 때 머리와 장착물이 잘린 사례",
       "use": "배열을 확인한 시트의 보조 판독. 자동 마스크나 방향 확정에 사용하지 않음",
       "check": "python -B -m tools sheet --help",
-      "paths": ["tools/geometry/sheets.py"]
+      "paths": [
+        "tools/geometry/sheets.py"
+      ]
     },
     {
       "id": "variants",
@@ -245,11 +846,13 @@
       "origin": "두상 전체가 달라도 입과 아래 볼이 같던 후보",
       "use": "읽기 전용 진단. 과거 선발과 승인에는 영향 없음",
       "check": "python -B -m tools variants --help",
-      "paths": ["tools/review/variants.py"]
+      "paths": [
+        "tools/review/variants.py"
+      ]
     },
     {
       "id": "workflow",
-      "purpose": "입력 보존, 잠금, 단계별 제작, 인계 관리",
+      "purpose": "입력 보존, 잠금, 단계별 제작, 다중 동작 슬롯 분리와 인계 관리",
       "input": "원화와 제작 계획",
       "output": "모델별 인계, 사본과 검토 근거",
       "origin": "기존 D3D 제작 공정",

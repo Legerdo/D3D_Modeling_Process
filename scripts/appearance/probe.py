@@ -521,6 +521,12 @@ def examine(glb, native, out, setup):
                 sample["photo"] = photograph(camera, subjects, frames[label], full, out, label, mode)
             rows.append(sample)
         bounds[mode] = dict(rings=coverage, samples=rows)
+    if "gaze" in setup:
+        from scripts.gaze.probe import measure
+        from tools.review.gaze_cross import measure as combined
+        eyes = measure(glb, setup["gaze"])
+        eyes["combined"] = combined(glb, setup["gaze"], setup["gaze_cross"], eyes, native=prod)
+        write(out / "gaze.json", eyes)
     write(out / "placement.json", world)
     write(out / "split.json", summary)
     write(out / "normals.json", normal)

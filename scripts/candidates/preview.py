@@ -181,13 +181,29 @@ def _morphs(w, ctx, surface, visible, rest, cam, d, item):
     if current and {"open", "smile"} <= controls_by_label.keys():
         controls_by_label["mixed"] = controls_by_label["smile"] + controls_by_label["open"]
     for label, controls in controls_by_label.items():
+        stages = {}
+        if label == "blink" and ctx.plan.get("gaze", {}).get("mode") == "rigid":
+            from ..gaze.contract import drive
+            for part, values in drive(ctx.plan["gaze"])[2].items():
+                if part not in visible or part not in ctx.objects:
+                    continue
+                data = ctx.objects[part].data.shape_keys
+                if data:
+                    for key in values:
+                        if key in data.key_blocks:
+                            stages[(part,key)] = data.key_blocks[key]
         saved = [c.value for c in controls]
+        previous = {k:c.value for k,c in stages.items()}
         values = (0.5, 1.0)
         if current:
             values = {"open": (.12, .5, 1.), "mixed": (.5,)}.get(label, values)
         for v in values:
             for control in controls:
                 control.value = v
+            if stages:
+                mix = drive(ctx.plan["gaze"], blink=v)[2]
+                for (part,key), control in stages.items():
+                    control.value = mix[part][key]
             bpy.context.view_layer.update()
             q = _points(w, surface)
             tag = label + "_" + str(int(100 * v))
@@ -197,6 +213,8 @@ def _morphs(w, ctx, surface, visible, rest, cam, d, item):
             w.image(cam, d / ("pose_" + tag + ".png"), 352, 352, quality="8", studio=True)
         for control, value in zip(controls, saved, strict=True):
             control.value = value
+        for index, control in stages.items():
+            control.value = previous[index]
         bpy.context.view_layer.update()
         need(np.allclose(rest, _points(w, surface), rtol=0, atol=1e-7), "표정의 중립 복귀 실패")
     if current and controls_by_label:

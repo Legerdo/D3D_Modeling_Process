@@ -12,6 +12,8 @@ const origin = 'https://d3d.invalid';
 const options = { exposure:1, iblIntensity:1.0, useIBL:true, usePunctual:false,
     renderEnvironmentMap:false, clearColor:[0.10,0.127,0.16,1], internalMSAA:4, morphing:true, skinning:true };
 const bytes = request.asset ? fs.readFileSync(request.asset) : null;
+// 브라우저 제어 채널에서 큰 응답 하나가 인코딩 중 끊기는 것을 피한다.
+const partSize = 8 * 1024 * 1024;
 const sha = b=>createHash('sha256').update(b).digest('hex');
 if(bytes && sha(bytes)!==request.hash) throw new Error('GLB SHA-256');
 const args=['--disable-background-networking','--disable-extensions','--disable-sync','--enable-webgl'];
@@ -36,7 +38,11 @@ try {
             if(u.pathname==='/')return r('text/html','<!doctype html><link rel="icon" href="data:,"><script type="importmap">{"imports":{"gl-matrix":"/math/index.js"}}</script><canvas id="stage"></canvas>');
             if(u.pathname==='/renderer.js')return r('text/javascript',fs.readFileSync(path.join(sdk,'gltf-viewer.module.js')));
             if(/^\/math\/[a-z0-9_-]+\.js$/i.test(u.pathname))return r('text/javascript',fs.readFileSync(path.join(math,path.basename(u.pathname))));
-            if(u.pathname==='/asset.glb' && bytes)return r('model/gltf-binary',bytes);
+            if(bytes && /^\/asset\.glb\/(0|[1-9]\d*)$/.test(u.pathname) && !u.search) {
+                const start=Number(u.pathname.slice('/asset.glb/'.length))*partSize;
+                if(Number.isSafeInteger(start) && start<bytes.length)
+                    return r('application/octet-stream',bytes.subarray(start,start+partSize));
+            }
             if(u.pathname==='/studio.hdr')return r('application/octet-stream',fs.readFileSync(path.join(request.engine,'studio.hdr')));
             if(u.pathname==='/lut.png')return r('image/png',fs.readFileSync(path.join(request.engine,'lut.png')));
             if(u.pathname==='/libs/mikktspace_bg.wasm')return r('application/wasm',fs.readFileSync(path.join(sdk,'libs','mikktspace_bg.wasm')));
@@ -79,9 +85,21 @@ try {
         result.validation=validation;
         result.frames=[];
         if(!validation.issues.numErrors){
-            result.decoded=await page.evaluate(async(ids)=>{
+            result.decoded=await page.evaluate(async({ids,length,partSize,hash})=>{
                 const {loader,state}=globalThis.d3d;
-                state.gltf=await loader.loadGltf(await (await fetch('/asset.glb')).arrayBuffer(),undefined,false);
+                // 렌더러에 넘기기 전에 브라우저가 조립한 바이트를 원본 파일과 대조한다.
+                const binary=new Uint8Array(length);
+                for(let pos=0;pos<length;pos+=partSize){
+                    const response=await fetch('/asset.glb/'+(pos/partSize));
+                    const part=new Uint8Array(await response.arrayBuffer());
+                    if(!response.ok || part.length!==Math.min(length-pos,partSize))
+                        throw new Error('GLB part size at '+pos);
+                    binary.set(part,pos);
+                }
+                const signature=await crypto.subtle.digest('SHA-256',binary);
+                const received=Array.from(new Uint8Array(signature),x=>x.toString(16).padStart(2,'0')).join('');
+                if(received!==hash)throw new Error('GLB browser SHA-256');
+                state.gltf=await loader.loadGltf(binary.buffer,undefined,false);
                 // 원본 GLB를 유지한다. 교차 배열은 로더가 복원한 연속 배열을 WebGL에 전송한다.
                 // 희소 배열을 포함해 CPU 판독과 같은지 외부에서 한 번 더 대조한다.
                 const decoded={};
@@ -100,7 +118,7 @@ try {
                 state.environment=await loader.loadEnvironment('/studio.hdr',{lut_sheen_E_file:'/lut.png'});
                 if(!state.environment)throw new Error('HDR failed');
                 return decoded;
-            },request.verify_accessors??[]);
+            },{ids:request.verify_accessors??[],length:bytes.length,partSize,hash:request.hash});
             for(const shot of request.shots) {
                 const frame=await page.evaluate((shot)=>{
                     const {canvas,gl,view,state,debug,materialDefines}=globalThis.d3d;
@@ -113,7 +131,7 @@ try {
                     cam.setRotation(a,-b);cam.setPosition(pos);
                     cam.type=shot.distance_m?'perspective':'orthographic';
                     Object.assign(cam.orthographic,{xmag:shot.span_m/2,ymag:shot.span_m/2,znear:0.0001,zfar:Math.max(100,d*100)});
-                    Object.assign(cam.perspective,{yfov:shot.vfov*Math.PI/180,znear:0.0001,zfar:Math.max(100,d*100)});
+                    Object.assign(cam.perspective,{yfov:shot.vfov*Math.PI/180,znear:shot.near_m??0.0001,zfar:Math.max(100,d*100)});
                     // 셰이더는 월드 법선을 환경 맵 공간으로 변환하므로 카메라 회전의 역을 쓴다.
                     state.renderingParameters.environmentRotation=90-shot.yaw;
                     state.renderingParameters.debugOutput=({pbr:debug.NONE,geometry:debug.shading.GEOMETRYNORMAL,
@@ -126,7 +144,23 @@ try {
                         m.defines=unlitDebug?materialDefines[i].filter(s=>!s.startsWith('MATERIAL_UNLIT')):materialDefines[i];
                     });
                     const ids=new Set(shot.nodes);
+                    // 시선 표본 뒤에는 최초 회전을 복원한다. 다음 표정이나 클립으로 넘기지 않는다.
+                    const stage=globalThis.d3d;
+                    if(shot.rotations&&!stage.restEyes)stage.restEyes=new Map();
                     state.gltf.nodes.forEach((n,i)=>{
+                        const q=shot.rotations?.[i];
+                        if(q) {
+                            if(!stage.restEyes.has(i))stage.restEyes.set(i,Array.from(n.rotation));
+                            for(let k=0;k<4;k++)n.rotation[k]=q[k];
+                            n.animatedPropertyObjects.rotation.dirty=true;
+                            n.dirtyTransform=true;
+                        } else if(stage.restEyes?.has(i)){
+                            const rest=stage.restEyes.get(i);
+                            for(let k=0;k<4;k++)n.rotation[k]=rest[k];
+                            n.animatedPropertyObjects.rotation.dirty=true;
+                            n.dirtyTransform=true;
+                            stage.restEyes.delete(i);
+                        }
                         if(n.mesh!==undefined)n.visible=ids.has(i);
                         n.morphWeightOverrides=shot.weights?.[i];
                     });

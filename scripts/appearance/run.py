@@ -83,6 +83,16 @@ def settings(folder, plan, native, glb, cfg, diagnostic=False):
         tracked.update(name for mapping in form["expressions"].values() for name in mapping)
         if not diagnostic:
             tracked.update(read(native.parent, "measurements.json")["form"].values())
+    from ..gaze.contract import active, required
+    if active(plan):
+        from tools.review import gaze_cross
+        extra["gaze"] = plan["gaze"]
+        extra["gaze_cross"] = gaze_cross.settings(glb, plan, contract.selection(plan, cfg)[0])
+        tracked.update(required(plan["gaze"]))
+        face_controls = extra["gaze_cross"]["face"]
+        if face_controls:
+            tracked.update(v["part"] for v in face_controls["brows"].values())
+        normal = sorted(set(normal) | set(plan["gaze"]["lids"]))
     for seam in cfg["seams"]:
         tracked.update([seam["a"]["part"], seam["b"]["part"]])
     for contact in cfg["contacts"]:
@@ -168,6 +178,26 @@ def result(out, asset, params, view, validation, glb=None):
             if "refinement" in form and not form["refinement"]["passed"]:
                 msg = "기준 피벗 또는 동작별 영역 이동이 등록 범위를 벗어났습니다."
             mark("form", "fail", msg)
+    if "gaze" in params:
+        from ..gaze.evidence import summarize
+        gaze = summarize(out, asset["sha256"], params["gaze"], view)
+        from tools.review import gaze_cross, gaze_shots
+        combined = read(out, "gaze.json")["combined"]
+        gaze_cross.validate(combined, asset["sha256"], params["gaze"], params["gaze_cross"])
+        count = gaze_shots.validate(out, glb, params["gaze"], params["gaze_cross"], view)
+        gaze["combined"] = dict(samples=len(combined["rows"]), worn_photos=count,
+                                nearby=combined["nearby"], missing=combined["missing"],
+                                blink_steps=combined["blink_steps"], passed=combined["passed"],
+                                lip_pairs=combined["lip_pairs"], limited_presets=combined["limited_presets"])
+        if combined["oral"] is not None:
+            surface = combined["oral"]
+            gaze["combined"]["oral"] = dict(samples=len(surface["rows"]),cuts=surface["cuts"],
+                                            manual=surface["manual"],passed=surface["passed"])
+        extra["gaze"] = gaze
+        for category, messages in [("fail", gaze["failures"] + combined["failures"]),
+                                   ("review", gaze["review"] + combined["review"])]:
+            for message in messages:
+                mark("gaze", category, message)
     if not asset["passed"]:
         mark("intent", "fail", "접지·재질 의도 불일치")
     if validation["issues"]["numErrors"]:
@@ -187,7 +217,8 @@ def result(out, asset, params, view, validation, glb=None):
         if not state["matched"]:
             mark(label, "unverified", "렌더러의 재생과 GLB 표본 차이 확인")
         if state.get("crop"):
-            mark(label, "review", "촬영 범위 이탈 " + ", ".join(state["crop"]))
+            mark(label, "fail" if view.get("framing", {}) and view["framing"].get("samples") else "review",
+                 "촬영 범위 이탈 " + ", ".join(state["crop"]))
     conf = params["config"]
     frame_plan = contract.pose_frames(conf)
     for mode in ("native", "glb"):
@@ -339,12 +370,21 @@ def run(folder, plan, native, asset, stage, cfg, diagnostic=False, framing=None)
     t1 = perf_counter()
     probe(native, glb, out, params)
     t2 = perf_counter()
+    if framing is None:
+        framing = motion.framing(plan,cfg,meta,glb)
     view = views.capture(out, plan, cfg, meta, glb, framing)
     t3 = perf_counter()
     views.validate(out, plan, cfg, meta, glb, read(out, "environment.json"), view, framing)
     write(out / "motion.json", motion.measure(glb, meta, view))
+    if "gaze" in params:
+        from tools.review import gaze_shots
+        gaze_shots.capture(out, glb, params["gaze"], params["gaze_cross"], meta, view)
     need(sha(native) == params["native"] and sha(asset) == params["asset"], "검토 중 입력 변경")
     r = result(out, meta, params, view, read(out, "validator.json"), glb)
+    if "gaze" in params:
+        from ..gaze.viewer import generate
+        generate(glb, plan, cfg, out / "gaze.html", mapping=out / "mapping.npz")
+        gaze_shots.append_gallery(out, glb, params["gaze"], params["gaze_cross"])
     write(out / "result.json", r)
     t4 = perf_counter()
     write(
@@ -365,6 +405,10 @@ def run(folder, plan, native, asset, stage, cfg, diagnostic=False, framing=None)
 def files(stage):
     out = safe(stage, "appearance")
     required = [safe(out, f, file=True) for f in KEYS]
+    if "gaze" in read(out, "probe.json"):
+        from tools.review import gaze_shots
+        required.extend(safe(out, k, file=True) for k in ("gaze.json", "gaze.html"))
+        required.extend(gaze_shots.files(out))
     shots = read(out, "views.json")["shots"]
     required.extend(safe(out, "images/" + s["id"] + ".png", file=True) for s in shots)
     for mode in read(out, "seams.json").values():
@@ -380,12 +424,21 @@ def assess(folder, plan, stage):
     native = safe(stage, "candidate.blend", file=True)
     glb = GLB(safe(stage, "exchange/asset.glb", file=True))
     params = settings(folder, plan, native, glb, cfg)
-    need(params == read(out, "probe.json"), "외관 설정·원본 불일치")
+    saved = read(out, "probe.json")
+    if params != saved and "handoff" not in plan and "gaze_cross" in params:
+        # 구형 검사 지문은 실제 원형 표본을 보존한 채, 검증한 인덱스 최적화 직전 버전만 읽는다.
+        from ..form.provenance import previous_tools
+        key = "tools/review/gaze_cross.py"
+        cross = params["gaze_cross"]
+        before = previous_tools({key:cross["tools"]["gaze_cross.py"]}, "delivery")
+        if before is not None:
+            params = dict(params,gaze_cross=dict(cross,tools={**cross["tools"],"gaze_cross.py":before[key]}))
+    need(params == saved, "외관 설정·원본 불일치")
     meta = glb.report(cfg)
     need(meta == read(out, "asset.json"), "GLB 데이터 재판정 불일치")
     env = read(out, "environment.json")
     seen = read(out, "views.json")
-    views.validate(out, plan, cfg, meta, glb, env, seen)
+    views.validate(out, plan, cfg, meta, glb, env, seen, motion.framing(plan,cfg,meta,glb))
     need(motion.measure(glb, meta, seen) == read(out, "motion.json"), "재생 기록 변경")
     need(sections.measure(glb, cfg) == read(out, "sections.json"), "얼굴·전신 단면 재판정 불일치")
     r = result(out, meta, params, seen, read(out, "validator.json"), glb)

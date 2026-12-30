@@ -489,6 +489,9 @@ def study():
     frozen()
     ctx,mods=load_parts(sid,False)
     frozen()
+    if sid in ("head", "assembly") and PLAN.get("gaze", {}).get("mode") == "rigid":
+        from scripts.gaze.blender import check as check_gaze
+        check_gaze(ctx)
     inventory=inspect(ctx,final)
     viewport(ctx)
     save(OUT/"candidate.blend")
@@ -505,13 +508,25 @@ def reopen():
     frozen()
     ctx,mods=load_parts("assembly",True)
     info=inspect(ctx,True)
+    from scripts.handoff import active, OPTICS
+    stored={}
+    if active(PLAN):
+        from scripts.active_proof import native
+        stored=dict(native=sha(Path(bpy.data.filepath)),
+                    actions=native(bpy.context.scene,ctx.rig,read(BASE,OPTICS)["clip"]))
     state=Poses(ctx,mods)
-    snapshots(ctx,state,OUT,ctx.stage)
+    only="orbit-only" in OPTIONS
+    if only:
+        shown_only(ctx.objects,ctx.objects)
+        state.apply("rest")
+    else:
+        snapshots(ctx,state,OUT,ctx.stage)
     frozen()
     support=boundaries(ctx.objects.values())
-    orbit(ctx.objects.values(),OUT,[("exchange_front",0,0),("exchange_side",90,0),("exchange_back",180,0)],span=support)
-    write(OUT/"reopen.json",{"inventory":info,"support":support,"rest":state.home})
-    if "video" in OPTIONS:
+    if not only:
+        orbit(ctx.objects.values(),OUT,[("exchange_front",0,0),("exchange_side",90,0),("exchange_back",180,0)],span=support)
+    write(OUT/"reopen.json",{"inventory":info,"support":support,"rest":state.home,**stored})
+    if only or "video" in OPTIONS:
         folder=OUT/"frames"
         folder.mkdir()
         cam=object_in("QA_Spin",bpy.data.cameras.new("QA_Spin"),True,"Cameras")
@@ -522,6 +537,8 @@ def reopen():
             image(cam,folder/("%04d.png"%i),960,960,"8")
         scene.render.film_transparent=True
         bpy.data.cameras.remove(cam.data,do_unlink=True)
+        if only:
+            return
     for ob in bpy.context.selected_objects:
         ob.select_set(False)
     for ob in ctx.objects.values():

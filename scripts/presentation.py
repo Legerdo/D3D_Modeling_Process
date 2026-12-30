@@ -148,4 +148,14 @@ def prepare(folder, dest, meta):
             _copy(safe(folder, key, file=True), dest / Path(key).name, meta["files"][key])
     _gallery(folder, dest, meta)
     _extras(folder, dest)
+    if "exchange" in meta:
+        key = (Path(meta["exchange"]).parent/"appearance/gaze.html").as_posix()
+        if key in meta["files"]:
+            _copy(safe(folder, key, file=True), dest/"Gaze.html", meta["files"][key])
+    mode=meta.get("handoff",{}).get("mode")
+    if mode=="active":
+        need((dest / "Review/Showroom.html").is_file(), "저장 동작 검토판을 완성한 뒤 수집하세요.")
+    if mode!="study" and not (dest / "Review/Showroom.html").exists():
+        from .motion_preview import prepare_motion
+        prepare_motion(folder, dest, meta)
     return visible_files(dest)

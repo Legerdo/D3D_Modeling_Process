@@ -11,7 +11,9 @@ REV = contract.CANDIDATES
 
 def initialize(args):
     from ..outputs import allocate
+    from .. import handoff
 
+    profile = handoff.requested(args)
     modes = contract.source_types(args.kind, len(args.images), getattr(args, "input_kind", None))
     folder, result = allocate(args)
     manifest = read(folder, "reference_manifest.json")
@@ -26,6 +28,15 @@ def initialize(args):
     manifest["form"] = dict(version=contract.VERSION, sources=modes)
     plan["form"] = contract.defaults(modes)
     plan["candidates"] = dict(version=REV, face=args.kind == "character", reason="")
+    if args.kind == "character" and manifest["rig"]:
+        plan["handoff"] = manifest["handoff"] = profile
+        result["handoff"] = profile
+        if handoff.active(plan):
+            result["next"] += " 가동 전신은 일반·이식형 모두 일곱 동작을 저장합니다. source/optics.json과 docs/ACTIVE_DELIVERY.md를 먼저 확인하세요."
+        from ..gaze import contract as eyes
+        manifest["gaze"] = eyes.REV
+        plan["gaze"] = eyes.defaults()
+        result["gaze"] = "plan.gaze에서 실제 안구와 눈꺼풀을 등록하거나 고정 사유를 기록하세요. docs/EYES.md"
     write(folder / "reference_manifest.json", manifest, replace=True)
     registration["manifest"] = sha(folder / "reference_manifest.json")
     write(folder / "source_analysis/registration.json", registration, replace=True)
@@ -42,6 +53,8 @@ def enabled(folder):
     manifest = read(folder, "reference_manifest.json")
     plan = read(folder, "plan.json")
     contract.registration(manifest, plan)
+    from .. import handoff
+    handoff.registration(manifest, plan)
     if "candidates" not in manifest and "candidates" not in plan:
         need(not safe(folder, "candidates").exists(), "기존 계약에 후보를 추가하려면 새 작업을 여세요.")
         return False

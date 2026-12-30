@@ -48,7 +48,21 @@ def state(asset, shot):
     weights = {str(p[0].node): list(p[0].weights) for p in asset.parts.values() if p[0].targets}
     if "animation" not in shot:
         weights.update(shot.get("weights", {}))
-        return asset.matrices, weights
+        if "rotations" not in shot:
+            return asset.matrices, weights
+        # 조립 검사에서 지정한 GLB 본의 로컬 회전만 교체한다.
+        matrices = {}
+
+        def orient(i, parent):
+            n = asset.nodes[i]
+            q = shot["rotations"].get(str(i))
+            matrices[i] = parent @ xform(n if q is None else dict(n, rotation=q))
+            for j in n.get("children", []):
+                orient(j, matrices[i])
+
+        for i in asset.root["nodes"]:
+            orient(i, np.eye(4))
+        return matrices, weights
     clip = at(asset.doc["animations"], shot["animation"], "동작")
     local = {}
     used = set()
@@ -143,3 +157,51 @@ def measure(asset, metadata, views):
         for s in views["shots"]
         if s.get("track") or s["category"] in ("expression", "motion") or s["id"] == "worn_000"
     }
+
+def common_frame(full,low,high):
+    """중립과 모든 촬영 자세를 같은 직교 시야에 둔다. 얼굴 및 원화 등록 카메라는 별도다."""
+    center,span=full
+    low,high=np.asarray(low,float),np.asarray(high,float)
+    need(np.isfinite([low,high]).all() and np.all(high>low) and span>0.,"전신 촬영 범위 오류")
+    mid=np.asarray(center,float).copy()
+    radius=np.maximum(np.abs(high-mid),np.abs(low-mid))
+    lateral=float(np.hypot(radius[0],radius[2]))
+    half=max(lateral,float(radius[1]))
+    if half*2.10<=span:
+        return [mid.tolist(),float(span)]
+    mid[1]=(low[1]+high[1])*.5
+    span=max(float(span),lateral*2.10,(high[1]-low[1])*1.05)
+    return [mid.round(8).tolist(),round(float(span),8)]
+
+
+def framing(plan,cfg,meta,g):
+    """조립 사진의 첫·중간·마지막 실제 메시와 인사 이륙 꼭대기를 한 번에 맞춘다."""
+    if plan.get("integration",{}).get("motion")!="active":return None
+    from .views import camera,shots
+    from tools.geometry.dynamic_pose import HOP_PEAKS
+    groups,series=shots(plan,cfg,meta,g)
+    current=[s for s in series if s['category']=='motion']
+    seen={(s['animation'],s['seconds']) for s in current}
+    moves=g.doc.get("animations",[])
+    need(len(seen)>=len(moves)>0 and groups.get('worn'),"전신 동작의 촬영 기준 누락")
+    # 어느 본 이름을 쓰더라도 인사로 등록한 추가 클립에만 시연 정점을 더한다.
+    from tools.geometry.strides import LENGTHS
+    for i,entry in enumerate(moves):
+        if entry['name'] not in LENGTHS:
+            t0=min(t for j,t in seen if j==i)
+            t1=max(t for j,t in seen if j==i)
+            seen.update((i,t0+p/24.) for p in HOP_PEAKS if t0+p/24.<=t1)
+    lower,upper=np.array(meta["bounds_m"])
+    for index,t in sorted(seen):
+        mats,weights=state(g,dict(animation=index,seconds=t))
+        for name in groups["worn"]:
+            parts=g.parts[name]
+            node=parts[0].node
+            x=g.transform_for(node,mats)
+            effect=dict(zip(parts[0].targets,weights.get(str(node),[]),strict=True))
+            for piece in parts:
+                v=g.sample(piece,effect,matrices=x,normals=False)[0]
+                lower=np.minimum(lower,v.min(0))
+                upper=np.maximum(upper,v.max(0))
+    full,_=camera(plan,cfg,meta)
+    return dict(orbit=common_frame(full,lower,upper),samples=len(seen))

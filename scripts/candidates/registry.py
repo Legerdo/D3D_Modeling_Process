@@ -42,6 +42,9 @@ def tools():
             "scripts/plan.py",
         )
     ]
+    files.extend(ROOT / name for name in (
+        "scripts/gaze/blender.py", "scripts/gaze/contract.py", "tools/geometry/eyes.py",
+    ))
     return digest(hashes(ROOT, files + shared_tools()))
 
 
@@ -49,12 +52,30 @@ def compatible(saved, current, form_version=None):
     """기존 후보 계약에서만 사용한다. 저장된 버전과 현재 도구를 모두 대조한다."""
     if saved == current:
         return True
-    edition = read(ROOT, "scripts/compatibility/candidates_1_5.json")
-    if form_version == 2:
+    if form_version == "handoff":
         return False
+    edition = read(ROOT, "scripts/compatibility/candidates_1_5.json")
+    if current == edition.get("handoff"):
+        current = edition["portrait"]
+        if saved == current:
+            return True
+    if current == edition.get("portrait"):
+        current = edition["after"]
+        if saved == current:
+            return True
+    if form_version == "gaze":
+        return False
+    if form_version == 2:
+        return saved == edition["form_1_7"] and current == edition["after"]
     if form_version == 1:
         return saved == edition["form_1_6"] and current == edition["after"]
     return saved in (edition["before"], edition["form_1_6"], *edition.get("previous", [])) and current == edition["after"]
+
+
+def epoch(plan):
+    if "handoff" in plan:
+        return "handoff"
+    return "gaze" if "gaze" in plan else plan.get("form", {}).get("version")
 
 
 def matching_binding(saved, expected, form_version=None):
@@ -129,9 +150,10 @@ def record(folder, reg, row=None):
         from ..form import comparison
         need(req.get("edition") == 2 and "pairs.json" in seal and set(req["intents"]) == keys,
              "후보의 부위별 근거 누락")
-        version = read(folder, "reference_manifest.json")["form"]["version"]
+        manifest = read(folder, "reference_manifest.json")
+        version = manifest["form"]["version"]
         need(req.get("form_version", 1) == version, "후보의 최초 조형 계약이 다릅니다.")
-        need(compatible(req["tools"], tools(), version) or row is not reg["rounds"][-1],
+        need(compatible(req["tools"], tools(), epoch(manifest)) or row is not reg["rounds"][-1],
              "후보 도구가 바뀌었습니다. 새 비교를 시작하세요.")
         if version == 2 and req["profile"] == "face":
             guide = read(folder, "appearance.json")["cheek"]
@@ -275,7 +297,7 @@ def selection(folder, plan, stop, *, verify_history=False):
             name + " 선발 전 또는 전부 보류 상태입니다. candidate compare 또는 expand를 진행하세요.",
         )
         need(
-            compatible(req["tools"], tools(), plan.get("form", {}).get("version")),
+            compatible(req["tools"], tools(), epoch(plan)),
             name + " 후보 도구가 변경되었습니다. generate --restart로 다시 비교하세요.",
         )
         cid = decision["id"]
@@ -289,7 +311,7 @@ def selection(folder, plan, stop, *, verify_history=False):
         start = ids.index(item["request"]["stage"])
         upstream = {k: v for k, v in result.items() if v["request"]["stage"] in ids[:start]}
         need(
-            matching_binding(item["request"]["prior"], binding(upstream), plan.get("form", {}).get("version")),
+            matching_binding(item["request"]["prior"], binding(upstream), epoch(plan)),
             name + "의 앞 단계 선택이 변경됐습니다. 앞 단계 검토 후 generate --restart로 다시 비교하세요.",
         )
     return result

@@ -1,0 +1,90 @@
+<!--oblique-head-->
+<section id="cheek" aria-labelledby="planeTitle">
+<style>
+#cheek{scroll-margin-top:18px}
+#cheek .faces{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,318px),1fr));gap:12px;align-items:start}
+#cheek figure{margin:0;min-width:0}
+#cheek .frame{position:relative;isolation:isolate;border-radius:15px;overflow:hidden;background:#192638;margin:auto;max-width:506px}
+#cheek .frame img{display:block;width:100%;aspect-ratio:1;margin:0;border:0;border-radius:0;background:transparent}
+#cheek .frame svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#cheek .tag{position:absolute;left:12px;top:10px;padding:5px 10px;font-size:12px;line-height:1.35;border-radius:7px;background:#526477;color:white;font-weight:bold}
+#cheek figure:last-child .tag{background:#126f60}
+#cheek .controls,#cheek .angle{display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap}
+#cheek .controls{justify-content:space-between;margin:16px 0 10px}
+#cheek button,#cheek select{color:#26364b;background:#edf2f7;border:none;border-radius:9px;padding:8px 11px;font:650 14px "Malgun Gothic",sans-serif;cursor:pointer}
+#cheek select{min-width:100px}
+#cheek button[aria-pressed=true]{background:#172c41;color:#fff}
+#cheek label,#cheek figcaption{font-size:13px;color:#42586a;line-height:1.65}
+#cheek figcaption{text-align:center;padding:7px 0 0;font-variant-numeric:tabular-nums}
+#cheek input[type=checkbox]{accent-color:#168472;vertical-align:middle}
+#cheek .angle{flex-wrap:nowrap}
+#cheek .choices{display:flex;gap:5px;flex-wrap:wrap}
+#cheek .legend{font-size:13px;margin-top:9px}
+#cheek .legend b{color:#126f60}
+#cheek .legend strong{color:#a95022}
+@media(max-width:600px){#cheek .controls{justify-content:flex-start}#cheek button,#cheek select{font-size:13px;padding:8px 10px}}
+</style>
+<small>FACE　/　사선 검토</small>
+<h2 id="planeTitle">볼과 턱의 연결</h2>
+<p>먼 쪽 눈 아래부터 입 옆을 거쳐 턱으로 내려오는 선을 보세요. 각도와 표정을 바꾸면 같은 구도에서 촬영한 실제 GLB를 확인할 수 있습니다.</p>
+<div class="controls">
+ <div class="angle"><button type="button" data-prev aria-label="이전 얼굴 각도">←</button><select data-deg aria-label="얼굴 각도"></select><button type="button" data-next aria-label="다음 얼굴 각도">→</button></div>
+ <div class="choices" role="group" aria-label="비교할 표정"><button type="button" data-state="neutral">중립</button><button type="button" data-state="smile">미소</button><button type="button" data-state="open">입 벌림</button></div>
+ <label><input type="checkbox" data-lines> 단면 표시</label>
+</div>
+<div class="faces"></div>
+<p data-locked hidden style="color:#125f58;background:#e7f6f1;padding:12px 16px;border-radius:9px;font-size:15px"></p>
+<p><a href="Showroom.html#face/45/neutral/worn" id="preciseAngle" class="viewlink">이 각도에서 0.5°씩 돌려 보기 ↗</a></p>
+<p class="legend" hidden><b>청록 실선</b>은 피부와 눈꺼풀의 단면 끝입니다. <strong>주황 점선</strong>은 같은 각도·높이의 원화 외곽입니다. 원화선은 중립 그림이 있는 각도에만 표시합니다.</p>
+<p class="legend">표시한 깊이는 눈과 입 높이 차를 기준으로 여러 간격에서 위아래 두 점을 잇고, 그 선보다 안쪽으로 들어간 가장 큰 거리입니다. 코와 입술의 의도한 굴곡도 수치에 영향을 줍니다. 원화와 시각 비교를 위해 사용하는 값입니다.</p>
+<script>
+(()=>{
+ const root=document.querySelector("#cheek"), find=s=>root.querySelector(s);
+ const data=%%FIELDS%%;
+ const select=find("[data-deg]"),lines=find("[data-lines]");
+ const fields=Array.from(root.querySelectorAll("[data-state]"));
+ let state="neutral";
+ const names={neutral:"중립",smile:"미소",open:"입 벌림"};
+ select.replaceChildren(...data.angles.map(value=>new Option((value>0?"+":"")+value+"°",value)));
+ select.value="45";
+ const boxes=data.models.map((_,i)=>{
+   const box=document.createElement("figure");
+   box.innerHTML='<div class="frame"><img alt=""><svg viewBox="0 0 1000 1000" aria-hidden="true"><path stroke="#183947" stroke-width="9" fill="none"/><path stroke="#50f3cc" stroke-width="4.2" fill="none"/><path stroke="#ff965c" stroke-width="4.5" stroke-dasharray="9 8" fill="none"/></svg><span class="tag"></span></div><figcaption></figcaption>';
+   box.querySelector(".tag").textContent=data.models.length===1?"현재 모델":i?"조정 후":"조정 전";
+   find(".faces").append(box);return box;
+ });
+ function update(){
+   const index=select.selectedIndex,angle=data.angles[index],turn=angle*Math.PI/180;
+   const sign=angle<0?1:-1,[x,y,z]=data.center;
+   const point=(v,i)=>[500+(sign*v*.001-x*Math.cos(turn)+z*Math.sin(turn))*1000/data.span,500+(y-data.rows[i]*.001)*1000/data.span].map(t=>t.toFixed(2)).join(",");
+   const line=vs=>"M"+vs.map(point).join("L");
+   find(".legend").hidden=!lines.checked;
+   find("#preciseAngle").href="Showroom.html#face/"+angle+"/"+state+"/worn";
+   if(data.depth){
+     const node=find("[data-locked]"),q=data.depth.poses[state];
+     const value=v=>v<.0005?"0.001 mm 미만":v.toFixed(3)+" mm";
+     node.hidden=false;
+     node.textContent=names[state]+"에서 피부와 눈꺼풀 "+q.points.toLocaleString("ko-KR")+"개 정점을 대조했습니다. 좌우 위치 최대 차이는 "+value(q.lateral_mm)+", 입선 이하의 위치 최대 차이는 "+value(q.lower_mm)+"입니다.";
+   }
+   fields.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.state===state)));
+   boxes.forEach((box,i)=>{
+     const asset=data.models[i],surface=asset.poses[state][index],im=box.querySelector("img");
+     im.src="data:image/webp;base64,"+asset.pictures["face_"+state+"_"+index];
+     im.alt=box.querySelector(".tag").textContent+" "+names[state]+" "+angle+"도";
+     const svg=box.querySelector("svg"),paths=svg.querySelectorAll("path");
+     svg.style.display=lines.checked?"block":"none";
+     paths[0].setAttribute("d",line(surface.line));paths[1].setAttribute("d",line(surface.line));
+     paths[2].setAttribute("d",state==="neutral"&&data.reference[index]?line(data.reference[index]):"");
+     box.querySelector("figcaption").textContent=names[state]+"　·　"+angle+"°　·　국소 깊이 "+surface.dip.mm.toFixed(2)+" mm";
+   });
+ }
+ function step(d){select.selectedIndex=(select.selectedIndex+d+data.angles.length)%data.angles.length;update()}
+ find("[data-prev]").onclick=()=>step(-1);
+ find("[data-next]").onclick=()=>step(1);
+ select.onchange=update;lines.onchange=update;
+ fields.forEach(b=>b.onclick=()=>{state=b.dataset.state;update()});
+ update();
+})();
+</script>
+</section>
+<!--/oblique-head-->

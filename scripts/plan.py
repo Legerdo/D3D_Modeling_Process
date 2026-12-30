@@ -73,8 +73,12 @@ def shown(parts_by_name, view, *, restored=False):
 
 
 def validate(manifest, plan):
+    from . import handoff
+    handoff.registration(manifest, plan)
     from .form import contract as form
     form.registration(manifest, plan)
+    from .gaze import contract as eyes
+    eyes.registration(manifest, plan)
     need(type(plan["version"]) is int and plan["version"]==manifest["version"] and plan["version"] in (2,SCHEMA), "이 제작 도구가 지원하는 계획 형식이 아닙니다.")
     for k in ("name","kind","rig"):
         need(plan[k]==manifest[k], "최초 등록과 불일치 "+k)
@@ -111,6 +115,9 @@ def validate(manifest, plan):
         need(tuple(stages)==CHARACTER, "사람형은 두상, 본체, 모발, 복식, 조립 순으로 진행하세요.")
     need(plan["primary"] in views, "대표 장면을 지정하세요.")
     assembled = parts(plan)
+    if "gaze" in plan:
+        eyes.validate(plan["gaze"], parts(plan, "head"))
+        need(not eyes.active(plan) or plan["candidates"]["face"], "가동 안구에는 얼굴 후보가 필요합니다.")
     names([p["id"] for s in stages.values() for p in s["parts"]],"부품 ID",1)
     groups=set()
     for p in assembled.values():

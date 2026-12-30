@@ -95,6 +95,9 @@ def validate(cfg, plan, joints=None):
     )
     need(plan.get("wardrobe") or not cfg["base_parts"], "착장이 없으면 소체를 별도로 지정하지 않습니다.")
     states, _ = selection(plan, cfg)
+    if "gaze" in plan:
+        from ..gaze.contract import bind
+        bind(plan, states, joints)
     refinement = plan.get("form", {}).get("refinement")
     if refinement:
         oral = refinement["oral"]

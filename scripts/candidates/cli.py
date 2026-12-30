@@ -31,6 +31,8 @@ def arguments(sub):
         if key != "status":
             q.add_argument("--part", default="head", help="후보 대장의 대상 ID")
         if key == "generate":
+            q.add_argument("--reuse", action="store_true",
+                           help="등록 근거·조형 소스·도구가 모두 같으면 최근 선발을 재사용")
             q.add_argument("--object", help="계획에 등록한 실제 메시 ID")
             q.add_argument("--profile", choices=tuple(PROFILES), help="부위의 조형 방법")
             q.add_argument("--settings", help="영역, 고정점과 구조 축을 담은 작업 폴더 기준 JSON")

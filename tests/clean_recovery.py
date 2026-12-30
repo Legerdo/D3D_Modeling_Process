@@ -101,6 +101,8 @@ def run(offline):
         python("-m","tools","sources")
         python("-m","unittest","discover","-s","tests")
         python("tests/sculpt_pivots.py")
+        python("tests/gaze_smoke.py")
+        python("tests/gaze_smoke.py","--face")
         python("-m","tools","scan","--models")
         print("독립 검증 통과",info["blender"],info["appearance"]["environment_id"][:12],flush=True)
     need(not work.exists(), "생성한 시험 사본 정리 실패")

@@ -35,6 +35,9 @@ def parser():
                    help="hm08 시작 형태, 신규 사람형에만 지정")
     q.add_argument("--date", help="최초 제작일 YYYYMMDD, 생략하면 현지 오늘")
     q.add_argument("--rig", action=argparse.BooleanOptionalAction, default=None, help="아마추어 필요 여부")
+    from scripts.handoff import MODES
+    q.add_argument("--handoff", choices=MODES, help="가동 사람형 기본 active · preview는 화면 시범, study는 부분 연구")
+    q.add_argument("--handoff-reason", help="연구 또는 화면 시범으로 범위를 지정한 이유")
     q = sub.add_parser("bases", help="동작을 시험한 소체 목록과 체형·표정 조건 조회")
     q.add_argument("--kind", choices=("character", "animal", "prop", "custom"), default="character")
     q.add_argument("--profile", choices=("male", "female", "child"))

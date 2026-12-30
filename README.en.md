@@ -4,6 +4,26 @@
 
 **D3D Modeling Process is a Blender workflow for building parts from artwork, photos and drawings and checking one assembled model from multiple views.** A single image is enough to start. The report identifies unobserved angles.
 
+## Animated full-body delivery
+
+New rigged human characters default to seven saved actions in both BLEND and GLB. [The delivery guide](docs/ACTIVE_DELIVERY.md) covers one-piece bodies and separate heads. The viewer also offers finger and grasp tests. Their corrective offsets apply only in the viewer. Run `python -B -m tools delivery-trial JOB_ID` for a separate review of a compatible delivery while keeping the current model intact. See the [validation scope](validation/active_delivery.md).
+
+## Full-body pilot
+
+The [pilot workflow](docs/FULL_BODY_PILOT.md) joins an approved head to an existing body while preserving its rig and the mapping to each source surface. It checks both eyelids, the neck, garment support, raised arms and foot contact. Detailed shape variants focus on the face and on parts with repeated deformation issues. Prior deliveries stay separate.
+
+The pilot viewer supports a hopping greeting, deeper stretches and a shoes-off view with socks. A 40-second highlight film includes the greeting and selected yoga poses. [Verification scope](validation/full_body.md)
+
+## Movable eyes in the 1.7 workflow
+
+New rigged characters declare eye motion or explain why their eyes are fixed. [Eye setup](docs/EYES.md) covers joint centers, rigid globes, eyelids and gaze ranges. The GLB check combines gaze extremes with blinks. Published assets with enabled gaze include an offline control page linked from the model home. Earlier deliveries remain intact. [Verification and limits](validation/gaze.md)
+
+[Expression checks](docs/GAZE_CROSS.md) combine gaze, blinks and supported mouth movements with nearby accessories. Optional articulated brows follow the forehead and expose separate inner and outer controls. The inspection view can show the same pose from 45° and 90° beside the main camera. Missing roles and unmeasured lip contacts are identified in the results.
+
+## Full-body review
+
+[Movement review](docs/MOVEMENT.md) covers walking, sitting and standing, running, jumping, a two-part shuffle and the original greeting. [Yoga checks](docs/YOGA.md) add neck motion, steady forward gaze, arm rotation, twists, lunges and balance. The offline viewer compares the dressed figure and the base at the same frame. The original 25-second film pairs a full turn and the six shorter actions with a synchronized close-up of the face.
+
 ## 1.7 · Building one face across static views
 
 Keep the existing reference sheets. Compare the base, cheek transition, lip support and a restrained combination on the same mesh. Inspect shared landmarks, the side profile and oblique views before and after finishing. Optional tests distinguish lip contact from tension, bone placement from surface changes, and clothing visibility from body morphs. The pipeline continues to deliver a standard BLEND and GLB without extra model weights.

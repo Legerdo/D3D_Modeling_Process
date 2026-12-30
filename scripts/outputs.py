@@ -184,7 +184,15 @@ def _page(folder, meta, staged):
             links.append(f'<a{css} href="{quote(path)}">{escape(label)}</a>')
 
     add("Preview/Review/Start.html", "검토 홈 열기")
-    add("Preview/Review/Showroom.html", "3D로 보기")
+    add("Preview/Review/Showroom.html", "전신 동작 · 3D로 보기")
+    if (staged / "Preview/Review/report/motion.json").is_file():
+        report = read(staged, "Preview/Review/report/motion.json")
+        if report.get("hands",{}).get("mode") == "preview":
+            links.append('<a href="Preview/Review/Showroom.html#hands">손가락 시범</a>')
+            links.append('<a href="Preview/Review/Showroom.html#grip">파지 시범</a>')
+    add("Preview/Review/Motion.mp4", "저장 동작 발췌 영상")
+    add("Preview/movement.mp4", "동작 영상")
+    add("Preview/Gaze.html", "3D 시선과 표정")
     add("Preview/comparison.html", "원화 비교")
     for ext, title in (("glb", "GLB 교환 파일"), ("blend", "Blender 편집 파일")):
         links.append(f'<a download href="{quote(name + "." + ext)}">{title}</a>')
@@ -197,6 +205,10 @@ def _page(folder, meta, staged):
     label = "등록 구도 검증" if scope["scope"] != "limited" else "부분 검증"
     if scope.get("missing"):
         label += " · " + ", ".join(scope["missing"]) + " 미확인"
+    if meta.get("handoff"):
+        role=meta["handoff"]
+        label += " · "+("BLEND·GLB 저장 동작 7종" if role["mode"]=="active" else
+                        ("화면 시범" if role["mode"]=="preview" else "부분 연구")+" · "+role["reason"])
     return template.substitute(
         name=escape(name.replace("_", " ")),
         job=escape(folder.name),
@@ -252,6 +264,10 @@ def collect(folder):
     need(grouped(folder), "모델별 작업 보관함에 있는 인계 ID를 지정하세요.")
     subject = _subject(folder)
     need(read(folder, "plan.json")["name"] == subject.name, "보관함과 작업 대상명 불일치")
+    from .handoff import active
+    if active(read(folder,"plan.json")):
+        from .review_package import verify
+        verify(folder)
     directory = folder.parent
     subject.mkdir(parents=True, exist_ok=True)
     with _exclusive(directory, "publish"):
@@ -296,6 +312,10 @@ def deliver(folder, args, candidates):
         with redirect_stdout(stream):
             rc = checked()
         if not rc:
+            from .handoff import active
+            if active(read(folder,"plan.json")):
+                from .review_package import verify
+                verify(folder)
             verify_visible(folder)
         print(stream.getvalue(), end="")
         return rc
@@ -312,6 +332,10 @@ def deliver(folder, args, candidates):
     with redirect_stdout(stream):
         rc = gates.dispatch(folder, args) if candidates else workflow.publish(folder, args.video)
     if not rc and grouped(folder):
-        collect(folder)
+        from .handoff import active
+        if active(read(folder,"plan.json")):
+            print("가동본을 작업지에 저장했습니다. movement와 film 후 collect로 한 번만 수집하세요.")
+        else:
+            collect(folder)
     print(stream.getvalue(), end="")
     return rc

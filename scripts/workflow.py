@@ -16,7 +16,13 @@ def locked(folder):
     lock=read(folder,"review_lock.json")
     verify_hashes(folder,lock["inputs"])
     plan=validate(read(folder,"reference_manifest.json"),read(folder,"plan.json"))
+    from . import handoff
+    handoff.preflight(folder,plan,lock["inputs"])
     library.frozen(folder, plan, lock["inputs"])
+    if "integration" in plan:
+        from .fullbody import dependencies
+        need(all(x.relative_to(folder).as_posix() in lock["inputs"] for x in dependencies(folder,plan)),
+             "잠근 두상·전신의 원형 또는 연결 기록이 없습니다.")
     deformation.frozen(folder, plan, lock["inputs"])
     if "appearance" in plan:
         from .appearance.contract import frozen
@@ -35,6 +41,9 @@ def locked(folder):
         key=lock["reference"]+"/alignment.json"
         need(key in lock["inputs"] and read(folder,key)==alignment(plan),"배율 대조표가 잠금과 일치하지 않습니다.")
     cameras=lock["cameras"]
+    if "projection" in lock:
+        from .reference.projection import validate_lock
+        validate_lock(plan,cameras,lock["projection"])
     need(cameras["meshes"]==cameras["rigs"]==0 and set(cameras["views"])=={v["id"] for v in plan["views"]},
          "빈 장면의 기준 또는 카메라 목록이 다릅니다.")
     need(lock["coverage"]==coverage(plan),"검증 범위가 다릅니다.")
@@ -51,6 +60,7 @@ def locked(folder):
 
 
 def source_key(folder,plan,sid):
+    from .stage_inputs import includes
     ids=ordered(plan)
     active=ids[:ids.index(sid)+1]
     files=[safe(folder,"source/"+s+".py",file=True) for s in active]
@@ -58,7 +68,7 @@ def source_key(folder,plan,sid):
     for p in safe(folder,"source").rglob("*"):
         if "__pycache__" in p.parts or not p.is_file() or p.suffix==".pyc":
             continue
-        if p.relative_to(folder/"source").as_posix() not in skip:
+        if p.relative_to(folder/"source").as_posix() not in skip and includes(folder,plan,p,sid):
             files.append(p)
     # 공통 조형 코드가 변경된 경우도 장면을 재생성한다.
     tools=hashes(ROOT,[ROOT/"scripts/blender"/name for name in ("worker.py","assembly.py")])
@@ -85,6 +95,18 @@ def source_key(folder,plan,sid):
     if "form" in plan:
         from .form.provenance import sources
         tools.update(sources())
+    if "gaze" in plan:
+        from .gaze.provenance import files as gaze_files
+        tools.update(hashes(ROOT, gaze_files()))
+    if "projection" in read(folder,"review_lock.json"):
+        tools.update(hashes(ROOT,[ROOT/"scripts"/name for name in (
+            "reference/projection.py","blender/stage_views.py","bases/maintenance.py")]))
+    if "integration" in plan:
+        from .fullbody import modules
+        tools.update(hashes(ROOT,modules(sid)))
+    if "handoff" in plan:
+        from . import handoff
+        tools.update(hashes(ROOT,handoff.modules(sid)))
     return {"job_files":hashes(folder,files),"tools":tools}
 
 
@@ -115,6 +137,8 @@ def review_items(plan, stage):
         names["proportions"]=""
     if plan.get("appearance") and stage["id"]=="assembly":
         names["glb/appearance"]=""
+    if plan.get("gaze", {}).get("mode") == "rigid" and stage["id"] in ("head", "assembly"):
+        names["gaze/visibility"]=""
     names.update(dict.fromkeys(inspection.focus(plan, stage), ""))
     if local_check(plan, stage):
         names["deformation"] = ""
@@ -123,6 +147,11 @@ def review_items(plan, stage):
 
 def measured(folder, plan, lock, stage, d, *, make=False):
     data = assess(folder, plan, lock, stage, d, make=make)
+    if "projection" in lock:
+        from .reference import projection
+        data["projection"]={"viewport":projection.workspace(plan,lock,d)}
+        if stage["id"]=="assembly" and plan.get("appearance"):
+            data["projection"]["appearance"]=projection.appearance(d/"appearance")
     if "form" in plan:
         from .form import finish
         data["finish"] = finish.measure(folder, plan, d, stage["id"])
@@ -156,6 +185,8 @@ def compact(metrics):
             "landmarks":metrics["locations"],"motion":metrics["motion"],"clearance":metrics["clearance"],
             "scores":{key:{k:round(val[k],6) for k in ("iou","dice")} for key,val in metrics["views"].items()}}
 
+    if "projection" in metrics:
+        summary["projection"]=metrics["projection"]
     if "details" in metrics:
         summary["details"]={k:("visual_only" if q["visual_only"] else q["passed"])
                             for k,q in metrics["details"].items()}
@@ -260,7 +291,11 @@ def build(folder,sid):
     source=source_key(folder,plan,sid)
     d=next_folder(safe(folder,"validation/stages/"+sid),"r")
     print("단계",sid,d.name,flush=True)
-    call_blender("stage",folder,d,sid)
+    if "projection" in lock:
+        from .bases.maintenance import run_bundled
+        run_bundled("blender/stage_views",d/"stage.log","stage",folder.name,d.relative_to(folder).as_posix(),sid)
+    else:
+        call_blender("stage",folder,d,sid)
     if library.SELECTED in lock["inputs"]:
         from .bases.maintenance import blender_worker
         blender_worker("attachment", d / "attachment.log", folder.name, d.relative_to(folder).as_posix())
@@ -396,6 +431,7 @@ def status(folder,final=False):
     file=folder/"delivery.json"
     if file.exists():
         meta=read(folder,"delivery.json")
+        need(meta.get("handoff")==plan.get("handoff"),"잠근 인계 범위와 저장 기록이 다릅니다.")
         need(meta["review_sha256"]==last,"인계 이후 승인 내용이 바뀌었습니다.")
         verify_hashes(folder,meta["files"])
         need(set(outputs(plan))<=set(meta["files"]),"인계 파일 목록 오류")
@@ -460,7 +496,13 @@ def exchange(folder,plan,d,out,video):
         pair=export_compare(out,(out,"exchange_"+label),(out,"glb_"+label))
         need(pair["iou"]>=.995 and pair["color_mae"]<3, label+" 교환 전후 기본 자세의 형상·색 불일치 "+str(pair))
         scores[label]=pair
-    return {"reopened":repeated,"glb":scores,"contents":roundtrip}
+    result={"reopened":repeated,"glb":scores,"contents":roundtrip}
+    from .handoff import active
+    if active(plan):
+        from .active_proof import pair
+        from .appearance.glb import GLB
+        result["stored"]=pair(folder,GLB(glb),d/"candidate.blend",info)
+    return result
 
 
 def publish(folder,video):
@@ -468,7 +510,7 @@ def publish(folder,video):
     plan,lock=locked(folder)
     signature=all_accepted(folder,plan,lock)
     d=newest(folder,"assembly")
-    names=outputs(plan)+(["previews/orbit.mp4"] if video else [])
+    names=outputs(plan)+(["previews/orbit.mp4","previews/orbit.json"] if video else [])
     for name in names+["delivery.json"]:
         p=safe(folder,name)
         need(not p.exists(), "기존 결과를 보존하세요. 새 작업 버전이 필요합니다. "+p.name)
@@ -477,12 +519,15 @@ def publish(folder,video):
     out=d/"exchange"
     if video:
         video_out=next_folder(safe(folder,"validation/videos"),"v")
-        # 동영상용으로 다시 그려도 인계할 교환 파일은 기존 심사본으로 고정한다.
-        call_blender("reopen",folder,video_out,"video",blend=d/"candidate.blend")
+        # 최초 재개방·GLB 내보내기·재수입은 조립 승인 시 마쳤다. 영상은 같은 기본 자세로만 촬영한다.
+        call_blender("reopen",folder,video_out,"orbit-only",blend=d/"candidate.blend")
+        need(read(video_out,"reopen.json")==read(out,"reopen.json"),"회전 영상과 승인 장면의 재개방 결과 불일치")
         subprocess.run(["ffmpeg","-nostdin","-n","-v","error","-framerate","24","-i",str(video_out/"frames"/"%04d.png"),
                     "-frames:v","144","-c:v","libx264","-preset","medium","-crf","16","-threads","4",
                     "-pix_fmt","yuv420p","-movflags","+faststart",str(video_out/"orbit.mp4")],check=True)
         need((video_out/"orbit.mp4").stat().st_size>0,"영상이 비어 있습니다.")
+        from .orbit import receipt
+        video_record=receipt(d,video_out,video_out/"orbit.mp4")
     need(all_accepted(folder,*locked(folder))==signature,"내보내는 중 원본이나 판정이 변경됐습니다.")
     stage=plan["stages"][-1]
     metrics=read(d,"measured.json")
@@ -495,6 +540,8 @@ def publish(folder,video):
     if video:
         with (video_out/"orbit.mp4").open("rb") as a,safe(folder,"previews/orbit.mp4").open("xb") as b:
             shutil.copyfileobj(a,b)
+        need(sha(folder/"previews/orbit.mp4")==video_record["movie"],"복사 중 영상 변경")
+        write(folder/"previews/orbit.json",video_record)
     created=clock()
     label="부분 검증" if lock["coverage"]["scope"]=="limited" else "계획 구도 전체 검증"
     memo=["# "+plan["name"],"",created+" · "+label,
@@ -517,6 +564,13 @@ def publish(folder,video):
         memo+=["","미확인 · "+", ".join(lock["coverage"]["missing"])]
     if plan["assumptions"]:
         memo+=["","## 가정",*["- "+s for s in plan["assumptions"]]]
+    if "projection" in lock:
+        from .reference.projection import ORTHO
+        row=lock["projection"]["views"][plan["primary"]]
+        mode="직교" if row["mode"]==ORTHO else "원근"
+        memo+=["","## 촬영 기준","",f"대표 카메라는 {mode} 투영입니다. 거리 {row['distance_m']:.4f} m, 높이 {row['height_m']:.4f} m입니다.",
+               "같은 시점과 투영에서 원화를 비교합니다. 별도 원근 사진은 가림과 인상을 확인할 때 씁니다.",
+               f"시점별 기록은 `python -B -m tools camera-check {folder.name} --details`로 확인합니다."]
     memo+=["","## 검토 결과"]
     records=[]
     for phase in plan["stages"]:
@@ -550,6 +604,8 @@ def publish(folder,video):
         from .appearance import run as appearance
         records.extend(appearance.files(d))
         records.append(folder/"appearance.json")
+        if plan.get("gaze", {}).get("mode") == "rigid":
+            memo.append(f"[가동 안구와 눈꺼풀]({rel}/appearance/gaze.html)")
         if library.SELECTED in lock["inputs"]:
             first=newest(folder,"head")
             records.extend([first/"proportions.json",first/"proportions.html"])
@@ -561,5 +617,7 @@ def publish(folder,video):
     write(folder/"README.md","\n".join(memo))
     record={"created":created,"review_sha256":signature,"scope":lock["coverage"],
             "exchange":out.relative_to(folder).as_posix(),"files":hashes(folder,records+[folder/k for k in names])}
+    if "handoff" in plan:
+        record["handoff"]=plan["handoff"]
     write(folder/"delivery.json",record)
     return status(folder,True)

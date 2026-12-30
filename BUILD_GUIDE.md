@@ -1,8 +1,20 @@
 # 준비와 실행
 
+가동 사람형은 [공통 인계 절차](docs/ACTIVE_DELIVERY.md)에 따라 저장 기능을 먼저 정한다. 기본 `--kind character`는 일반 소체와 분리 두상 모두 7종의 저장 동작을 요구한다. 시범이나 연구만 의뢰받은 경우에는 처음부터 해당 인계 범위와 사유를 등록한다.
+
+[카메라와 조형](docs/CAMERA.md) · `python -B -m tools camera-check 작업ID --details`로 등록 구도의 투영 방식, 배율, 높이, 작업 탭과 실제 외관 촬영 결과를 확인한다.
+
 현재 **1.7**은 [공통 두상과 곡면 선발](docs/SCULPT.md)을 적용한다. 기존 전개도와 설치 의존성을 유지한다. `python -B pipeline.py --version`과 `python -B -m tools list sculpt`로 버전과 도구를 확인한다. [1.7 기술 시편과 검증](validation/sculpt.md)에 재현 순서와 한계를 기록한다.
 
+[가동 안구](docs/EYES.md)를 쓰는 신규 사람형은 `plan.gaze`와 관절·표정 표를 함께 작성한다. 추가 설치 없이 `python -B -m tools list gaze`, `python -B tests/gaze_smoke.py`로 도구와 무자산 시험을 확인한다. 조립 GLB 진단은 [검증 기록](validation/gaze.md)을 참조한다.
+
 1.6은 기존 의존성을 사용한다. [원본 구분과 작업 예](docs/FORM.md)에서 `--input-kind`, `form.body`와 입술·접촉·보호 구역을 먼저 확인한다. 생성 그림은 `illustration`, 검증된 도면은 `measured`다. 두 장의 역할이 다르면 `init`에서 파일 뒤에 `--input-kind illustration --input-kind measured`를 순서대로 지정한다. 사람형은 생략 시 전부 참고로 시작한다.
+
+## 전신 인물의 최종 검토
+
+[가동 등록과 시험](docs/MOVEMENT.md)에 따라 선발 전에 소체의 지지 본과 관절·동작 표를 정한다. 착장 승인 뒤 `python -B -m tools movement-check 작업ID`로 실제 파일을 미리 점검한다. 정식 조립과 외관 검토는 별도다.
+
+인계와 검증을 마치면 `python -B -m tools movement 작업ID`, `python -B -m tools film 작업ID`, `python -B pipeline.py collect 작업ID`, `python -B pipeline.py verify 모델명` 순으로 진행한다. 영상에는 로컬 FFmpeg와 ffprobe가 필요하다. `python -B -m tools lineup`으로 검증된 모델을 같은 자세에서 비교할 수 있다. [최종 산출물과 정리](docs/10-delivery.md)
 
 ## 복사 범위
 
@@ -118,6 +130,18 @@ python pipeline.py status $job
 ```
 
 다음 단계는 코드 작성 → build → 확인 → review 순서를 반복한다. 결함은 hold로 남기고 해당 부품을 고친 후 `python pipeline.py build $job --stage 단계ID`로 새 차수를 만든다. 마지막 조립 단계에는 편집본 재개방, GLB 재수입과 필요한 동작·옷감 시험이 포함된다. 사용자가 검토용 영상을 요청했다면 아래 publish에 `--video`를 붙인다.
+
+가동 전신의 경우 아래 순서로 진행한다. 원래 사본을 유지한 채 적용 결과만 볼 때는 첫 명령 뒤에 `python -B -m tools delivery-trial $job`을 실행하고 독립 검토 화면을 확인한다.
+
+```powershell
+python -B -m tools body-publish $job --video
+python -B -m tools movement $job
+python -B -m tools film $job
+python -B pipeline.py collect $job
+python -B pipeline.py verify $job
+```
+
+다른 대상의 일반 인계는 다음과 같다.
 
 ```powershell
 python pipeline.py publish $job

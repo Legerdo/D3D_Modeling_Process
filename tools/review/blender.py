@@ -143,10 +143,28 @@ def transition(config):
     )
 
 
+def gaze(config):
+    from scripts.gaze.probe import measure
+    glb = GLB(Path(config["glb"]))
+    result = measure(glb, config["gaze"])
+    if "cross" in config:
+        from tools.review.gaze_cross import measure as combined
+        binding = config.get("pair_map")
+        if binding:
+            path = Path(binding["path"])
+            need(sha(path) == binding["sha256"], "진단 전 입술 정점 대응표 변경")
+            with np.load(path,allow_pickle=False) as native:
+                result["combined"] = combined(glb,config["gaze"],config["cross"],result,native)
+            need(sha(path) == binding["sha256"], "진단 중 입술 정점 대응표 변경")
+        else:
+            result["combined"] = combined(glb, config["gaze"], config["cross"], result)
+    return result
+
+
 if __name__ == "__main__":
     need(bpy.app.background and not bpy.data.filepath, "빈 백그라운드 프로세스 전용")
     config = json.loads(sys.stdin.buffer.read().decode("utf8"))
-    result = {"cage": cage, "contact": contact, "transition": transition}[config["command"]](config)
+    result = {"cage": cage, "contact": contact, "transition": transition, "gaze": gaze}[config["command"]](config)
     print(
         "D3D_RESULT=" + json.dumps(result, ensure_ascii=True, allow_nan=False, separators=(",", ":")),
         flush=True,

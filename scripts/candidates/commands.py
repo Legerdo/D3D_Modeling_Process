@@ -159,13 +159,17 @@ def expand(folder, req, args):
 
 
 def generate(folder, plan, lock, args, reg, previous):
+    from ..stage_inputs import selection_key
     old = None
+    reuse = getattr(args, "reuse", False)
+    need(not reuse or (args.command == "generate" and not args.restart and "handoff" in plan),
+         "--reuse는 신규 인계의 generate에서 --restart와 별도로 사용하세요.")
     if args.command == "expand":
         need(reg, "먼저 generate로 공통 초안을 등록하세요.")
         old, req, _ = registry.record(folder, reg)
         req = expand(folder, req, args)
     else:
-        need(bool(reg) == args.restart, "보관된 부위는 --restart, 신규 부위는 generate로 시작하세요.")
+        need(reuse or bool(reg) == args.restart, "보관된 부위는 --restart, 신규 부위는 generate로 시작하세요.")
         req = request(folder, plan, args)
     from ..form.shape import curve_request
     curve_request(req)
@@ -180,6 +184,19 @@ def generate(folder, plan, lock, args, reg, previous):
     seq = ordered(plan)
     n = seq.index(req["stage"])
     above = registry.selection(folder, plan, seq[n - 1]) if n else {}
+    sources = workflow.source_key(folder, plan, req["stage"])
+    if "handoff" in plan:
+        signature = selection_key(sources)
+        if old:
+            need(req.get("stage_source") == signature, "공통 초안의 입력이 달라졌습니다. generate --restart로 대조하세요.")
+        req["stage_source"] = signature
+    if reuse and reg["rounds"]:
+        d, saved, decision = registry.record(folder,reg)
+        need(decision and decision.get("id"), "미선발 또는 보류 상태입니다. 먼저 후보를 확인하세요.")
+        expected = dict(req, prior=registry.binding(above), lock=sha(folder/"review_lock.json"),
+                        tools=registry.tools(), labels=saved["labels"], round=saved["round"])
+        need(saved == expected, "후보 조건·작업 코드·도구가 달라졌습니다. generate --restart가 필요합니다.")
+        return d, reg["rounds"][-1], decision
     directory = registry.home(folder, args.part)
     d = next_folder(directory, "r")
     order = list(req["recipes"])
@@ -191,7 +208,6 @@ def generate(folder, plan, lock, args, reg, previous):
         tools=registry.tools(),
         labels={f"V{i:02d}": k for i, k in enumerate(order, 1)},
     )
-    sources = workflow.source_key(folder, plan, req["stage"])
     write(d / "request.json", req)
     environment.call_blender("candidates", folder, d)
     need(

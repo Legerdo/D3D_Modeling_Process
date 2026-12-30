@@ -65,6 +65,8 @@ def expressions(glb):
 def shots(plan, cfg, asset, glb, framing=None):
     states, _ = selection(plan, cfg)
     form = plan.get("form")
+    from ..gaze.contract import active
+    eyes = active(plan)
     body = form["body"] if form else None
     if body and body["mode"] == "morph":
         from ..form.states import body_weights
@@ -87,6 +89,8 @@ def shots(plan, cfg, asset, glb, framing=None):
                 extra["track"] = True
             if state == "base":
                 extra["visibility_only"] = body["mode"] != "same"
+        if eyes and extra.get("distance_m"):
+            extra.setdefault("near_m", extra["distance_m"] * .01)
         result.append(
             dict(
                 id=code,
@@ -159,6 +163,14 @@ def shots(plan, cfg, asset, glb, framing=None):
             for i, v in group.items()
         }
 
+    def expression(key, group, amount):
+        values = blend(group, amount)
+        if key == "blink" and eyes:
+            from ..gaze.states import controls
+            actual = controls(glb, plan["gaze"], 0., 0., amount)["weights"]
+            values.update(actual)
+        return values
+
     for key, group in groups.items():
         for value in ((.12, .5, 1.) if form and key == "open" else (.5, 1.)):
             for channel in ("pbr", "geometry"):
@@ -169,7 +181,7 @@ def shots(plan, cfg, asset, glb, framing=None):
                     45,
                     full if key in ("grip", "toe") else faceview,
                     channel,
-                    weights=blend(group, value),
+                    weights=expression(key, group, value),
                 )
     if {"smile", "open"} <= groups.keys():
         mixture = blend(groups["smile"], 0.5)
@@ -192,6 +204,9 @@ def shots(plan, cfg, asset, glb, framing=None):
                     sample[node] = [x + y - b for x, y, b in zip(sample.get(node, base), row, base, strict=True)]
             add("holdout_mix", "holdout", "worn", other["yaw"], faceview,
                 elevation=other["elevation"], weights=sample)
+    if eyes:
+        from ..gaze.states import pictures
+        pictures(add, glb, plan, cfg)
     if groups:
         add("return", "expression", "worn", 45, faceview)
     for i, clip in enumerate(glb.doc.get("animations", [])):
@@ -300,6 +315,8 @@ def validate(out, plan, cfg, asset, glb, env, views, framing=None):
             )
         files.append(f)
         if target.get("track"):
+            need(row.get("rotations") == target.get("rotations") and row.get("near_m") == target.get("near_m"),
+                 "등록하지 않은 시선 회전 또는 원근 설정입니다.")
             need(row.get("weights") == target.get("weights") and "actual_weights" in row
                  and "actual_matrices" in row and "animation" not in row,
                  "지정한 GLB의 소체·표정 재생 근거가 다릅니다.")

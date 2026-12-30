@@ -1,5 +1,7 @@
 # 실제 GLB 외관 검수와 사람형 조형
 
+[가동 안구](EYES.md)를 등록한 작업은 원근 시선 사진 20장과 3D 조작 화면, 눈꺼풀·홍채의 가동 근거가 조립 기록에 추가된다. 지정된 대상 뷰어의 확인은 별도다.
+
 신규 1.7의 [표정·가동·입 부품 분리](SCULPT.md)를 함께 본다. `reach[].purpose`는 닿을 곳과 양의 이격·두 표면 간격을 구분한다. 입 부품 분리는 같은 파일의 가시 노드만 변경한다. 익명 선발과 최종 최초 관찰 전에는 수치 판정을 공개하지 않는다.
 
 **1.6 · 검수 형식 1과 새 작업 설정**　[1.4 승인 기록](research/2026-12-23-human-shape/APPROVAL.md) · [로드맵](../audit_roadmap.md) · [1.6 검증](../validation/form.md) · [기존 검증](../validation/appearance.md) · [실사용 확인표](../templates/APPEARANCE_TRIAL.md)

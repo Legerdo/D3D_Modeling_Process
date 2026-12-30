@@ -1,0 +1,47 @@
+{
+  "created": "2026-12-28T15:48:53+09:00",
+  "inputs": {
+    "blend": "e367ad8389121c45abe602e579c4d9465343089f626e1ef6fd4920e6ebe474db",
+    "glb": "c9b91a7596af4d3c8db2345266b99accabcc5db10e66ff7fb9f14a77459fbd06",
+    "joints": "a636784ebf44c9d85bc9713312be5c8069bc137725bb413c367541912a3da2aa"
+  },
+  "passed": true,
+  "native": {
+    "joints": {
+      "bones": 3,
+      "axes": 7,
+      "poses": 35,
+      "failed_axes": [],
+      "flagged_poses": 0,
+      "clips": {
+        "FaceAct": {
+          "samples": 409,
+          "failures": 0,
+          "passed": true
+        }
+      },
+      "shots": 0,
+      "max_match_mm": 0.0,
+      "passed": true
+    }
+  },
+  "glb": {
+    "joints": {
+      "bones": 3,
+      "axes": 7,
+      "poses": 35,
+      "failed_axes": [],
+      "flagged_poses": 0,
+      "clips": {
+        "FaceAct": {
+          "samples": 409,
+          "failures": 0,
+          "passed": true
+        }
+      },
+      "shots": 0,
+      "max_match_mm": 0.0,
+      "passed": true
+    }
+  }
+}

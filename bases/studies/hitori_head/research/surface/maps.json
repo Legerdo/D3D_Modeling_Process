@@ -1,0 +1,738 @@
+{
+  "asset": "af0eb29b6e8f6b1b888615780bc8c33b8984b17557a7e878e37ee223cf6f2034",
+  "names": [
+    "Porcelain",
+    "Lagoon_L",
+    "Lagoon_R",
+    "Helix_L",
+    "Helix_R",
+    "Neck",
+    "Lips",
+    "Vocal"
+  ],
+  "ids": {
+    "1": "피부",
+    "2": "왼쪽 안구",
+    "3": "오른쪽 안구",
+    "4": "왼쪽 귀",
+    "5": "오른쪽 귀",
+    "6": "목",
+    "7": "입술",
+    "8": "입 안쪽"
+  },
+  "basis": "Orthographic. RGB = 0.5 + normal * 0.5, area-weighted triangle normals. Camera right, up, toward viewer.",
+  "depth16": "0 background. Nonzero / 100 - 200 in mm along camera axis relative to center. Nearer is positive.",
+  "depthPreviewRangeMm": [
+    -180,
+    180
+  ],
+  "center_glTF_mm": [
+    0.0,
+    13.0,
+    33.0
+  ],
+  "span_mm": 340.0,
+  "size": 960,
+  "rows": [
+    {
+      "tag": "m165",
+      "angle": -165,
+      "depth_range_mm": [
+        -60.14689254760742,
+        123.97154235839844
+      ],
+      "max_projection_error_mm": 3.88643989879256e-06,
+      "max_quantization_mm": 0.0049999999999954525,
+      "pixels": 367623
+    },
+    {
+      "tag": "m150",
+      "angle": -150,
+      "depth_range_mm": [
+        -58.31863021850586,
+        120.64459991455078
+      ],
+      "max_projection_error_mm": 3.8900682284293e-06,
+      "max_quantization_mm": 0.0049999999999954525,
+      "pixels": 377546
+    },
+    {
+      "tag": "m135",
+      "angle": -135,
+      "depth_range_mm": [
+        -50.62342071533203,
+        115.82540130615234
+      ],
+      "max_projection_error_mm": 3.891961384283604e-06,
+      "max_quantization_mm": 0.0049999999999954525,
+      "pixels": 384775
+    },
+    {
+      "tag": "m120",
+      "angle": -120,
+      "depth_range_mm": [
+        -33.501869201660156,
+        110.23908233642578
+      ],
+      "max_projection_error_mm": 3.868490708214267e-06,
+      "max_quantization_mm": 0.0049999999999954525,
+      "pixels": 388025
+    },
+    {
+      "tag": "m105",
+      "angle": -105,
+      "depth_range_mm": [
+        -25.26604652404785,
+        110.87276458740234
+      ],
+      "max_projection_error_mm": 3.910707945919967e-06,
+      "max_quantization_mm": 0.0049999999999954525,
+      "pixels": 388818
+    },
+    {
+      "tag": "m090",
+      "angle": -90,
+      "depth_range_mm": [
+        0.0007379818707704544,
+        106.07746887207031
+      ],
+      "max_projection_error_mm": 3.864416427745709e-06,
+      "max_quantization_mm": 0.0049999999999954525,
+      "pixels": 389740
+    },
+    {
+      "tag": "m075",
+      "angle": -75,
+      "depth_range_mm": [
+        -34.01517868041992,
+        95.64421081542969
+      ],
+      "max_projection_error_mm": 3.866254857598506e-06,
+      "max_quantization_mm": 0.0049999999999954525,
+      "pixels": 388818
+    },
+    {
+      "tag": "m073",
+      "angle": -73,
+      "depth_range_mm": [
+        -39.40764236450195,
+        95.92069244384766
+      ],
+      "max_projection_error_mm": 3.857214707636558e-06,
+      "max_quantization_mm": 0.0049999999999954525,
+      "pixels": 388547
+    },
+    {
+      "tag": "m069",
+      "angle": -69,
+      "depth_range_mm": [
+        -45.99402618408203,
+        96.62694549560547
+      ],
+      "max_projection_error_mm": 3.8809408948736746e-06,
+      "max_quantization_mm": 0.0049999999999954525,
+      "pixels": 388172,
+      "files": {
+        "normal": {
+          "file": "normal_m069.png",
+          "hash": "676fed1bfb540ae657ba19090857df369f5e2ff597d86c2bff48212d6ad896c1"
+        },
+        "depth": {
+          "file": "depth_m069.png",
+          "hash": "3027522a792a21fa4b516ee3bd3f63a53691b3aaacff8a22fea33b815a845698"
+        },
+        "depth16": {
+          "file": "depth16_m069.png",
+          "hash": "f8297161db8437c8149ac85434cb83396c681014bb560cdf75740d34efbd66c9"
+        }
+      }
+    },
+    {
+      "tag": "m068",
+      "angle": -68,
+      "depth_range_mm": [
+        -44.998416900634766,
+        96.82583618164062
+      ],
+      "max_projection_error_mm": 3.865646689860114e-06,
+      "max_quantization_mm": 0.0049999999999954525,
+      "pixels": 388220
+    },
+    {
+      "tag": "m065",
+      "angle": -65,
+      "depth_range_mm": [
+        -41.27509307861328,
+        97.43119812011719
+      ],
+      "max_projection_error_mm": 3.854787806290005e-06,
+      "max_quantization_mm": 0.0049999999999954525,
+      "pixels": 388270
+    },
+    {
+      "tag": "m060",
+      "angle": -60,
+      "depth_range_mm": [
+        -51.098934173583984,
+        98.42752838134766
+      ],
+      "max_projection_error_mm": 3.862354319039696e-06,
+      "max_quantization_mm": 0.0049999999999954525,
+      "pixels": 388022
+    },
+    {
+      "tag": "m052d5",
+      "angle": -52.5,
+      "depth_range_mm": [
+        -44.44732666015625,
+        99.60263061523438
+      ],
+      "max_projection_error_mm": 3.859795270955146e-06,
+      "max_quantization_mm": 0.0049999999999954525,
+      "pixels": 386775
+    },
+    {
+      "tag": "m045",
+      "angle": -45,
+      "depth_range_mm": [
+        -42.0517463684082,
+        100.1435546875
+      ],
+      "max_projection_error_mm": 3.860561420765407e-06,
+      "max_quantization_mm": 0.0049999999999954525,
+      "pixels": 384753
+    },
+    {
+      "tag": "m039",
+      "angle": -39,
+      "depth_range_mm": [
+        -43.418155670166016,
+        100.0056381225586
+      ],
+      "max_projection_error_mm": 3.895051577273989e-06,
+      "max_quantization_mm": 0.0049999999999954525,
+      "pixels": 382422
+    },
+    {
+      "tag": "m030",
+      "angle": -30,
+      "depth_range_mm": [
+        -28.117813110351562,
+        98.75698852539062
+      ],
+      "max_projection_error_mm": 3.8893586946642245e-06,
+      "max_quantization_mm": 0.0049999999999954525,
+      "pixels": 377525
+    },
+    {
+      "tag": "m015",
+      "angle": -15,
+      "depth_range_mm": [
+        -56.40836715698242,
+        94.52552032470703
+      ],
+      "max_projection_error_mm": 3.896975130146529e-06,
+      "max_quantization_mm": 0.0049999999999954525,
+      "pixels": 367636
+    },
+    {
+      "tag": "p000",
+      "angle": 0,
+      "depth_range_mm": [
+        -35.00407791137695,
+        97.7877426147461
+      ],
+      "max_projection_error_mm": 3.936728148801194e-06,
+      "max_quantization_mm": 0.0049999999999954525,
+      "pixels": 365399,
+      "files": {
+        "normal": {
+          "file": "normal_p000.png",
+          "hash": "3f10b200ed9a2e7728013059f980e9729e7edfb3ab07a676870ce339d9e0ec5b"
+        },
+        "depth": {
+          "file": "depth_p000.png",
+          "hash": "47060d052557581f66f4bf217e41ca4c2c3aefddcdd7cdf1738b30a35319eb27"
+        },
+        "depth16": {
+          "file": "depth16_p000.png",
+          "hash": "f0e95f721dc5de3dc64e442f73ee3af3ac71402327fdac05406ec575b0632eed"
+        }
+      }
+    },
+    {
+      "tag": "p015",
+      "angle": 15,
+      "depth_range_mm": [
+        -55.91299819946289,
+        94.52544403076172
+      ],
+      "max_projection_error_mm": 3.87915876842726e-06,
+      "max_quantization_mm": 0.0049999999999954525,
+      "pixels": 367623
+    },
+    {
+      "tag": "p030",
+      "angle": 30,
+      "depth_range_mm": [
+        -28.118078231811523,
+        98.75604248046875
+      ],
+      "max_projection_error_mm": 3.873088360251131e-06,
+      "max_quantization_mm": 0.0049999999999954525,
+      "pixels": 377546
+    },
+    {
+      "tag": "p039",
+      "angle": 39,
+      "depth_range_mm": [
+        -43.418190002441406,
+        100.00559997558594
+      ],
+      "max_projection_error_mm": 3.885688713012314e-06,
+      "max_quantization_mm": 0.0049999999999954525,
+      "pixels": 382458
+    },
+    {
+      "tag": "p045",
+      "angle": 45,
+      "depth_range_mm": [
+        -42.051612854003906,
+        100.14352416992188
+      ],
+      "max_projection_error_mm": 3.865636315936172e-06,
+      "max_quantization_mm": 0.0049999999999954525,
+      "pixels": 384775,
+      "files": {
+        "normal": {
+          "file": "normal_p045.png",
+          "hash": "039ae0f73c6b97e8c16bd11e918a3f7abf02fdc73d8f89d20af67be61b670438"
+        },
+        "depth": {
+          "file": "depth_p045.png",
+          "hash": "b613f0200ec526a118051fdb614de15334415f8ecdb3267071d1dbf9895d3e9e"
+        },
+        "depth16": {
+          "file": "depth16_p045.png",
+          "hash": "26bc15e80762958b81bea54f2aac906bb69ba25cc92f3cba42baa08dee09a3cf"
+        }
+      }
+    },
+    {
+      "tag": "p052d5",
+      "angle": 52.5,
+      "depth_range_mm": [
+        -44.4472541809082,
+        99.60237121582031
+      ],
+      "max_projection_error_mm": 3.885862227548387e-06,
+      "max_quantization_mm": 0.0049999999999954525,
+      "pixels": 386784
+    },
+    {
+      "tag": "p060",
+      "angle": 60,
+      "depth_range_mm": [
+        -51.09860610961914,
+        98.42739868164062
+      ],
+      "max_projection_error_mm": 3.854746069009707e-06,
+      "max_quantization_mm": 0.0049999999999954525,
+      "pixels": 388025
+    },
+    {
+      "tag": "p065",
+      "angle": 65,
+      "depth_range_mm": [
+        -41.275611877441406,
+        97.4309310913086
+      ],
+      "max_projection_error_mm": 3.865550965542752e-06,
+      "max_quantization_mm": 0.0049999999999954525,
+      "pixels": 388273
+    },
+    {
+      "tag": "p068",
+      "angle": 68,
+      "depth_range_mm": [
+        -44.998924255371094,
+        96.82555389404297
+      ],
+      "max_projection_error_mm": 3.852692771033617e-06,
+      "max_quantization_mm": 0.0049999999999954525,
+      "pixels": 388222
+    },
+    {
+      "tag": "p069",
+      "angle": 69,
+      "depth_range_mm": [
+        -45.99446105957031,
+        96.62661743164062
+      ],
+      "max_projection_error_mm": 3.858286206082084e-06,
+      "max_quantization_mm": 0.0049999999999954525,
+      "pixels": 388172,
+      "files": {
+        "normal": {
+          "file": "normal_p069.png",
+          "hash": "d3d101f49f332c3677735009ed422e53e3f3d9e5227adf865e6e6a3f86eaf514"
+        },
+        "depth": {
+          "file": "depth_p069.png",
+          "hash": "b1365f99f1cdf4d1a6dc4833e4287c5b2e1cfa875d30f9af4fa49f333bf0dd88"
+        },
+        "depth16": {
+          "file": "depth16_p069.png",
+          "hash": "ca047b8c132d157e897c8729ed018a4fb85be21a06bc07934ef9a848a072b624"
+        }
+      }
+    },
+    {
+      "tag": "p073",
+      "angle": 73,
+      "depth_range_mm": [
+        -39.407466888427734,
+        95.9206314086914
+      ],
+      "max_projection_error_mm": 3.857155448372396e-06,
+      "max_quantization_mm": 0.0049999999999954525,
+      "pixels": 388548,
+      "files": {
+        "normal": {
+          "file": "normal_p073.png",
+          "hash": "810d992c7ee17e3856516d9f0f42b1a26bf5a24af98db3a82c655667f7dccbc7"
+        },
+        "depth": {
+          "file": "depth_p073.png",
+          "hash": "950496eaa90f422f3b12b62ce09e76d548bf9832aa081501becb5ab5a91510cb"
+        },
+        "depth16": {
+          "file": "depth16_p073.png",
+          "hash": "153449f3f96bac53d600f95d44e3621f46e48ef90399121fd5687c97cbe2bdbe"
+        }
+      }
+    },
+    {
+      "tag": "p075",
+      "angle": 75,
+      "depth_range_mm": [
+        -33.95099639892578,
+        95.64420318603516
+      ],
+      "max_projection_error_mm": 3.857701784681922e-06,
+      "max_quantization_mm": 0.0049999999999954525,
+      "pixels": 388818
+    },
+    {
+      "tag": "p090",
+      "angle": 90,
+      "depth_range_mm": [
+        0.0006046605412848294,
+        106.07273864746094
+      ],
+      "max_projection_error_mm": 3.858702640968659e-06,
+      "max_quantization_mm": 0.0049999999999954525,
+      "pixels": 389740,
+      "files": {
+        "normal": {
+          "file": "normal_p090.png",
+          "hash": "b4c0dad23a8986ea26567d8b6ddfd54915f78d6c24534719cc3c9e3c3fb9ed55"
+        },
+        "depth": {
+          "file": "depth_p090.png",
+          "hash": "b327f3a1b37bc5a8ab02295144fcd1ced5e872a1695113da4749afe8b92bdb82"
+        },
+        "depth16": {
+          "file": "depth16_p090.png",
+          "hash": "3b90fa1479ceb0b691c423879006d1d6e95e6cbedf964c4152c6f2b5a9b80cc0"
+        }
+      }
+    },
+    {
+      "tag": "p105",
+      "angle": 105,
+      "depth_range_mm": [
+        -25.268810272216797,
+        110.80906677246094
+      ],
+      "max_projection_error_mm": 3.870025722108039e-06,
+      "max_quantization_mm": 0.0049999999999954525,
+      "pixels": 388818
+    },
+    {
+      "tag": "p120",
+      "angle": 120,
+      "depth_range_mm": [
+        -33.501869201660156,
+        110.23899841308594
+      ],
+      "max_projection_error_mm": 3.866890651238464e-06,
+      "max_quantization_mm": 0.0049999999999954525,
+      "pixels": 388022
+    },
+    {
+      "tag": "p135",
+      "angle": 135,
+      "depth_range_mm": [
+        -50.29458236694336,
+        115.8253402709961
+      ],
+      "max_projection_error_mm": 3.865231192889951e-06,
+      "max_quantization_mm": 0.0049999999999954525,
+      "pixels": 384753
+    },
+    {
+      "tag": "p150",
+      "angle": 150,
+      "depth_range_mm": [
+        -58.31863021850586,
+        120.64444732666016
+      ],
+      "max_projection_error_mm": 3.901194517652584e-06,
+      "max_quantization_mm": 0.0049999999999954525,
+      "pixels": 377525
+    },
+    {
+      "tag": "p165",
+      "angle": 165,
+      "depth_range_mm": [
+        -60.14667510986328,
+        123.97151947021484
+      ],
+      "max_projection_error_mm": 3.8707587606268135e-06,
+      "max_quantization_mm": 0.0049999999999954525,
+      "pixels": 367636
+    },
+    {
+      "tag": "p180",
+      "angle": 180,
+      "depth_range_mm": [
+        -47.751068115234375,
+        125.15754699707031
+      ],
+      "max_projection_error_mm": 3.8943027362847715e-06,
+      "max_quantization_mm": 0.0049999999999954525,
+      "pixels": 365399
+    }
+  ],
+  "shots": [
+    {
+      "id": "m069",
+      "category": "gaze_cross",
+      "state": "base",
+      "nodes": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        19
+      ],
+      "center": [
+        0.0,
+        0.013,
+        0.033
+      ],
+      "span_m": 0.34,
+      "distance_m": null,
+      "yaw": -69,
+      "elevation": 0.0,
+      "channel": "pbr",
+      "ibl_rotation": 159,
+      "track": true
+    },
+    {
+      "id": "p000",
+      "category": "gaze_cross",
+      "state": "base",
+      "nodes": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        19
+      ],
+      "center": [
+        0.0,
+        0.013,
+        0.033
+      ],
+      "span_m": 0.34,
+      "distance_m": null,
+      "yaw": 0,
+      "elevation": 0.0,
+      "channel": "pbr",
+      "ibl_rotation": 90,
+      "track": true
+    },
+    {
+      "id": "p045",
+      "category": "gaze_cross",
+      "state": "base",
+      "nodes": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        19
+      ],
+      "center": [
+        0.0,
+        0.013,
+        0.033
+      ],
+      "span_m": 0.34,
+      "distance_m": null,
+      "yaw": 45,
+      "elevation": 0.0,
+      "channel": "pbr",
+      "ibl_rotation": 45,
+      "track": true
+    },
+    {
+      "id": "p069",
+      "category": "gaze_cross",
+      "state": "base",
+      "nodes": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        19
+      ],
+      "center": [
+        0.0,
+        0.013,
+        0.033
+      ],
+      "span_m": 0.34,
+      "distance_m": null,
+      "yaw": 69,
+      "elevation": 0.0,
+      "channel": "pbr",
+      "ibl_rotation": 21,
+      "track": true
+    },
+    {
+      "id": "p073",
+      "category": "gaze_cross",
+      "state": "base",
+      "nodes": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        19
+      ],
+      "center": [
+        0.0,
+        0.013,
+        0.033
+      ],
+      "span_m": 0.34,
+      "distance_m": null,
+      "yaw": 73,
+      "elevation": 0.0,
+      "channel": "pbr",
+      "ibl_rotation": 17,
+      "track": true
+    },
+    {
+      "id": "p090",
+      "category": "gaze_cross",
+      "state": "base",
+      "nodes": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        19
+      ],
+      "center": [
+        0.0,
+        0.013,
+        0.033
+      ],
+      "span_m": 0.34,
+      "distance_m": null,
+      "yaw": 90,
+      "elevation": 0.0,
+      "channel": "pbr",
+      "ibl_rotation": 0,
+      "track": true
+    }
+  ],
+  "sampled_png": [
+    "p000",
+    "p045",
+    "p069",
+    "p073",
+    "p090",
+    "m069"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "bare": {
+    "asset": "af0eb29b6e8f6b1b888615780bc8c33b8984b17557a7e878e37ee223cf6f2034",
+    "pose_frames": 409,
+    "channel_count": 20,
+    "matrix_error": 2.9879356910900157e-07,
+    "pivot_error_mm": 0.0,
+    "key_error": 3.57569090064791e-06,
+    "at": [
+      223,
+      null,
+      283
+    ]
+  },
+  "full": {
+    "asset": "c9b91a7596af4d3c8db2345266b99accabcc5db10e66ff7fb9f14a77459fbd06",
+    "pose_frames": 409,
+    "channel_count": 20,
+    "matrix_error": 2.9879356910900157e-07,
+    "pivot_error_mm": 0.0,
+    "key_error": 3.57569090064791e-06,
+    "at": [
+      223,
+      null,
+      283
+    ]
+  },
+  "agreement_mm": 0.0,
+  "neutral_study_delta_mm": 0.0
+}

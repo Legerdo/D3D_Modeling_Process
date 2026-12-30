@@ -1,0 +1,1899 @@
+{
+  "asset": "c9b91a7596af4d3c8db2345266b99accabcc5db10e66ff7fb9f14a77459fbd06",
+  "count": 27,
+  "column_count": 81,
+  "yaw_count": 361,
+  "step": 0.5,
+  "limits": [
+    -90.0,
+    90.0
+  ],
+  "regions": {
+    "socket": {
+      "title": "안와 아래",
+      "low": 0.54,
+      "high": 0.9
+    },
+    "cheek": {
+      "title": "볼",
+      "low": 0.22,
+      "high": 0.52
+    },
+    "lip": {
+      "title": "윗입술 옆",
+      "low": 0.02,
+      "high": 0.2
+    },
+    "jaw": {
+      "title": "아래턱",
+      "low": -0.26,
+      "high": 0.0
+    }
+  },
+  "poses": {
+    "neutral": {
+      "label": "중립",
+      "group": "기본",
+      "missing": [],
+      "zones": {
+        "socket": [
+          {
+            "yaw": -60.0,
+            "level": 0.9,
+            "inward_mm": 2.5602
+          },
+          {
+            "yaw": 60.0,
+            "level": 0.9,
+            "inward_mm": 2.559
+          }
+        ],
+        "cheek": [
+          {
+            "yaw": -45.0,
+            "level": 0.52,
+            "inward_mm": 0.0
+          },
+          {
+            "yaw": 45.0,
+            "level": 0.52,
+            "inward_mm": 0.0
+          }
+        ],
+        "lip": [
+          {
+            "yaw": -45.0,
+            "level": 0.2,
+            "inward_mm": 0.0
+          },
+          {
+            "yaw": 45.0,
+            "level": 0.2,
+            "inward_mm": 0.0
+          }
+        ],
+        "jaw": [
+          {
+            "yaw": -60.0,
+            "level": -0.1,
+            "inward_mm": 0.4608
+          },
+          {
+            "yaw": 60.0,
+            "level": -0.1,
+            "inward_mm": 0.4607
+          }
+        ]
+      },
+      "contour": [
+        {
+          "angle": -72.5,
+          "step_mm": 0.17559,
+          "y_mm": -37.5037,
+          "gap_mm": 0.17125
+        },
+        {
+          "angle": 72.5,
+          "step_mm": 0.17559,
+          "y_mm": -37.5037,
+          "gap_mm": 0.17125
+        }
+      ]
+    },
+    "smile": {
+      "label": "미소",
+      "group": "기본",
+      "missing": [],
+      "zones": {
+        "socket": [
+          {
+            "yaw": -60.0,
+            "level": 0.9,
+            "inward_mm": 2.5608
+          },
+          {
+            "yaw": 60.0,
+            "level": 0.9,
+            "inward_mm": 2.5596
+          }
+        ],
+        "cheek": [
+          {
+            "yaw": -45.0,
+            "level": 0.52,
+            "inward_mm": 0.0
+          },
+          {
+            "yaw": 45.0,
+            "level": 0.52,
+            "inward_mm": 0.0
+          }
+        ],
+        "lip": [
+          {
+            "yaw": -45.0,
+            "level": 0.2,
+            "inward_mm": 0.0
+          },
+          {
+            "yaw": 45.0,
+            "level": 0.2,
+            "inward_mm": 0.0
+          }
+        ],
+        "jaw": [
+          {
+            "yaw": -60.0,
+            "level": -0.1,
+            "inward_mm": 0.4699
+          },
+          {
+            "yaw": 60.0,
+            "level": -0.1,
+            "inward_mm": 0.4699
+          }
+        ]
+      },
+      "contour": [
+        {
+          "angle": -72.0,
+          "step_mm": 0.18263,
+          "y_mm": -36.8188,
+          "gap_mm": 0.17125
+        },
+        {
+          "angle": 72.0,
+          "step_mm": 0.18228,
+          "y_mm": -36.8188,
+          "gap_mm": 0.17125
+        }
+      ]
+    },
+    "open": {
+      "label": "입 벌림",
+      "group": "기본",
+      "missing": [],
+      "zones": {
+        "socket": [
+          {
+            "yaw": -60.0,
+            "level": 0.9,
+            "inward_mm": 2.5602
+          },
+          {
+            "yaw": 60.0,
+            "level": 0.9,
+            "inward_mm": 2.559
+          }
+        ],
+        "cheek": [
+          {
+            "yaw": -60.0,
+            "level": 0.22,
+            "inward_mm": 0.0042
+          },
+          {
+            "yaw": 60.0,
+            "level": 0.22,
+            "inward_mm": 0.0042
+          }
+        ],
+        "lip": [
+          {
+            "yaw": -45.0,
+            "level": 0.2,
+            "inward_mm": 0.0
+          },
+          {
+            "yaw": 45.0,
+            "level": 0.2,
+            "inward_mm": 0.0
+          }
+        ],
+        "jaw": [
+          {
+            "yaw": -60.0,
+            "level": -0.14,
+            "inward_mm": 0.4086
+          },
+          {
+            "yaw": 60.0,
+            "level": -0.14,
+            "inward_mm": 0.4086
+          }
+        ]
+      },
+      "contour": [
+        {
+          "angle": -72.5,
+          "step_mm": 0.17559,
+          "y_mm": -37.675,
+          "gap_mm": 0.17125
+        },
+        {
+          "angle": 72.5,
+          "step_mm": 0.17559,
+          "y_mm": -37.675,
+          "gap_mm": 0.17125
+        }
+      ]
+    },
+    "closed": {
+      "label": "양쪽 감기",
+      "group": "눈과 눈썹",
+      "missing": [],
+      "zones": {
+        "socket": [
+          {
+            "yaw": -60.0,
+            "level": 0.9,
+            "inward_mm": 2.7102
+          },
+          {
+            "yaw": 60.0,
+            "level": 0.9,
+            "inward_mm": 2.7107
+          }
+        ],
+        "cheek": [
+          {
+            "yaw": -45.0,
+            "level": 0.52,
+            "inward_mm": 0.0
+          },
+          {
+            "yaw": 45.0,
+            "level": 0.52,
+            "inward_mm": 0.0
+          }
+        ],
+        "lip": [
+          {
+            "yaw": -45.0,
+            "level": 0.2,
+            "inward_mm": 0.0
+          },
+          {
+            "yaw": 45.0,
+            "level": 0.2,
+            "inward_mm": 0.0
+          }
+        ],
+        "jaw": [
+          {
+            "yaw": -60.0,
+            "level": -0.1,
+            "inward_mm": 0.4664
+          },
+          {
+            "yaw": 60.0,
+            "level": -0.1,
+            "inward_mm": 0.4664
+          }
+        ]
+      },
+      "contour": [
+        {
+          "angle": -72.5,
+          "step_mm": 0.17562,
+          "y_mm": -37.5037,
+          "gap_mm": 0.17125
+        },
+        {
+          "angle": 72.5,
+          "step_mm": 0.17562,
+          "y_mm": -37.5037,
+          "gap_mm": 0.17125
+        }
+      ]
+    },
+    "wink": {
+      "label": "오른눈 윙크",
+      "group": "눈과 눈썹",
+      "missing": [],
+      "zones": {
+        "socket": [
+          {
+            "yaw": -60.0,
+            "level": 0.9,
+            "inward_mm": 2.5591
+          },
+          {
+            "yaw": 60.0,
+            "level": 0.9,
+            "inward_mm": 1.9322
+          }
+        ],
+        "cheek": [
+          {
+            "yaw": -36.0,
+            "level": 0.24,
+            "inward_mm": 0.0003
+          },
+          {
+            "yaw": 36.0,
+            "level": 0.24,
+            "inward_mm": 0.0003
+          }
+        ],
+        "lip": [
+          {
+            "yaw": -45.0,
+            "level": 0.2,
+            "inward_mm": 0.0
+          },
+          {
+            "yaw": 45.0,
+            "level": 0.2,
+            "inward_mm": 0.0
+          }
+        ],
+        "jaw": [
+          {
+            "yaw": -60.0,
+            "level": -0.1,
+            "inward_mm": 0.4635
+          },
+          {
+            "yaw": 60.0,
+            "level": -0.1,
+            "inward_mm": 0.4635
+          }
+        ]
+      },
+      "contour": [
+        {
+          "angle": -72.0,
+          "step_mm": 0.18223,
+          "y_mm": -36.8188,
+          "gap_mm": 0.17125
+        },
+        {
+          "angle": 72.0,
+          "step_mm": 0.18177,
+          "y_mm": -36.8188,
+          "gap_mm": 0.17125
+        }
+      ]
+    },
+    "winkOther": {
+      "label": "왼눈 윙크",
+      "group": "눈과 눈썹",
+      "missing": [],
+      "zones": {
+        "socket": [
+          {
+            "yaw": -60.0,
+            "level": 0.9,
+            "inward_mm": 1.9307
+          },
+          {
+            "yaw": 60.0,
+            "level": 0.9,
+            "inward_mm": 2.5582
+          }
+        ],
+        "cheek": [
+          {
+            "yaw": -36.0,
+            "level": 0.24,
+            "inward_mm": 0.0003
+          },
+          {
+            "yaw": 36.0,
+            "level": 0.24,
+            "inward_mm": 0.0003
+          }
+        ],
+        "lip": [
+          {
+            "yaw": -45.0,
+            "level": 0.2,
+            "inward_mm": 0.0
+          },
+          {
+            "yaw": 45.0,
+            "level": 0.2,
+            "inward_mm": 0.0
+          }
+        ],
+        "jaw": [
+          {
+            "yaw": -60.0,
+            "level": -0.1,
+            "inward_mm": 0.4635
+          },
+          {
+            "yaw": 60.0,
+            "level": -0.1,
+            "inward_mm": 0.4635
+          }
+        ]
+      },
+      "contour": [
+        {
+          "angle": -72.0,
+          "step_mm": 0.18223,
+          "y_mm": -36.8188,
+          "gap_mm": 0.17125
+        },
+        {
+          "angle": 72.0,
+          "step_mm": 0.18177,
+          "y_mm": -36.8188,
+          "gap_mm": 0.17125
+        }
+      ]
+    },
+    "joy": {
+      "label": "기쁨",
+      "group": "감정",
+      "missing": [],
+      "zones": {
+        "socket": [
+          {
+            "yaw": -60.0,
+            "level": 0.9,
+            "inward_mm": 2.6846
+          },
+          {
+            "yaw": 60.0,
+            "level": 0.9,
+            "inward_mm": 2.684
+          }
+        ],
+        "cheek": [
+          {
+            "yaw": -36.0,
+            "level": 0.24,
+            "inward_mm": 0.0011
+          },
+          {
+            "yaw": 36.0,
+            "level": 0.24,
+            "inward_mm": 0.0011
+          }
+        ],
+        "lip": [
+          {
+            "yaw": -45.0,
+            "level": 0.2,
+            "inward_mm": 0.0
+          },
+          {
+            "yaw": 45.0,
+            "level": 0.2,
+            "inward_mm": 0.0
+          }
+        ],
+        "jaw": [
+          {
+            "yaw": -60.0,
+            "level": -0.12,
+            "inward_mm": 0.4402
+          },
+          {
+            "yaw": 60.0,
+            "level": -0.12,
+            "inward_mm": 0.4402
+          }
+        ]
+      },
+      "contour": [
+        {
+          "angle": -72.0,
+          "step_mm": 0.183,
+          "y_mm": -36.8188,
+          "gap_mm": 0.17125
+        },
+        {
+          "angle": 72.0,
+          "step_mm": 0.18262,
+          "y_mm": -36.8188,
+          "gap_mm": 0.17125
+        }
+      ]
+    },
+    "laugh": {
+      "label": "활짝 웃기",
+      "group": "감정",
+      "missing": [],
+      "zones": {
+        "socket": [
+          {
+            "yaw": -60.0,
+            "level": 0.9,
+            "inward_mm": 1.8415
+          },
+          {
+            "yaw": 60.0,
+            "level": 0.9,
+            "inward_mm": 1.8391
+          }
+        ],
+        "cheek": [
+          {
+            "yaw": -36.0,
+            "level": 0.24,
+            "inward_mm": 0.0031
+          },
+          {
+            "yaw": 36.0,
+            "level": 0.24,
+            "inward_mm": 0.0031
+          }
+        ],
+        "lip": [
+          {
+            "yaw": -45.0,
+            "level": 0.2,
+            "inward_mm": 0.0
+          },
+          {
+            "yaw": 45.0,
+            "level": 0.2,
+            "inward_mm": 0.0
+          }
+        ],
+        "jaw": [
+          {
+            "yaw": -60.0,
+            "level": -0.12,
+            "inward_mm": 0.4117
+          },
+          {
+            "yaw": 60.0,
+            "level": -0.12,
+            "inward_mm": 0.4117
+          }
+        ]
+      },
+      "contour": [
+        {
+          "angle": -72.0,
+          "step_mm": 0.18263,
+          "y_mm": -36.8188,
+          "gap_mm": 0.17125
+        },
+        {
+          "angle": 72.0,
+          "step_mm": 0.18227,
+          "y_mm": -36.8188,
+          "gap_mm": 0.17125
+        }
+      ]
+    },
+    "surprise": {
+      "label": "놀람",
+      "group": "감정",
+      "missing": [],
+      "zones": {
+        "socket": [
+          {
+            "yaw": -60.0,
+            "level": 0.9,
+            "inward_mm": 2.5522
+          },
+          {
+            "yaw": 60.0,
+            "level": 0.9,
+            "inward_mm": 2.5517
+          }
+        ],
+        "cheek": [
+          {
+            "yaw": -60.0,
+            "level": 0.22,
+            "inward_mm": 0.0087
+          },
+          {
+            "yaw": 60.0,
+            "level": 0.22,
+            "inward_mm": 0.0081
+          }
+        ],
+        "lip": [
+          {
+            "yaw": -45.0,
+            "level": 0.2,
+            "inward_mm": 0.0
+          },
+          {
+            "yaw": 45.0,
+            "level": 0.2,
+            "inward_mm": 0.0
+          }
+        ],
+        "jaw": [
+          {
+            "yaw": -60.0,
+            "level": -0.14,
+            "inward_mm": 0.3846
+          },
+          {
+            "yaw": 60.0,
+            "level": -0.14,
+            "inward_mm": 0.3848
+          }
+        ]
+      },
+      "contour": [
+        {
+          "angle": -72.5,
+          "step_mm": 0.17459,
+          "y_mm": -37.675,
+          "gap_mm": 0.17125
+        },
+        {
+          "angle": 72.5,
+          "step_mm": 0.17459,
+          "y_mm": -37.675,
+          "gap_mm": 0.17125
+        }
+      ]
+    },
+    "worry": {
+      "label": "걱정",
+      "group": "감정",
+      "missing": [],
+      "zones": {
+        "socket": [
+          {
+            "yaw": -60.0,
+            "level": 0.9,
+            "inward_mm": 2.6358
+          },
+          {
+            "yaw": 60.0,
+            "level": 0.9,
+            "inward_mm": 2.6344
+          }
+        ],
+        "cheek": [
+          {
+            "yaw": -60.0,
+            "level": 0.22,
+            "inward_mm": 0.0021
+          },
+          {
+            "yaw": 60.0,
+            "level": 0.22,
+            "inward_mm": 0.0021
+          }
+        ],
+        "lip": [
+          {
+            "yaw": -45.0,
+            "level": 0.2,
+            "inward_mm": 0.0
+          },
+          {
+            "yaw": 45.0,
+            "level": 0.2,
+            "inward_mm": 0.0
+          }
+        ],
+        "jaw": [
+          {
+            "yaw": -60.0,
+            "level": -0.1,
+            "inward_mm": 0.4448
+          },
+          {
+            "yaw": 60.0,
+            "level": -0.1,
+            "inward_mm": 0.4446
+          }
+        ]
+      },
+      "contour": [
+        {
+          "angle": -72.5,
+          "step_mm": 0.17522,
+          "y_mm": -37.675,
+          "gap_mm": 0.17125
+        },
+        {
+          "angle": 72.5,
+          "step_mm": 0.17522,
+          "y_mm": -37.675,
+          "gap_mm": 0.17125
+        }
+      ]
+    },
+    "sad": {
+      "label": "슬픔",
+      "group": "감정",
+      "missing": [],
+      "zones": {
+        "socket": [
+          {
+            "yaw": -60.0,
+            "level": 0.9,
+            "inward_mm": 2.7465
+          },
+          {
+            "yaw": 60.0,
+            "level": 0.9,
+            "inward_mm": 2.7461
+          }
+        ],
+        "cheek": [
+          {
+            "yaw": -60.0,
+            "level": 0.22,
+            "inward_mm": 0.0025
+          },
+          {
+            "yaw": 60.0,
+            "level": 0.22,
+            "inward_mm": 0.0025
+          }
+        ],
+        "lip": [
+          {
+            "yaw": -45.0,
+            "level": 0.2,
+            "inward_mm": 0.0
+          },
+          {
+            "yaw": 45.0,
+            "level": 0.2,
+            "inward_mm": 0.0
+          }
+        ],
+        "jaw": [
+          {
+            "yaw": -60.0,
+            "level": -0.1,
+            "inward_mm": 0.4427
+          },
+          {
+            "yaw": 60.0,
+            "level": -0.1,
+            "inward_mm": 0.4427
+          }
+        ]
+      },
+      "contour": [
+        {
+          "angle": -72.5,
+          "step_mm": 0.17507,
+          "y_mm": -37.675,
+          "gap_mm": 0.17125
+        },
+        {
+          "angle": 72.5,
+          "step_mm": 0.17507,
+          "y_mm": -37.675,
+          "gap_mm": 0.17125
+        }
+      ]
+    },
+    "focus": {
+      "label": "집중",
+      "group": "감정",
+      "missing": [],
+      "zones": {
+        "socket": [
+          {
+            "yaw": -60.0,
+            "level": 0.9,
+            "inward_mm": 2.7296
+          },
+          {
+            "yaw": 60.0,
+            "level": 0.9,
+            "inward_mm": 2.7317
+          }
+        ],
+        "cheek": [
+          {
+            "yaw": -45.0,
+            "level": 0.52,
+            "inward_mm": 0.0
+          },
+          {
+            "yaw": 45.0,
+            "level": 0.52,
+            "inward_mm": 0.0
+          }
+        ],
+        "lip": [
+          {
+            "yaw": -45.0,
+            "level": 0.2,
+            "inward_mm": 0.0
+          },
+          {
+            "yaw": 45.0,
+            "level": 0.2,
+            "inward_mm": 0.0
+          }
+        ],
+        "jaw": [
+          {
+            "yaw": -60.0,
+            "level": -0.1,
+            "inward_mm": 0.4647
+          },
+          {
+            "yaw": 60.0,
+            "level": -0.1,
+            "inward_mm": 0.4647
+          }
+        ]
+      },
+      "contour": [
+        {
+          "angle": -72.5,
+          "step_mm": 0.17561,
+          "y_mm": -37.675,
+          "gap_mm": 0.17125
+        },
+        {
+          "angle": 72.5,
+          "step_mm": 0.17561,
+          "y_mm": -37.675,
+          "gap_mm": 0.17125
+        }
+      ]
+    },
+    "doubt": {
+      "label": "의문",
+      "group": "감정",
+      "missing": [],
+      "zones": {
+        "socket": [
+          {
+            "yaw": -60.0,
+            "level": 0.9,
+            "inward_mm": 2.5726
+          },
+          {
+            "yaw": 60.0,
+            "level": 0.9,
+            "inward_mm": 2.7461
+          }
+        ],
+        "cheek": [
+          {
+            "yaw": -59.5,
+            "level": 0.22,
+            "inward_mm": 0.0029
+          },
+          {
+            "yaw": 59.5,
+            "level": 0.22,
+            "inward_mm": 0.0029
+          }
+        ],
+        "lip": [
+          {
+            "yaw": -45.0,
+            "level": 0.2,
+            "inward_mm": 0.0
+          },
+          {
+            "yaw": 45.0,
+            "level": 0.2,
+            "inward_mm": 0.0
+          }
+        ],
+        "jaw": [
+          {
+            "yaw": -60.0,
+            "level": -0.1,
+            "inward_mm": 0.4428
+          },
+          {
+            "yaw": 60.0,
+            "level": -0.1,
+            "inward_mm": 0.4427
+          }
+        ]
+      },
+      "contour": [
+        {
+          "angle": -72.5,
+          "step_mm": 0.17504,
+          "y_mm": -37.675,
+          "gap_mm": 0.17125
+        },
+        {
+          "angle": 72.5,
+          "step_mm": 0.17504,
+          "y_mm": -37.675,
+          "gap_mm": 0.17125
+        }
+      ]
+    },
+    "curious": {
+      "label": "호기심",
+      "group": "감정",
+      "missing": [],
+      "zones": {
+        "socket": [
+          {
+            "yaw": -60.0,
+            "level": 0.9,
+            "inward_mm": 2.6368
+          },
+          {
+            "yaw": 60.0,
+            "level": 0.9,
+            "inward_mm": 2.5862
+          }
+        ],
+        "cheek": [
+          {
+            "yaw": -36.0,
+            "level": 0.24,
+            "inward_mm": 0.0004
+          },
+          {
+            "yaw": 45.0,
+            "level": 0.52,
+            "inward_mm": 0.0
+          }
+        ],
+        "lip": [
+          {
+            "yaw": -45.0,
+            "level": 0.2,
+            "inward_mm": 0.0
+          },
+          {
+            "yaw": 45.0,
+            "level": 0.2,
+            "inward_mm": 0.0
+          }
+        ],
+        "jaw": [
+          {
+            "yaw": -60.0,
+            "level": -0.1,
+            "inward_mm": 0.4595
+          },
+          {
+            "yaw": 60.0,
+            "level": -0.1,
+            "inward_mm": 0.4593
+          }
+        ]
+      },
+      "contour": [
+        {
+          "angle": -72.5,
+          "step_mm": 0.17925,
+          "y_mm": -37.3325,
+          "gap_mm": 0.17125
+        },
+        {
+          "angle": 72.5,
+          "step_mm": 0.17925,
+          "y_mm": -37.3325,
+          "gap_mm": 0.17125
+        }
+      ]
+    },
+    "glare": {
+      "label": "노려보기",
+      "group": "감정",
+      "missing": [],
+      "zones": {
+        "socket": [
+          {
+            "yaw": -60.0,
+            "level": 0.9,
+            "inward_mm": 2.6193
+          },
+          {
+            "yaw": 60.0,
+            "level": 0.9,
+            "inward_mm": 2.6169
+          }
+        ],
+        "cheek": [
+          {
+            "yaw": -37.5,
+            "level": 0.24,
+            "inward_mm": 0.0004
+          },
+          {
+            "yaw": 37.5,
+            "level": 0.24,
+            "inward_mm": 0.0004
+          }
+        ],
+        "lip": [
+          {
+            "yaw": -45.0,
+            "level": 0.2,
+            "inward_mm": 0.0
+          },
+          {
+            "yaw": 45.0,
+            "level": 0.2,
+            "inward_mm": 0.0
+          }
+        ],
+        "jaw": [
+          {
+            "yaw": -60.0,
+            "level": -0.1,
+            "inward_mm": 0.4755
+          },
+          {
+            "yaw": 60.0,
+            "level": -0.1,
+            "inward_mm": 0.4752
+          }
+        ]
+      },
+      "contour": [
+        {
+          "angle": -72.5,
+          "step_mm": 0.17533,
+          "y_mm": -37.675,
+          "gap_mm": 0.17125
+        },
+        {
+          "angle": 72.5,
+          "step_mm": 0.17533,
+          "y_mm": -37.675,
+          "gap_mm": 0.17125
+        }
+      ]
+    },
+    "sleep": {
+      "label": "졸림",
+      "group": "눈과 눈썹",
+      "missing": [],
+      "zones": {
+        "socket": [
+          {
+            "yaw": -60.0,
+            "level": 0.9,
+            "inward_mm": 2.8678
+          },
+          {
+            "yaw": 60.0,
+            "level": 0.9,
+            "inward_mm": 2.8706
+          }
+        ],
+        "cheek": [
+          {
+            "yaw": -60.0,
+            "level": 0.22,
+            "inward_mm": 0.0045
+          },
+          {
+            "yaw": 60.0,
+            "level": 0.22,
+            "inward_mm": 0.0041
+          }
+        ],
+        "lip": [
+          {
+            "yaw": -45.0,
+            "level": 0.2,
+            "inward_mm": 0.0
+          },
+          {
+            "yaw": 45.0,
+            "level": 0.2,
+            "inward_mm": 0.0
+          }
+        ],
+        "jaw": [
+          {
+            "yaw": -60.0,
+            "level": -0.1,
+            "inward_mm": 0.4329
+          },
+          {
+            "yaw": 60.0,
+            "level": -0.1,
+            "inward_mm": 0.4317
+          }
+        ]
+      },
+      "contour": [
+        {
+          "angle": -72.5,
+          "step_mm": 0.1748,
+          "y_mm": -37.675,
+          "gap_mm": 0.17125
+        },
+        {
+          "angle": 72.5,
+          "step_mm": 0.1748,
+          "y_mm": -37.675,
+          "gap_mm": 0.17125
+        }
+      ]
+    },
+    "tense": {
+      "label": "긴장",
+      "group": "감정",
+      "missing": [],
+      "zones": {
+        "socket": [
+          {
+            "yaw": -60.0,
+            "level": 0.9,
+            "inward_mm": 2.5554
+          },
+          {
+            "yaw": 60.0,
+            "level": 0.9,
+            "inward_mm": 2.5551
+          }
+        ],
+        "cheek": [
+          {
+            "yaw": -37.5,
+            "level": 0.24,
+            "inward_mm": 0.0007
+          },
+          {
+            "yaw": 37.5,
+            "level": 0.24,
+            "inward_mm": 0.0007
+          }
+        ],
+        "lip": [
+          {
+            "yaw": -45.0,
+            "level": 0.2,
+            "inward_mm": 0.0
+          },
+          {
+            "yaw": 45.0,
+            "level": 0.2,
+            "inward_mm": 0.0
+          }
+        ],
+        "jaw": [
+          {
+            "yaw": -60.0,
+            "level": -0.1,
+            "inward_mm": 0.4527
+          },
+          {
+            "yaw": 60.0,
+            "level": -0.1,
+            "inward_mm": 0.4527
+          }
+        ]
+      },
+      "contour": [
+        {
+          "angle": -72.5,
+          "step_mm": 0.17561,
+          "y_mm": -37.675,
+          "gap_mm": 0.17125
+        },
+        {
+          "angle": 72.5,
+          "step_mm": 0.17561,
+          "y_mm": -37.675,
+          "gap_mm": 0.17125
+        }
+      ]
+    },
+    "inner": {
+      "label": "안쪽 올리기",
+      "group": "눈과 눈썹",
+      "missing": [],
+      "zones": {
+        "socket": [
+          {
+            "yaw": -60.0,
+            "level": 0.9,
+            "inward_mm": 2.5602
+          },
+          {
+            "yaw": 60.0,
+            "level": 0.9,
+            "inward_mm": 2.559
+          }
+        ],
+        "cheek": [
+          {
+            "yaw": -45.0,
+            "level": 0.52,
+            "inward_mm": 0.0
+          },
+          {
+            "yaw": 45.0,
+            "level": 0.52,
+            "inward_mm": 0.0
+          }
+        ],
+        "lip": [
+          {
+            "yaw": -45.0,
+            "level": 0.2,
+            "inward_mm": 0.0
+          },
+          {
+            "yaw": 45.0,
+            "level": 0.2,
+            "inward_mm": 0.0
+          }
+        ],
+        "jaw": [
+          {
+            "yaw": -60.0,
+            "level": -0.1,
+            "inward_mm": 0.4608
+          },
+          {
+            "yaw": 60.0,
+            "level": -0.1,
+            "inward_mm": 0.4607
+          }
+        ]
+      },
+      "contour": [
+        {
+          "angle": -72.5,
+          "step_mm": 0.17559,
+          "y_mm": -37.5037,
+          "gap_mm": 0.17125
+        },
+        {
+          "angle": 72.5,
+          "step_mm": 0.17559,
+          "y_mm": -37.5037,
+          "gap_mm": 0.17125
+        }
+      ]
+    },
+    "outer": {
+      "label": "꼬리 올리기",
+      "group": "눈과 눈썹",
+      "missing": [],
+      "zones": {
+        "socket": [
+          {
+            "yaw": -60.0,
+            "level": 0.9,
+            "inward_mm": 2.5602
+          },
+          {
+            "yaw": 60.0,
+            "level": 0.9,
+            "inward_mm": 2.559
+          }
+        ],
+        "cheek": [
+          {
+            "yaw": -45.0,
+            "level": 0.52,
+            "inward_mm": 0.0
+          },
+          {
+            "yaw": 45.0,
+            "level": 0.52,
+            "inward_mm": 0.0
+          }
+        ],
+        "lip": [
+          {
+            "yaw": -45.0,
+            "level": 0.2,
+            "inward_mm": 0.0
+          },
+          {
+            "yaw": 45.0,
+            "level": 0.2,
+            "inward_mm": 0.0
+          }
+        ],
+        "jaw": [
+          {
+            "yaw": -60.0,
+            "level": -0.1,
+            "inward_mm": 0.4608
+          },
+          {
+            "yaw": 60.0,
+            "level": -0.1,
+            "inward_mm": 0.4607
+          }
+        ]
+      },
+      "contour": [
+        {
+          "angle": -72.5,
+          "step_mm": 0.17559,
+          "y_mm": -37.5037,
+          "gap_mm": 0.17125
+        },
+        {
+          "angle": 72.5,
+          "step_mm": 0.17559,
+          "y_mm": -37.5037,
+          "gap_mm": 0.17125
+        }
+      ]
+    },
+    "far": {
+      "label": "양쪽 내리기",
+      "group": "눈과 눈썹",
+      "missing": [],
+      "zones": {
+        "socket": [
+          {
+            "yaw": -60.0,
+            "level": 0.9,
+            "inward_mm": 2.5478
+          },
+          {
+            "yaw": 60.0,
+            "level": 0.9,
+            "inward_mm": 2.546
+          }
+        ],
+        "cheek": [
+          {
+            "yaw": -45.0,
+            "level": 0.52,
+            "inward_mm": 0.0
+          },
+          {
+            "yaw": 45.0,
+            "level": 0.52,
+            "inward_mm": 0.0
+          }
+        ],
+        "lip": [
+          {
+            "yaw": -45.0,
+            "level": 0.2,
+            "inward_mm": 0.0
+          },
+          {
+            "yaw": 45.0,
+            "level": 0.2,
+            "inward_mm": 0.0
+          }
+        ],
+        "jaw": [
+          {
+            "yaw": -60.0,
+            "level": -0.1,
+            "inward_mm": 0.4672
+          },
+          {
+            "yaw": 60.0,
+            "level": -0.1,
+            "inward_mm": 0.4672
+          }
+        ]
+      },
+      "contour": [
+        {
+          "angle": -72.5,
+          "step_mm": 0.17563,
+          "y_mm": -37.5037,
+          "gap_mm": 0.17125
+        },
+        {
+          "angle": 72.5,
+          "step_mm": 0.17563,
+          "y_mm": -37.5037,
+          "gap_mm": 0.17125
+        }
+      ]
+    },
+    "talkA": {
+      "label": "아",
+      "group": "발음",
+      "missing": [],
+      "zones": {
+        "socket": [
+          {
+            "yaw": -60.0,
+            "level": 0.9,
+            "inward_mm": 2.5881
+          },
+          {
+            "yaw": 60.0,
+            "level": 0.9,
+            "inward_mm": 2.5879
+          }
+        ],
+        "cheek": [
+          {
+            "yaw": -60.0,
+            "level": 0.22,
+            "inward_mm": 0.0032
+          },
+          {
+            "yaw": 60.0,
+            "level": 0.22,
+            "inward_mm": 0.0032
+          }
+        ],
+        "lip": [
+          {
+            "yaw": -45.0,
+            "level": 0.2,
+            "inward_mm": 0.0
+          },
+          {
+            "yaw": 45.0,
+            "level": 0.2,
+            "inward_mm": 0.0
+          }
+        ],
+        "jaw": [
+          {
+            "yaw": -60.0,
+            "level": -0.12,
+            "inward_mm": 0.4237
+          },
+          {
+            "yaw": 60.0,
+            "level": -0.12,
+            "inward_mm": 0.4237
+          }
+        ]
+      },
+      "contour": [
+        {
+          "angle": -72.5,
+          "step_mm": 0.17559,
+          "y_mm": -37.5037,
+          "gap_mm": 0.17125
+        },
+        {
+          "angle": 72.5,
+          "step_mm": 0.17559,
+          "y_mm": -37.5037,
+          "gap_mm": 0.17125
+        }
+      ]
+    },
+    "talkI": {
+      "label": "이",
+      "group": "발음",
+      "missing": [],
+      "zones": {
+        "socket": [
+          {
+            "yaw": -60.0,
+            "level": 0.9,
+            "inward_mm": 2.6407
+          },
+          {
+            "yaw": 60.0,
+            "level": 0.9,
+            "inward_mm": 2.6381
+          }
+        ],
+        "cheek": [
+          {
+            "yaw": -39.0,
+            "level": 0.24,
+            "inward_mm": 0.005
+          },
+          {
+            "yaw": 39.0,
+            "level": 0.24,
+            "inward_mm": 0.005
+          }
+        ],
+        "lip": [
+          {
+            "yaw": -45.0,
+            "level": 0.2,
+            "inward_mm": 0.0
+          },
+          {
+            "yaw": 45.0,
+            "level": 0.2,
+            "inward_mm": 0.0
+          }
+        ],
+        "jaw": [
+          {
+            "yaw": -60.0,
+            "level": -0.1,
+            "inward_mm": 0.4503
+          },
+          {
+            "yaw": 60.0,
+            "level": -0.1,
+            "inward_mm": 0.4503
+          }
+        ]
+      },
+      "contour": [
+        {
+          "angle": -72.5,
+          "step_mm": 0.17586,
+          "y_mm": -37.5037,
+          "gap_mm": 0.17125
+        },
+        {
+          "angle": 72.5,
+          "step_mm": 0.17586,
+          "y_mm": -37.5037,
+          "gap_mm": 0.17125
+        }
+      ]
+    },
+    "talkU": {
+      "label": "우",
+      "group": "발음",
+      "missing": [],
+      "zones": {
+        "socket": [
+          {
+            "yaw": -60.0,
+            "level": 0.9,
+            "inward_mm": 2.6639
+          },
+          {
+            "yaw": 60.0,
+            "level": 0.9,
+            "inward_mm": 2.6618
+          }
+        ],
+        "cheek": [
+          {
+            "yaw": -60.0,
+            "level": 0.22,
+            "inward_mm": 0.0098
+          },
+          {
+            "yaw": 59.5,
+            "level": 0.22,
+            "inward_mm": 0.0097
+          }
+        ],
+        "lip": [
+          {
+            "yaw": -45.0,
+            "level": 0.2,
+            "inward_mm": 0.0
+          },
+          {
+            "yaw": 45.0,
+            "level": 0.2,
+            "inward_mm": 0.0
+          }
+        ],
+        "jaw": [
+          {
+            "yaw": -60.0,
+            "level": -0.1,
+            "inward_mm": 0.4037
+          },
+          {
+            "yaw": 60.0,
+            "level": -0.1,
+            "inward_mm": 0.4034
+          }
+        ]
+      },
+      "contour": [
+        {
+          "angle": -72.5,
+          "step_mm": 0.17407,
+          "y_mm": -37.675,
+          "gap_mm": 0.17125
+        },
+        {
+          "angle": 72.5,
+          "step_mm": 0.17407,
+          "y_mm": -37.675,
+          "gap_mm": 0.17125
+        }
+      ]
+    },
+    "talkO": {
+      "label": "오",
+      "group": "발음",
+      "missing": [],
+      "zones": {
+        "socket": [
+          {
+            "yaw": -60.0,
+            "level": 0.9,
+            "inward_mm": 2.5696
+          },
+          {
+            "yaw": 60.0,
+            "level": 0.9,
+            "inward_mm": 2.5693
+          }
+        ],
+        "cheek": [
+          {
+            "yaw": -60.0,
+            "level": 0.22,
+            "inward_mm": 0.0094
+          },
+          {
+            "yaw": 59.5,
+            "level": 0.22,
+            "inward_mm": 0.0091
+          }
+        ],
+        "lip": [
+          {
+            "yaw": -45.0,
+            "level": 0.2,
+            "inward_mm": 0.0
+          },
+          {
+            "yaw": 45.0,
+            "level": 0.2,
+            "inward_mm": 0.0
+          }
+        ],
+        "jaw": [
+          {
+            "yaw": -60.0,
+            "level": -0.12,
+            "inward_mm": 0.3859
+          },
+          {
+            "yaw": 60.0,
+            "level": -0.12,
+            "inward_mm": 0.3859
+          }
+        ]
+      },
+      "contour": [
+        {
+          "angle": -72.5,
+          "step_mm": 0.17439,
+          "y_mm": -37.675,
+          "gap_mm": 0.17125
+        },
+        {
+          "angle": 72.5,
+          "step_mm": 0.17439,
+          "y_mm": -37.675,
+          "gap_mm": 0.17125
+        }
+      ]
+    },
+    "talkEnd": {
+      "label": "입 다물기",
+      "group": "발음",
+      "missing": [],
+      "zones": {
+        "socket": [
+          {
+            "yaw": -60.0,
+            "level": 0.9,
+            "inward_mm": 2.5602
+          },
+          {
+            "yaw": 60.0,
+            "level": 0.9,
+            "inward_mm": 2.559
+          }
+        ],
+        "cheek": [
+          {
+            "yaw": -45.0,
+            "level": 0.52,
+            "inward_mm": 0.0
+          },
+          {
+            "yaw": 45.0,
+            "level": 0.52,
+            "inward_mm": 0.0
+          }
+        ],
+        "lip": [
+          {
+            "yaw": -45.0,
+            "level": 0.2,
+            "inward_mm": 0.0
+          },
+          {
+            "yaw": 45.0,
+            "level": 0.2,
+            "inward_mm": 0.0
+          }
+        ],
+        "jaw": [
+          {
+            "yaw": -60.0,
+            "level": -0.1,
+            "inward_mm": 0.4629
+          },
+          {
+            "yaw": 60.0,
+            "level": -0.1,
+            "inward_mm": 0.4629
+          }
+        ]
+      },
+      "contour": [
+        {
+          "angle": -72.5,
+          "step_mm": 0.17561,
+          "y_mm": -37.675,
+          "gap_mm": 0.17125
+        },
+        {
+          "angle": 72.5,
+          "step_mm": 0.17561,
+          "y_mm": -37.675,
+          "gap_mm": 0.17125
+        }
+      ]
+    },
+    "halfBlink": {
+      "label": "눈 절반 감기",
+      "group": "중간 상태",
+      "missing": [],
+      "zones": {
+        "socket": [
+          {
+            "yaw": -60.0,
+            "level": 0.9,
+            "inward_mm": 2.8347
+          },
+          {
+            "yaw": 60.0,
+            "level": 0.9,
+            "inward_mm": 2.8378
+          }
+        ],
+        "cheek": [
+          {
+            "yaw": -45.0,
+            "level": 0.52,
+            "inward_mm": 0.0
+          },
+          {
+            "yaw": 45.0,
+            "level": 0.52,
+            "inward_mm": 0.0
+          }
+        ],
+        "lip": [
+          {
+            "yaw": -45.0,
+            "level": 0.2,
+            "inward_mm": 0.0
+          },
+          {
+            "yaw": 45.0,
+            "level": 0.2,
+            "inward_mm": 0.0
+          }
+        ],
+        "jaw": [
+          {
+            "yaw": -60.0,
+            "level": -0.1,
+            "inward_mm": 0.4608
+          },
+          {
+            "yaw": 60.0,
+            "level": -0.1,
+            "inward_mm": 0.4607
+          }
+        ]
+      },
+      "contour": [
+        {
+          "angle": -72.5,
+          "step_mm": 0.17559,
+          "y_mm": -37.5037,
+          "gap_mm": 0.17125
+        },
+        {
+          "angle": 72.5,
+          "step_mm": 0.17559,
+          "y_mm": -37.5037,
+          "gap_mm": 0.17125
+        }
+      ]
+    },
+    "halfMouth": {
+      "label": "미소와 개구 절반",
+      "group": "중간 상태",
+      "missing": [],
+      "zones": {
+        "socket": [
+          {
+            "yaw": -60.0,
+            "level": 0.9,
+            "inward_mm": 2.5605
+          },
+          {
+            "yaw": 60.0,
+            "level": 0.9,
+            "inward_mm": 2.5593
+          }
+        ],
+        "cheek": [
+          {
+            "yaw": -36.0,
+            "level": 0.24,
+            "inward_mm": 0.0016
+          },
+          {
+            "yaw": 36.0,
+            "level": 0.24,
+            "inward_mm": 0.0012
+          }
+        ],
+        "lip": [
+          {
+            "yaw": -45.0,
+            "level": 0.2,
+            "inward_mm": 0.0
+          },
+          {
+            "yaw": 45.0,
+            "level": 0.2,
+            "inward_mm": 0.0
+          }
+        ],
+        "jaw": [
+          {
+            "yaw": -60.0,
+            "level": -0.12,
+            "inward_mm": 0.4395
+          },
+          {
+            "yaw": 60.0,
+            "level": -0.12,
+            "inward_mm": 0.4395
+          }
+        ]
+      },
+      "contour": [
+        {
+          "angle": -72.0,
+          "step_mm": 0.17911,
+          "y_mm": -36.99,
+          "gap_mm": 0.17125
+        },
+        {
+          "angle": 72.0,
+          "step_mm": 0.17854,
+          "y_mm": -36.99,
+          "gap_mm": 0.17125
+        }
+      ]
+    }
+  },
+  "scope": "실제 정지 표정과 피부·눈꺼풀 단면. 최대 패임은 확대할 위치이며 판정 점수가 아니다. 입 주변 윤곽의 단차는 별도 기록한다."
+}

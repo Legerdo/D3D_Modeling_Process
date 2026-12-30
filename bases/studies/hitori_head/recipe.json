@@ -1,0 +1,2562 @@
+{
+  "kind": "Shell",
+  "basis": [
+    38.0,
+    39.35,
+    61.66
+  ],
+  "source_sha256": "2779e0a89e498bff8696fd49e0a6bcefe68b1390016e97fba55663edf4f15f34",
+  "head_glb_sha256": "af0eb29b6e8f6b1b888615780bc8c33b8984b17557a7e878e37ee223cf6f2034",
+  "ear_data_sha256": "5331f0add8d9fafbcfbdc76c1b1085163f7c25dc7eb3b680e075b6bb8b83cae5",
+  "original_blend_sha256": "e367ad8389121c45abe602e579c4d9465343089f626e1ef6fd4920e6ebe474db",
+  "plan": {
+    "name": "Hitori_Head_Lab",
+    "gaze": {
+      "version": 1,
+      "mode": "rigid",
+      "head": "head",
+      "limits_deg": {
+        "left": 13,
+        "right": 13,
+        "up": 8,
+        "down": 8
+      },
+      "eyes": {
+        "L": {
+          "part": "Lagoon_L",
+          "bone": "Gaze_L",
+          "iris_xz_m": [
+            0.0445,
+            0.0
+          ],
+          "shape": "sphere"
+        },
+        "R": {
+          "part": "Lagoon_R",
+          "bone": "Gaze_R",
+          "iris_xz_m": [
+            -0.0445,
+            0.0
+          ],
+          "shape": "sphere"
+        }
+      },
+      "skin": [
+        "Porcelain"
+      ],
+      "lids": {
+        "Porcelain": {
+          "L": {
+            "blink": [
+              "Blink25_L",
+              "Blink50_L",
+              "Blink75_L",
+              "Blink_L"
+            ],
+            "up": "FollowUp_L",
+            "down": "FollowDown_L"
+          },
+          "R": {
+            "blink": [
+              "Blink25_R",
+              "Blink50_R",
+              "Blink75_R",
+              "Blink_R"
+            ],
+            "up": "FollowUp_R",
+            "down": "FollowDown_R"
+          }
+        },
+        "Lash_L": {
+          "L": {
+            "blink": [
+              "Blink25_L",
+              "Blink50_L",
+              "Blink75_L",
+              "Blink_L"
+            ],
+            "up": "FollowUp_L",
+            "down": "FollowDown_L"
+          }
+        },
+        "Line_L": {
+          "L": {
+            "blink": [
+              "Blink25_L",
+              "Blink50_L",
+              "Blink75_L",
+              "Blink_L"
+            ],
+            "up": "FollowUp_L",
+            "down": "FollowDown_L"
+          }
+        },
+        "Lash_R": {
+          "R": {
+            "blink": [
+              "Blink25_R",
+              "Blink50_R",
+              "Blink75_R",
+              "Blink_R"
+            ],
+            "up": "FollowUp_R",
+            "down": "FollowDown_R"
+          }
+        },
+        "Line_R": {
+          "R": {
+            "blink": [
+              "Blink25_R",
+              "Blink50_R",
+              "Blink75_R",
+              "Blink_R"
+            ],
+            "up": "FollowUp_R",
+            "down": "FollowDown_R"
+          }
+        }
+      }
+    },
+    "form": {
+      "expressions": {
+        "open": {
+          "Porcelain": [
+            "JawOpen"
+          ],
+          "Outline": [
+            "JawOpen"
+          ],
+          "Lips": [
+            "JawOpen"
+          ],
+          "Vocal": [
+            "JawOpen"
+          ],
+          "NoseMark": [
+            "JawOpen"
+          ]
+        },
+        "smile": {
+          "Porcelain": [
+            "Smile"
+          ],
+          "Outline": [
+            "Smile"
+          ],
+          "Lips": [
+            "Smile"
+          ],
+          "Vocal": [
+            "Smile"
+          ],
+          "NoseMark": [
+            "Smile"
+          ]
+        },
+        "press": {
+          "Porcelain": [
+            "Press"
+          ],
+          "Outline": [
+            "Press"
+          ],
+          "Lips": [
+            "Press"
+          ],
+          "Vocal": [
+            "Press"
+          ],
+          "NoseMark": [
+            "Press"
+          ]
+        },
+        "corner": {
+          "Porcelain": [
+            "Pull"
+          ],
+          "Outline": [
+            "Pull"
+          ],
+          "Lips": [
+            "Pull"
+          ],
+          "Vocal": [
+            "Pull"
+          ],
+          "NoseMark": [
+            "Pull"
+          ]
+        },
+        "pucker": {
+          "Porcelain": [
+            "Purse"
+          ],
+          "Outline": [
+            "Purse"
+          ],
+          "Lips": [
+            "Purse"
+          ],
+          "Vocal": [
+            "Purse"
+          ],
+          "NoseMark": [
+            "Purse"
+          ]
+        },
+        "thrust": {
+          "Porcelain": [
+            "Forward"
+          ],
+          "Outline": [
+            "Forward"
+          ],
+          "Lips": [
+            "Forward"
+          ],
+          "Vocal": [
+            "Forward"
+          ],
+          "NoseMark": [
+            "Forward"
+          ]
+        },
+        "cheek": {
+          "Porcelain": [
+            "Cheek"
+          ],
+          "Outline": [
+            "Cheek"
+          ],
+          "Lips": [
+            "Cheek"
+          ],
+          "Vocal": [
+            "Cheek"
+          ],
+          "NoseMark": [
+            "Cheek"
+          ]
+        },
+        "blink": {
+          "Porcelain": [
+            "Blink_L",
+            "Blink_R"
+          ],
+          "Lash_L": [
+            "Blink_L"
+          ],
+          "Line_L": [
+            "Blink_L"
+          ],
+          "Lash_R": [
+            "Blink_R"
+          ],
+          "Line_R": [
+            "Blink_R"
+          ]
+        }
+      }
+    },
+    "stages": [
+      {
+        "id": "head",
+        "parts": [
+          {
+            "id": "Porcelain",
+            "group": "Portrait",
+            "role": "안와와 입 둘레를 연결한 얼굴"
+          },
+          {
+            "id": "Outline",
+            "group": "Portrait",
+            "role": "두상 가는 외곽선"
+          },
+          {
+            "id": "Lips",
+            "group": "Portrait",
+            "role": "입술 가장자리와 말림"
+          },
+          {
+            "id": "Vocal",
+            "group": "Portrait",
+            "role": "입 안의 연속 내벽"
+          },
+          {
+            "id": "NoseMark",
+            "group": "Portrait",
+            "role": "코 하단의 짧은 선"
+          },
+          {
+            "id": "Lagoon_L",
+            "group": "Portrait",
+            "role": "흰자·홍채·동공이 하나인 구면"
+          },
+          {
+            "id": "Lash_L",
+            "group": "Portrait",
+            "role": "눈꺼풀 가장자리와 속눈썹"
+          },
+          {
+            "id": "Line_L",
+            "group": "Portrait",
+            "role": "상안검 선"
+          },
+          {
+            "id": "Brow_L",
+            "group": "Portrait",
+            "role": "이마를 따르는 눈썹"
+          },
+          {
+            "id": "Helix_L",
+            "group": "Portrait",
+            "role": "귓바퀴"
+          },
+          {
+            "id": "Lagoon_R",
+            "group": "Portrait",
+            "role": "흰자·홍채·동공이 하나인 구면"
+          },
+          {
+            "id": "Lash_R",
+            "group": "Portrait",
+            "role": "눈꺼풀 가장자리와 속눈썹"
+          },
+          {
+            "id": "Line_R",
+            "group": "Portrait",
+            "role": "상안검 선"
+          },
+          {
+            "id": "Brow_R",
+            "group": "Portrait",
+            "role": "이마를 따르는 눈썹"
+          },
+          {
+            "id": "Helix_R",
+            "group": "Portrait",
+            "role": "귓바퀴"
+          }
+        ]
+      },
+      {
+        "id": "body",
+        "parts": [
+          {
+            "id": "Neck",
+            "group": "CollarBase",
+            "role": "독립 두상 아래 마감"
+          }
+        ]
+      },
+      {
+        "id": "assembly",
+        "parts": []
+      }
+    ],
+    "views": [
+      {
+        "id": "head_front",
+        "show": [
+          "Portrait",
+          "CollarBase"
+        ],
+        "hide": [],
+        "restore": []
+      },
+      {
+        "id": "head_plus45",
+        "show": [
+          "Portrait",
+          "CollarBase"
+        ],
+        "hide": [],
+        "restore": []
+      },
+      {
+        "id": "head_left",
+        "show": [
+          "Portrait",
+          "CollarBase"
+        ],
+        "hide": [],
+        "restore": []
+      },
+      {
+        "id": "head_right",
+        "show": [
+          "Portrait",
+          "CollarBase"
+        ],
+        "hide": [],
+        "restore": []
+      },
+      {
+        "id": "head_minus45",
+        "show": [
+          "Portrait",
+          "CollarBase"
+        ],
+        "hide": [],
+        "restore": []
+      }
+    ]
+  },
+  "cheek": {
+    "request": {
+      "target": "head",
+      "object": "Porcelain",
+      "stage": "head",
+      "profile": "face",
+      "settings": {
+        "bounds_m": [
+          [
+            -0.08,
+            -0.157,
+            -0.103
+          ],
+          [
+            0.08,
+            -0.041,
+            -0.037
+          ]
+        ],
+        "rings": 2,
+        "attachments": [
+          {
+            "part": "Lips",
+            "role": "입선",
+            "mode": "fixed",
+            "reason": "입꼬리를 포함한 중앙 구역은 이동시키지 않는다."
+          },
+          {
+            "part": "Vocal",
+            "role": "입 안",
+            "mode": "fixed",
+            "reason": "구강은 조정 구역 밖이며 접점은 보호한다."
+          },
+          {
+            "part": "NoseMark",
+            "role": "코 장식선",
+            "mode": "fixed",
+            "reason": "코끝과 정중선은 이동시키지 않는다."
+          },
+          {
+            "part": "Outline",
+            "role": "두상 외곽",
+            "mode": "fixed",
+            "reason": "시각 비교용 외곽은 고정한다. 선택 뒤 피부와 다시 대조한다."
+          }
+        ],
+        "context": [
+          "Outline",
+          "Lips",
+          "Vocal",
+          "NoseMark",
+          "Lagoon_L",
+          "Lash_L",
+          "Line_L",
+          "Brow_L",
+          "Helix_L",
+          "Lagoon_R",
+          "Lash_R",
+          "Line_R",
+          "Brow_R",
+          "Helix_R"
+        ],
+        "views": [
+          "head_front",
+          "head_plus45",
+          "head_left",
+          "head_right",
+          "head_minus45"
+        ],
+        "focus_ranges": [
+          [
+            5166,
+            5244
+          ],
+          [
+            5265,
+            5343
+          ],
+          [
+            5439,
+            5515
+          ],
+          [
+            5532,
+            5608
+          ],
+          [
+            5711,
+            5786
+          ],
+          [
+            5799,
+            5874
+          ],
+          [
+            5983,
+            6056
+          ],
+          [
+            6067,
+            6140
+          ],
+          [
+            6254,
+            6327
+          ],
+          [
+            6334,
+            6407
+          ],
+          [
+            6526,
+            6597
+          ],
+          [
+            6602,
+            6673
+          ],
+          [
+            6797,
+            6810
+          ],
+          [
+            6818,
+            6867
+          ],
+          [
+            6870,
+            6919
+          ],
+          [
+            6927,
+            6940
+          ],
+          [
+            7069,
+            7071
+          ],
+          [
+            7095,
+            7180
+          ],
+          [
+            7204,
+            7206
+          ],
+          [
+            7368,
+            7445
+          ],
+          [
+            7640,
+            7711
+          ],
+          [
+            7911,
+            7978
+          ],
+          [
+            8182,
+            8245
+          ],
+          [
+            8452,
+            8513
+          ],
+          [
+            8723,
+            8780
+          ],
+          [
+            8993,
+            9048
+          ],
+          [
+            9263,
+            9316
+          ],
+          [
+            9533,
+            9584
+          ],
+          [
+            9803,
+            9852
+          ],
+          [
+            10072,
+            10121
+          ],
+          [
+            10342,
+            10389
+          ],
+          [
+            49961,
+            49964
+          ],
+          [
+            50016,
+            50019
+          ],
+          [
+            50102,
+            50111
+          ],
+          [
+            50165,
+            50174
+          ]
+        ],
+        "fixed_ranges": [
+          [
+            2240,
+            2940
+          ],
+          [
+            2980,
+            3100
+          ],
+          [
+            3140,
+            3246
+          ],
+          [
+            3314,
+            3406
+          ],
+          [
+            3474,
+            3560
+          ],
+          [
+            3640,
+            3720
+          ],
+          [
+            3800,
+            3839
+          ],
+          [
+            3854,
+            3876
+          ],
+          [
+            3964,
+            4036
+          ],
+          [
+            4124,
+            4146
+          ],
+          [
+            4189,
+            4193
+          ],
+          [
+            4287,
+            4353
+          ],
+          [
+            4447,
+            4451
+          ],
+          [
+            4610,
+            4670
+          ],
+          [
+            4932,
+            4988
+          ],
+          [
+            5254,
+            5255
+          ],
+          [
+            10913,
+            10945
+          ],
+          [
+            11233,
+            11265
+          ],
+          [
+            11495,
+            11643
+          ],
+          [
+            11818,
+            11850
+          ],
+          [
+            43949,
+            43988
+          ],
+          [
+            44127,
+            44183
+          ],
+          [
+            47629,
+            47668
+          ],
+          [
+            47807,
+            47863
+          ],
+          [
+            47881,
+            49513
+          ],
+          [
+            49522,
+            49570
+          ],
+          [
+            49579,
+            49656
+          ],
+          [
+            49672,
+            49716
+          ],
+          [
+            49732,
+            49804
+          ],
+          [
+            49822,
+            49862
+          ],
+          [
+            49884,
+            49948
+          ],
+          [
+            49971,
+            50009
+          ],
+          [
+            50034,
+            50094
+          ],
+          [
+            50121,
+            50155
+          ],
+          [
+            50183,
+            50241
+          ]
+        ]
+      },
+      "recipes": {
+        "cand_01": [],
+        "cand_02": [
+          {
+            "axis": "field",
+            "amount": 1.0,
+            "field": {
+              "center_m": [
+                -0.06,
+                -0.085,
+                -0.065
+              ],
+              "radius_m": [
+                0.038,
+                0.052,
+                0.031
+              ],
+              "offset_mm": [
+                -1.52,
+                -0.25,
+                -0.2
+              ]
+            }
+          },
+          {
+            "axis": "field",
+            "amount": 1.0,
+            "field": {
+              "center_m": [
+                0.06,
+                -0.085,
+                -0.065
+              ],
+              "radius_m": [
+                0.038,
+                0.052,
+                0.031
+              ],
+              "offset_mm": [
+                1.52,
+                -0.25,
+                -0.2
+              ]
+            }
+          }
+        ],
+        "cand_03": [
+          {
+            "axis": "field",
+            "amount": 1.0,
+            "field": {
+              "center_m": [
+                -0.045,
+                -0.109,
+                -0.067
+              ],
+              "radius_m": [
+                0.024,
+                0.03,
+                0.025
+              ],
+              "offset_mm": [
+                -0.18,
+                0.89,
+                0.0
+              ]
+            }
+          },
+          {
+            "axis": "field",
+            "amount": 1.0,
+            "field": {
+              "center_m": [
+                0.045,
+                -0.109,
+                -0.067
+              ],
+              "radius_m": [
+                0.024,
+                0.03,
+                0.025
+              ],
+              "offset_mm": [
+                0.18,
+                0.89,
+                0.0
+              ]
+            }
+          }
+        ],
+        "cand_04": [
+          {
+            "axis": "field",
+            "amount": 1.0,
+            "field": {
+              "center_m": [
+                -0.055,
+                -0.076,
+                -0.078
+              ],
+              "radius_m": [
+                0.028,
+                0.06,
+                0.03
+              ],
+              "offset_mm": [
+                -1.15,
+                -0.65,
+                -1.25
+              ]
+            }
+          },
+          {
+            "axis": "field",
+            "amount": 1.0,
+            "field": {
+              "center_m": [
+                0.055,
+                -0.076,
+                -0.078
+              ],
+              "radius_m": [
+                0.028,
+                0.06,
+                0.03
+              ],
+              "offset_mm": [
+                1.15,
+                -0.65,
+                -1.25
+              ]
+            }
+          }
+        ]
+      },
+      "views": [
+        "head_front",
+        "head_plus45",
+        "head_left",
+        "head_right",
+        "head_minus45"
+      ],
+      "form_version": 2,
+      "edition": 2,
+      "intents": {
+        "cand_01": "공통 초안",
+        "cand_02": "귀 앞의 아래 볼을 완만히 받아 각도를 부드럽게 한다.",
+        "cand_03": "앞쪽 볼을 얕게 다듬고 정면 폭을 지킨다.",
+        "cand_04": "턱선 위 바깥 볼의 높이를 내리고 옆으로 살짝 넓힌다."
+      }
+    },
+    "choice": "cand_03",
+    "sample": {
+      "proxy": "f4411df9f0a0bed026b556342e793810beae57d5c4cc7573635be20d5a6e4407",
+      "shapes": "df56187022f625f1ad685e8bd58cfe5c30caae3d0d829278e129c51097d436a6",
+      "attachments": {
+        "Outline": {
+          "mode": "fixed",
+          "rest_gap_mm": null,
+          "peak_mm": 0.0,
+          "signature": "11fcdfcaffb702a845474cf3116a4a46368674b664d4d744441cd256d9ac1830"
+        },
+        "Lips": {
+          "mode": "fixed",
+          "rest_gap_mm": null,
+          "peak_mm": 0.0,
+          "signature": "cf8beab1c4349a2fcaf1648187ec96f383ccba6706956a0135f0c5589e61a768"
+        },
+        "Vocal": {
+          "mode": "fixed",
+          "rest_gap_mm": null,
+          "peak_mm": 0.0,
+          "signature": "16f1c6109a1cfc11899b0385be453ef4c9b632dc055733e67ef521294a3cf1d9"
+        },
+        "NoseMark": {
+          "mode": "fixed",
+          "rest_gap_mm": null,
+          "peak_mm": 0.0,
+          "signature": "eee05ca4f58fbd6e48154572ac16d191440385e5d8f139d794a08f01bee1cdfe"
+        }
+      }
+    }
+  },
+  "performance": {
+    "fps": 24,
+    "frames": [
+      [
+        0,
+        "중립",
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      [
+        12,
+        "기본 자세",
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      [
+        25,
+        "왼쪽",
+        [
+          -13,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      [
+        39,
+        "오른쪽",
+        [
+          13,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      [
+        52,
+        "오른쪽 위",
+        [
+          13,
+          8,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      [
+        57,
+        "올려다보며 감기",
+        [
+          13,
+          8,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      [
+        63,
+        "다시 뜨기",
+        [
+          13,
+          8,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      [
+        78,
+        "왼쪽 아래",
+        [
+          -13,
+          -8,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      [
+        88,
+        "정면 복귀",
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      [
+        105,
+        "놀람",
+        [
+          0,
+          5.0,
+          0,
+          0,
+          1,
+          0.89,
+          1,
+          0.89,
+          0.94,
+          0.0,
+          0.0,
+          0.0,
+          0.59,
+          0.0,
+          0.0
+        ]
+      ],
+      [
+        112,
+        "놀람 유지",
+        [
+          0,
+          5.0,
+          0,
+          0,
+          1,
+          0.89,
+          1,
+          0.89,
+          0.94,
+          0.0,
+          0.0,
+          0.0,
+          0.59,
+          0.0,
+          0.0
+        ]
+      ],
+      [
+        131,
+        "걱정",
+        [
+          -4.642859,
+          -4.0,
+          0.12,
+          0.12,
+          0.86,
+          -0.85,
+          0.86,
+          -0.85,
+          0.14,
+          0.0,
+          0.0,
+          0.0,
+          0.22,
+          0.0,
+          0.0
+        ]
+      ],
+      [
+        139,
+        "걱정 유지",
+        [
+          -4.642859,
+          -4.0,
+          0.12,
+          0.12,
+          0.86,
+          -0.85,
+          0.86,
+          -0.85,
+          0.14,
+          0.0,
+          0.0,
+          0.0,
+          0.22,
+          0.0,
+          0.0
+        ]
+      ],
+      [
+        155,
+        "노려보기",
+        [
+          0,
+          8,
+          0.1,
+          0.1,
+          -1,
+          0.37,
+          -1,
+          0.37,
+          0.0,
+          0.0,
+          0.88,
+          0.0,
+          0.0,
+          0.15,
+          0.0
+        ]
+      ],
+      [
+        162,
+        "노려보기 유지",
+        [
+          0,
+          8,
+          0.1,
+          0.1,
+          -1,
+          0.37,
+          -1,
+          0.37,
+          0.0,
+          0.0,
+          0.88,
+          0.0,
+          0.0,
+          0.15,
+          0.0
+        ]
+      ],
+      [
+        181,
+        "의문",
+        [
+          -8.357141,
+          1.0,
+          0.02,
+          0.3,
+          0.7,
+          1,
+          -0.56,
+          -0.5,
+          0.0,
+          0.0,
+          0.0,
+          0.26,
+          0.37,
+          0.0,
+          0.0
+        ]
+      ],
+      [
+        199,
+        "슬픔",
+        [
+          1.8571410000000002,
+          -8,
+          0.3,
+          0.3,
+          0.47,
+          -1,
+          0.47,
+          -1,
+          0.08,
+          0.0,
+          0.0,
+          0.0,
+          0.31,
+          0.0,
+          0.0
+        ]
+      ],
+      [
+        217,
+        "호기심",
+        [
+          9.285718,
+          5.0,
+          0.12,
+          0.05,
+          0.12,
+          -0.32,
+          0.66,
+          0.9,
+          0.19,
+          0.43,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      [
+        233,
+        "윙크",
+        [
+          -2.785718,
+          1.0,
+          0,
+          1,
+          0.52,
+          0.74,
+          -0.38,
+          -0.15,
+          0.2,
+          0.84,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      [
+        239,
+        "한눈 감기",
+        [
+          -2.785718,
+          1.0,
+          0,
+          1,
+          0.52,
+          0.74,
+          -0.38,
+          -0.15,
+          0.2,
+          0.84,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      [
+        251,
+        "기쁨",
+        [
+          0,
+          1.0,
+          0.19,
+          0.19,
+          0.37,
+          0.57,
+          0.37,
+          0.57,
+          0.58,
+          0.99,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      [
+        265,
+        "활짝 웃기",
+        [
+          0,
+          1.0,
+          1,
+          1,
+          0.62,
+          0.44,
+          0.62,
+          0.44,
+          0.98,
+          1,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      [
+        275,
+        "웃음 유지",
+        [
+          0,
+          1.0,
+          1,
+          1,
+          0.62,
+          0.44,
+          0.62,
+          0.44,
+          0.98,
+          1,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      [
+        288,
+        "발음 준비",
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      [
+        299,
+        "아",
+        [
+          0,
+          0,
+          0.04,
+          0.04,
+          0.2,
+          0.04,
+          0.2,
+          0.04,
+          0.75,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      [
+        310,
+        "이",
+        [
+          -3.7142820000000003,
+          0,
+          0.12,
+          0.12,
+          0.06,
+          0.23,
+          0.06,
+          0.23,
+          0.2,
+          0.0,
+          0.0,
+          0.95,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      [
+        321,
+        "우",
+        [
+          1.8571410000000002,
+          -2.0,
+          0.16,
+          0.16,
+          0.11,
+          -0.25,
+          0.11,
+          -0.25,
+          0.27,
+          0.0,
+          0.0,
+          0.0,
+          0.9,
+          0.0,
+          0.0
+        ]
+      ],
+      [
+        332,
+        "오",
+        [
+          0,
+          3.0,
+          0.02,
+          0.02,
+          0.55,
+          0.34,
+          0.55,
+          0.34,
+          0.83,
+          0.0,
+          0.0,
+          0.0,
+          0.71,
+          0.0,
+          0.0
+        ]
+      ],
+      [
+        341,
+        "입 다물기",
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.0,
+          0.0,
+          0.3,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      [
+        355,
+        "입 주변 확인",
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      [
+        372,
+        "큰 개구와 턱 전진",
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          1.0,
+          0.0
+        ]
+      ],
+      [
+        381,
+        "입꼬리 당김 91%",
+        [
+          0,
+          0,
+          0.53,
+          0,
+          0,
+          0,
+          0.39,
+          0,
+          1.0,
+          0.0,
+          0.0,
+          0.91,
+          0.0,
+          1.0,
+          0.0
+        ]
+      ],
+      [
+        397,
+        "중립 복귀",
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      [
+        408,
+        "마침",
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ]
+    ],
+    "pack": {
+      "brows": {
+        "L": {
+          "part": "Brow_L",
+          "mapping": [
+            [
+              "Brow_InDown2_TailDown2_L",
+              -1.0,
+              -1.0
+            ],
+            [
+              "Brow_InDown2_TailDown1_L",
+              -1.0,
+              -0.5
+            ],
+            [
+              "Brow_InDown2_TailRest_L",
+              -1.0,
+              0.0
+            ],
+            [
+              "Brow_InDown2_TailUp1_L",
+              -1.0,
+              0.5
+            ],
+            [
+              "Brow_InDown2_TailUp2_L",
+              -1.0,
+              1.0
+            ],
+            [
+              "Brow_InDown1_TailDown2_L",
+              -0.5,
+              -1.0
+            ],
+            [
+              "Brow_InDown1_TailDown1_L",
+              -0.5,
+              -0.5
+            ],
+            [
+              "Brow_InDown1_TailRest_L",
+              -0.5,
+              0.0
+            ],
+            [
+              "Brow_InDown1_TailUp1_L",
+              -0.5,
+              0.5
+            ],
+            [
+              "Brow_InDown1_TailUp2_L",
+              -0.5,
+              1.0
+            ],
+            [
+              "Brow_InRest_TailDown2_L",
+              0.0,
+              -1.0
+            ],
+            [
+              "Brow_InRest_TailDown1_L",
+              0.0,
+              -0.5
+            ],
+            [
+              "Brow_InRest_TailUp1_L",
+              0.0,
+              0.5
+            ],
+            [
+              "Brow_InRest_TailUp2_L",
+              0.0,
+              1.0
+            ],
+            [
+              "Brow_InUp1_TailDown2_L",
+              0.5,
+              -1.0
+            ],
+            [
+              "Brow_InUp1_TailDown1_L",
+              0.5,
+              -0.5
+            ],
+            [
+              "Brow_InUp1_TailRest_L",
+              0.5,
+              0.0
+            ],
+            [
+              "Brow_InUp1_TailUp1_L",
+              0.5,
+              0.5
+            ],
+            [
+              "Brow_InUp1_TailUp2_L",
+              0.5,
+              1.0
+            ],
+            [
+              "Brow_InUp2_TailDown2_L",
+              1.0,
+              -1.0
+            ],
+            [
+              "Brow_InUp2_TailDown1_L",
+              1.0,
+              -0.5
+            ],
+            [
+              "Brow_InUp2_TailRest_L",
+              1.0,
+              0.0
+            ],
+            [
+              "Brow_InUp2_TailUp1_L",
+              1.0,
+              0.5
+            ],
+            [
+              "Brow_InUp2_TailUp2_L",
+              1.0,
+              1.0
+            ]
+          ],
+          "steps": 2
+        },
+        "R": {
+          "part": "Brow_R",
+          "mapping": [
+            [
+              "Brow_InDown2_TailDown2_R",
+              -1.0,
+              -1.0
+            ],
+            [
+              "Brow_InDown2_TailDown1_R",
+              -1.0,
+              -0.5
+            ],
+            [
+              "Brow_InDown2_TailRest_R",
+              -1.0,
+              0.0
+            ],
+            [
+              "Brow_InDown2_TailUp1_R",
+              -1.0,
+              0.5
+            ],
+            [
+              "Brow_InDown2_TailUp2_R",
+              -1.0,
+              1.0
+            ],
+            [
+              "Brow_InDown1_TailDown2_R",
+              -0.5,
+              -1.0
+            ],
+            [
+              "Brow_InDown1_TailDown1_R",
+              -0.5,
+              -0.5
+            ],
+            [
+              "Brow_InDown1_TailRest_R",
+              -0.5,
+              0.0
+            ],
+            [
+              "Brow_InDown1_TailUp1_R",
+              -0.5,
+              0.5
+            ],
+            [
+              "Brow_InDown1_TailUp2_R",
+              -0.5,
+              1.0
+            ],
+            [
+              "Brow_InRest_TailDown2_R",
+              0.0,
+              -1.0
+            ],
+            [
+              "Brow_InRest_TailDown1_R",
+              0.0,
+              -0.5
+            ],
+            [
+              "Brow_InRest_TailUp1_R",
+              0.0,
+              0.5
+            ],
+            [
+              "Brow_InRest_TailUp2_R",
+              0.0,
+              1.0
+            ],
+            [
+              "Brow_InUp1_TailDown2_R",
+              0.5,
+              -1.0
+            ],
+            [
+              "Brow_InUp1_TailDown1_R",
+              0.5,
+              -0.5
+            ],
+            [
+              "Brow_InUp1_TailRest_R",
+              0.5,
+              0.0
+            ],
+            [
+              "Brow_InUp1_TailUp1_R",
+              0.5,
+              0.5
+            ],
+            [
+              "Brow_InUp1_TailUp2_R",
+              0.5,
+              1.0
+            ],
+            [
+              "Brow_InUp2_TailDown2_R",
+              1.0,
+              -1.0
+            ],
+            [
+              "Brow_InUp2_TailDown1_R",
+              1.0,
+              -0.5
+            ],
+            [
+              "Brow_InUp2_TailRest_R",
+              1.0,
+              0.0
+            ],
+            [
+              "Brow_InUp2_TailUp1_R",
+              1.0,
+              0.5
+            ],
+            [
+              "Brow_InUp2_TailUp2_R",
+              1.0,
+              1.0
+            ]
+          ],
+          "steps": 2
+        }
+      },
+      "roles": {
+        "open": {
+          "Lips": [
+            "JawOpen"
+          ],
+          "NoseMark": [
+            "JawOpen"
+          ],
+          "Outline": [
+            "JawOpen"
+          ],
+          "Porcelain": [
+            "JawOpen"
+          ],
+          "Vocal": [
+            "JawOpen"
+          ]
+        },
+        "smile": {
+          "Lips": [
+            "Smile"
+          ],
+          "NoseMark": [
+            "Smile"
+          ],
+          "Outline": [
+            "Smile"
+          ],
+          "Porcelain": [
+            "Smile"
+          ],
+          "Vocal": [
+            "Smile"
+          ]
+        },
+        "press": {
+          "Lips": [
+            "Press"
+          ],
+          "NoseMark": [
+            "Press"
+          ],
+          "Outline": [
+            "Press"
+          ],
+          "Porcelain": [
+            "Press"
+          ],
+          "Vocal": [
+            "Press"
+          ]
+        },
+        "corner": {
+          "Lips": [
+            "Pull"
+          ],
+          "NoseMark": [
+            "Pull"
+          ],
+          "Outline": [
+            "Pull"
+          ],
+          "Porcelain": [
+            "Pull"
+          ],
+          "Vocal": [
+            "Pull"
+          ]
+        },
+        "pucker": {
+          "Lips": [
+            "Purse"
+          ],
+          "NoseMark": [
+            "Purse"
+          ],
+          "Outline": [
+            "Purse"
+          ],
+          "Porcelain": [
+            "Purse"
+          ],
+          "Vocal": [
+            "Purse"
+          ]
+        },
+        "thrust": {
+          "Lips": [
+            "Forward"
+          ],
+          "NoseMark": [
+            "Forward"
+          ],
+          "Outline": [
+            "Forward"
+          ],
+          "Porcelain": [
+            "Forward"
+          ],
+          "Vocal": [
+            "Forward"
+          ]
+        },
+        "cheek": {
+          "Lips": [
+            "Cheek"
+          ],
+          "NoseMark": [
+            "Cheek"
+          ],
+          "Outline": [
+            "Cheek"
+          ],
+          "Porcelain": [
+            "Cheek"
+          ],
+          "Vocal": [
+            "Cheek"
+          ]
+        }
+      },
+      "order": [
+        "open",
+        "smile",
+        "press",
+        "corner",
+        "pucker",
+        "thrust",
+        "cheek"
+      ],
+      "presets": {
+        "neutral": {
+          "label": "중립",
+          "comment": "정면 응시",
+          "v": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "missing": []
+        },
+        "surprise": {
+          "label": "놀람",
+          "comment": "양쪽을 높게",
+          "v": [
+            0,
+            5.0,
+            0,
+            0,
+            1,
+            0.89,
+            1,
+            0.89,
+            0.94,
+            0.0,
+            0.0,
+            0.0,
+            0.59,
+            0.0,
+            0.0
+          ],
+          "missing": []
+        },
+        "worry": {
+          "label": "걱정",
+          "comment": "안쪽을 들고 꼬리는 아래로",
+          "v": [
+            -4.642859,
+            -4.0,
+            0.12,
+            0.12,
+            0.86,
+            -0.85,
+            0.86,
+            -0.85,
+            0.14,
+            0.0,
+            0.0,
+            0.0,
+            0.22,
+            0.0,
+            0.0
+          ],
+          "missing": []
+        },
+        "focus": {
+          "label": "집중",
+          "comment": "가까이 모으며 가늘게",
+          "v": [
+            0.9285770000000001,
+            -1.0,
+            0.27,
+            0.27,
+            -0.62,
+            -0.24,
+            -0.62,
+            -0.24,
+            0.0,
+            0.0,
+            0.53,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "missing": []
+        },
+        "glare": {
+          "label": "노려보기",
+          "comment": "상방 끝각과 미간 하강",
+          "v": [
+            0,
+            8,
+            0.1,
+            0.1,
+            -1,
+            0.37,
+            -1,
+            0.37,
+            0.0,
+            0.0,
+            0.88,
+            0.0,
+            0.0,
+            0.15,
+            0.0
+          ],
+          "missing": []
+        },
+        "doubt": {
+          "label": "의문",
+          "comment": "한쪽만 들어 올리기",
+          "v": [
+            -8.357141,
+            1.0,
+            0.02,
+            0.3,
+            0.7,
+            1,
+            -0.56,
+            -0.5,
+            0.0,
+            0.0,
+            0.0,
+            0.26,
+            0.37,
+            0.0,
+            0.0
+          ],
+          "missing": []
+        },
+        "sad": {
+          "label": "슬픔",
+          "comment": "시선과 양쪽 꼬리를 낮게",
+          "v": [
+            1.8571410000000002,
+            -8,
+            0.3,
+            0.3,
+            0.47,
+            -1,
+            0.47,
+            -1,
+            0.08,
+            0.0,
+            0.0,
+            0.0,
+            0.31,
+            0.0,
+            0.0
+          ],
+          "missing": []
+        },
+        "sleep": {
+          "label": "졸림",
+          "comment": "힘을 뺀 눈꺼풀과 눈썹",
+          "v": [
+            0,
+            -3.0,
+            0.63,
+            0.66,
+            -0.2,
+            -0.6,
+            -0.2,
+            -0.6,
+            0.15,
+            0.0,
+            0.0,
+            0.0,
+            0.47,
+            0.0,
+            0.0
+          ],
+          "missing": []
+        },
+        "wink": {
+          "label": "윙크",
+          "comment": "한쪽 눈 감기",
+          "v": [
+            -2.785718,
+            1.0,
+            0,
+            1,
+            0.52,
+            0.74,
+            -0.38,
+            -0.15,
+            0.2,
+            0.84,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "missing": []
+        },
+        "curious": {
+          "label": "호기심",
+          "comment": "비스듬히 올려다보기",
+          "v": [
+            9.285718,
+            5.0,
+            0.12,
+            0.05,
+            0.12,
+            -0.32,
+            0.66,
+            0.9,
+            0.19,
+            0.43,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "missing": []
+        },
+        "tense": {
+          "label": "긴장",
+          "comment": "양쪽 눈썹을 높여 모으기",
+          "v": [
+            -9.285718,
+            3.0,
+            0,
+            0,
+            1,
+            -0.25,
+            1,
+            -0.25,
+            0.28,
+            0.0,
+            0.45,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "missing": []
+        },
+        "inner": {
+          "label": "안쪽 올리기",
+          "comment": "양쪽 안쪽만",
+          "v": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "missing": []
+        },
+        "outer": {
+          "label": "꼬리 올리기",
+          "comment": "양쪽 꼬리만",
+          "v": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "missing": []
+        },
+        "far": {
+          "label": "양쪽 내리기",
+          "comment": "상방과 최대 하강",
+          "v": [
+            0,
+            8,
+            0,
+            0,
+            -1,
+            -1,
+            -1,
+            -1,
+            0.0,
+            0.0,
+            0.86,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "missing": []
+        },
+        "closed": {
+          "label": "양쪽 감기",
+          "comment": "최대 하강과 폐안",
+          "v": [
+            0,
+            8,
+            1,
+            1,
+            -1,
+            -1,
+            -1,
+            -1,
+            0.0,
+            0.0,
+            0.76,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "missing": []
+        },
+        "joy": {
+          "label": "기쁨",
+          "comment": "눈매와 입꼬리를 함께",
+          "v": [
+            0,
+            1.0,
+            0.19,
+            0.19,
+            0.37,
+            0.57,
+            0.37,
+            0.57,
+            0.58,
+            0.99,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "missing": []
+        },
+        "laugh": {
+          "label": "활짝 웃기",
+          "comment": "입꼬리와 개구를 함께",
+          "v": [
+            0,
+            1.0,
+            1,
+            1,
+            0.62,
+            0.44,
+            0.62,
+            0.44,
+            0.98,
+            1,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "missing": []
+        },
+        "talkA": {
+          "label": "아",
+          "comment": "크게 열기",
+          "v": [
+            0,
+            0,
+            0.04,
+            0.04,
+            0.2,
+            0.04,
+            0.2,
+            0.04,
+            0.75,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "missing": []
+        },
+        "talkI": {
+          "label": "이",
+          "comment": "가로로 당기기",
+          "v": [
+            -3.7142820000000003,
+            0,
+            0.12,
+            0.12,
+            0.06,
+            0.23,
+            0.06,
+            0.23,
+            0.2,
+            0.0,
+            0.0,
+            0.95,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "missing": []
+        },
+        "talkU": {
+          "label": "우",
+          "comment": "좁혀 오므리기",
+          "v": [
+            1.8571410000000002,
+            -2.0,
+            0.16,
+            0.16,
+            0.11,
+            -0.25,
+            0.11,
+            -0.25,
+            0.27,
+            0.0,
+            0.0,
+            0.0,
+            0.9,
+            0.0,
+            0.0
+          ],
+          "missing": []
+        },
+        "talkO": {
+          "label": "오",
+          "comment": "오므리며 열기",
+          "v": [
+            0,
+            3.0,
+            0.02,
+            0.02,
+            0.55,
+            0.34,
+            0.55,
+            0.34,
+            0.83,
+            0.0,
+            0.0,
+            0.0,
+            0.71,
+            0.0,
+            0.0
+          ],
+          "missing": []
+        },
+        "talkEnd": {
+          "label": "입 다물기",
+          "comment": "닫힌 입술 복귀",
+          "v": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0.0,
+            0.0,
+            0.3,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "missing": []
+        }
+      },
+      "folds": {
+        "L": {
+          "Lash_L": "JoyFold_L",
+          "Line_L": "JoyFold_L",
+          "Porcelain": "JoyFold_L"
+        },
+        "R": {
+          "Lash_R": "JoyFold_R",
+          "Line_R": "JoyFold_R",
+          "Porcelain": "JoyFold_R"
+        }
+      },
+      "sequence": [
+        "neutral",
+        "surprise",
+        "worry",
+        "glare",
+        "closed",
+        "doubt",
+        "wink",
+        "joy",
+        "laugh",
+        "talkA",
+        "talkI",
+        "talkU",
+        "talkO",
+        "talkEnd",
+        "neutral"
+      ]
+    }
+  }
+}

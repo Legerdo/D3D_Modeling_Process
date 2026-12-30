@@ -12,6 +12,8 @@ New rigged human characters default to seven saved actions in both BLEND and GLB
 
 The [pilot workflow](docs/FULL_BODY_PILOT.md) joins an approved head to an existing body while preserving its rig and the mapping to each source surface. It checks both eyelids, the neck, garment support, raised arms and foot contact. Detailed shape variants focus on the face and on parts with repeated deformation issues. Prior deliveries stay separate.
 
+The 1.7 pilot and six subsequent characters drew on the [Hitori head study](references/hitori_head.md). Its [head and research files](bases/studies/hitori_head/README.md) document one approach. Future artists and AI systems may skip it, borrow parts, or retire it when a better approach is available.
+
 The pilot viewer supports a hopping greeting, deeper stretches and a shoes-off view with socks. A 40-second highlight film includes the greeting and selected yoga poses. [Verification scope](validation/full_body.md)
 
 ## Movable eyes in the 1.7 workflow

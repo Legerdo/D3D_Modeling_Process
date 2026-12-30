@@ -171,6 +171,16 @@
       ]
     },
     {
+      "id": "hitoriHeadStudy",
+      "purpose": "1.7 전신 시범이 참고한 히토리 두상과 표정 시연을 독립적으로 재현하고 비교",
+      "input": "보존한 두상 편집본과 GLB, 귀 자료, 당시의 단면·후보·표정 설정",
+      "output": "별도 Blender에서 비교한 중립 좌표와 면 순서, 표정 차이와 재생 오차",
+      "origin": "2026-12-28 히토리 독립 두상 연구와 아래 볼 재현 시험",
+      "use": "연구 시편만 확인하는 선택 명령. 새 조형에 기본 적용하지 않으며 더 나은 사례로 대체하거나 폐기할 수 있다.",
+      "check": "python -B -m tools.geometry.head_study",
+      "paths": ["bases/studies/hitori_head", "tools/geometry/head_study", "references/hitori_head.md"]
+    },
+    {
       "id": "portraitField",
       "purpose": "가동 두상의 곡면과 표정에 같은 단면 변환을 적용하고 회전 구와 목 자리를 유지",
       "input": "등록 편집 원형, 얼굴 부품·본, 구면 중심과 배율, 턱·코·볼·입선·이마 단면과 홍채색",

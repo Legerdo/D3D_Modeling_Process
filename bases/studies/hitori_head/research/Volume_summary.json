@@ -1,0 +1,40 @@
+{
+  "asset": "c9b91a7596af4d3c8db2345266b99accabcc5db10e66ff7fb9f14a77459fbd06",
+  "expressions": 27,
+  "angles": 361,
+  "rows": 81,
+  "limited": {},
+  "revisit": {
+    "socket": {
+      "pose": "sleep",
+      "yaw": 60.0,
+      "level": 0.9,
+      "inward_mm": 2.8706
+    },
+    "cheek": {
+      "pose": "talkU",
+      "yaw": -60.0,
+      "level": 0.22,
+      "inward_mm": 0.0098
+    },
+    "lip": {
+      "pose": "neutral",
+      "yaw": -45.0,
+      "level": 0.2,
+      "inward_mm": 0.0
+    },
+    "jaw": {
+      "pose": "glare",
+      "yaw": -60.0,
+      "level": -0.1,
+      "inward_mm": 0.4755
+    }
+  },
+  "rim": {
+    "pose": "joy",
+    "angle": -72.0,
+    "step_mm": 0.183,
+    "y_mm": -36.8188,
+    "gap_mm": 0.17125
+  }
+}

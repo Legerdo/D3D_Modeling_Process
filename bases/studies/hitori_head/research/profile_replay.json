@@ -1,0 +1,234 @@
+{
+  "id": "Hitori_Head_Lab_20261228_Blender",
+  "original": "e367ad8389121c45abe602e579c4d9465343089f626e1ef6fd4920e6ebe474db",
+  "source": {
+    "assembly.py": "aa9bb710f7abe6e4dd98455d4f12c8bc118f5cda6a043483dfbf2616dc823edb",
+    "body.py": "3072e11c2d6a6cac06ec8aeb58c8b14ed5ac4bbd304eb214b09da10bfc4bf715",
+    "clothes.py": "4741646125fe4a2369bfc3da2636a3695a8cbe4189e69cd6efec3483d4d19cf8",
+    "expression_art.py": "bf3c80f722a2c3fd43aa76d23cc1be1b6b56dd59bbb7d4f063b089d14fcccdf0",
+    "hair.py": "f47bcac68a7300f9c8eb0c0b7a004c3f1dcfb3712d830cc35c8842993d7c8d31",
+    "head.py": "683d9fbd654a936d4dd9f725db96c1673dd822db4d0b311c49d7e863623be9a5",
+    "lattice.py": "5e7f1c4f133ba502e87b88f040cb86ee33a925b4ff942c75c49188216865e8b9",
+    "meridian.py": "11eca7637b86fa74571ddc1437938ac3909a4f485e0a198618c8cbe1c9b14e78",
+    "performance.json": "d36f06bf8dbabede5967c609e04069588f67c08dff8600922b95f9ddd82ce9b8",
+    "trim.npz": "2ace05a16f0b325a0e8d4e7a400b8b610589509f67643b18e8dc113ad23e81ec"
+  },
+  "reproduced": "cand_03",
+  "checked": true,
+  "deltas_mm": {
+    "Porcelain": {
+      "neutral": 0.0,
+      "Basis": 0.0,
+      "Blink25_L": 0.0,
+      "Blink50_L": 0.0,
+      "Blink75_L": 0.0,
+      "Blink_L": 0.0,
+      "FollowUp_L": 0.0,
+      "FollowDown_L": 0.0,
+      "JoyFold_L": 0.0,
+      "Blink25_R": 0.0,
+      "Blink50_R": 0.0,
+      "Blink75_R": 0.0,
+      "Blink_R": 0.0,
+      "FollowUp_R": 0.0,
+      "FollowDown_R": 0.0,
+      "JoyFold_R": 0.0,
+      "JawOpen": 0.0,
+      "Smile": 9.096499707084149e-05,
+      "Press": 0.0,
+      "Pull": 4.5663306082133204e-05,
+      "Purse": 0.0,
+      "Forward": 0.0,
+      "Cheek": 0.0
+    },
+    "Outline": {
+      "neutral": 0.0,
+      "Basis": 0.0,
+      "JawOpen": 0.0,
+      "Smile": 0.0,
+      "Press": 0.0,
+      "Pull": 0.0,
+      "Purse": 0.0,
+      "Forward": 0.0,
+      "Cheek": 0.0
+    },
+    "NoseMark": {
+      "neutral": 0.0,
+      "Basis": 0.0,
+      "JawOpen": 0.0,
+      "Smile": 0.0,
+      "Press": 0.0,
+      "Pull": 0.0,
+      "Purse": 0.0,
+      "Forward": 0.0,
+      "Cheek": 0.0
+    },
+    "Lips": {
+      "neutral": 0.0,
+      "Basis": 0.0,
+      "JawOpen": 0.0,
+      "Smile": 0.0,
+      "Press": 0.0,
+      "Pull": 0.0,
+      "Purse": 0.0,
+      "Forward": 0.0,
+      "Cheek": 0.0
+    },
+    "Vocal": {
+      "neutral": 0.0,
+      "Basis": 0.0,
+      "JawOpen": 0.0,
+      "Smile": 0.0,
+      "Press": 0.0,
+      "Pull": 0.0,
+      "Purse": 0.0,
+      "Forward": 0.0,
+      "Cheek": 0.0
+    },
+    "Lagoon_L": {
+      "neutral": 0.0
+    },
+    "Lash_L": {
+      "neutral": 0.0,
+      "Basis": 0.0,
+      "Blink25_L": 0.0,
+      "Blink50_L": 0.0,
+      "Blink75_L": 0.0,
+      "Blink_L": 0.0,
+      "FollowUp_L": 0.0,
+      "FollowDown_L": 0.0,
+      "JoyFold_L": 0.0
+    },
+    "Line_L": {
+      "neutral": 0.0,
+      "Basis": 0.0,
+      "Blink25_L": 0.0,
+      "Blink50_L": 0.0,
+      "Blink75_L": 0.0,
+      "Blink_L": 0.0,
+      "FollowUp_L": 0.0,
+      "FollowDown_L": 0.0,
+      "JoyFold_L": 0.0
+    },
+    "Brow_L": {
+      "neutral": 0.0,
+      "Basis": 0.0,
+      "Brow_InDown2_TailDown2_L": 0.0,
+      "Brow_InDown2_TailDown1_L": 0.0,
+      "Brow_InDown2_TailRest_L": 0.0,
+      "Brow_InDown2_TailUp1_L": 0.0,
+      "Brow_InDown2_TailUp2_L": 0.0,
+      "Brow_InDown1_TailDown2_L": 0.0,
+      "Brow_InDown1_TailDown1_L": 0.0,
+      "Brow_InDown1_TailRest_L": 0.0,
+      "Brow_InDown1_TailUp1_L": 0.0,
+      "Brow_InDown1_TailUp2_L": 0.0,
+      "Brow_InRest_TailDown2_L": 0.0,
+      "Brow_InRest_TailDown1_L": 0.0,
+      "Brow_InRest_TailUp1_L": 0.0,
+      "Brow_InRest_TailUp2_L": 0.0,
+      "Brow_InUp1_TailDown2_L": 0.0,
+      "Brow_InUp1_TailDown1_L": 0.0,
+      "Brow_InUp1_TailRest_L": 0.0,
+      "Brow_InUp1_TailUp1_L": 0.0,
+      "Brow_InUp1_TailUp2_L": 0.0,
+      "Brow_InUp2_TailDown2_L": 0.0,
+      "Brow_InUp2_TailDown1_L": 0.0,
+      "Brow_InUp2_TailRest_L": 0.0,
+      "Brow_InUp2_TailUp1_L": 0.0,
+      "Brow_InUp2_TailUp2_L": 0.0
+    },
+    "Lagoon_R": {
+      "neutral": 0.0
+    },
+    "Lash_R": {
+      "neutral": 0.0,
+      "Basis": 0.0,
+      "Blink25_R": 0.0,
+      "Blink50_R": 0.0,
+      "Blink75_R": 0.0,
+      "Blink_R": 0.0,
+      "FollowUp_R": 0.0,
+      "FollowDown_R": 0.0,
+      "JoyFold_R": 0.0
+    },
+    "Line_R": {
+      "neutral": 0.0,
+      "Basis": 0.0,
+      "Blink25_R": 0.0,
+      "Blink50_R": 0.0,
+      "Blink75_R": 0.0,
+      "Blink_R": 0.0,
+      "FollowUp_R": 0.0,
+      "FollowDown_R": 0.0,
+      "JoyFold_R": 0.0
+    },
+    "Brow_R": {
+      "neutral": 0.0,
+      "Basis": 0.0,
+      "Brow_InDown2_TailDown2_R": 0.0,
+      "Brow_InDown2_TailDown1_R": 0.0,
+      "Brow_InDown2_TailRest_R": 0.0,
+      "Brow_InDown2_TailUp1_R": 0.0,
+      "Brow_InDown2_TailUp2_R": 0.0,
+      "Brow_InDown1_TailDown2_R": 0.0,
+      "Brow_InDown1_TailDown1_R": 0.0,
+      "Brow_InDown1_TailRest_R": 0.0,
+      "Brow_InDown1_TailUp1_R": 0.0,
+      "Brow_InDown1_TailUp2_R": 0.0,
+      "Brow_InRest_TailDown2_R": 0.0,
+      "Brow_InRest_TailDown1_R": 0.0,
+      "Brow_InRest_TailUp1_R": 0.0,
+      "Brow_InRest_TailUp2_R": 0.0,
+      "Brow_InUp1_TailDown2_R": 0.0,
+      "Brow_InUp1_TailDown1_R": 0.0,
+      "Brow_InUp1_TailRest_R": 0.0,
+      "Brow_InUp1_TailUp1_R": 0.0,
+      "Brow_InUp1_TailUp2_R": 0.0,
+      "Brow_InUp2_TailDown2_R": 0.0,
+      "Brow_InUp2_TailDown1_R": 0.0,
+      "Brow_InUp2_TailRest_R": 0.0,
+      "Brow_InUp2_TailUp1_R": 0.0,
+      "Brow_InUp2_TailUp2_R": 0.0
+    },
+    "Helix_L": {
+      "neutral": 0.0
+    },
+    "Helix_R": {
+      "neutral": 0.0
+    },
+    "Neck": {
+      "neutral": 0.0
+    },
+    "Cap": {
+      "neutral": 0.0
+    },
+    "Fringe": {
+      "neutral": 0.0
+    },
+    "Temple_L": {
+      "neutral": 0.0
+    },
+    "Temple_R": {
+      "neutral": 0.0
+    },
+    "Fall": {
+      "neutral": 0.0
+    },
+    "Lock_L": {
+      "neutral": 0.0
+    },
+    "Lock_R": {
+      "neutral": 0.0
+    },
+    "Flick": {
+      "neutral": 0.0
+    },
+    "SkyCube": {
+      "neutral": 0.0
+    },
+    "SunCube": {
+      "neutral": 0.0
+    }
+  }
+}

@@ -1,5 +1,7 @@
 # 인체 기준 메시 · Human base meshes
 
+[히토리 연구 두상](studies/hitori_head/README.md)은 1.7 전신 시범의 선택 참고 자료다. 아래 다섯 소체와 별도로 보관하며, 새 작업에서 자동으로 불러오지 않는다. 더 나은 방법으로 대체하거나 폐기할 수 있다.
+
 일반 사람형에 적용하는 [머리 전용 2종과 신체 치수 20쌍](shape_profiles/README.md)은 공용 기본 메시와 별도로 보관한다. [선택과 적용 방법](../docs/APPEARANCE.md)을 참조한다.
 
 [사용법](../docs/BASES.md) · [한국어](../README.md) · [English](../README.en.md) · [동작 시험](../validation/bases.md)

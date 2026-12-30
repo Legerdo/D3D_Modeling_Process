@@ -1,0 +1,18 @@
+{
+  "first": {
+    "images": 36,
+    "valid_pixels": 13813916,
+    "touching_border": 0,
+    "max_normal_unit_error": 0.006698131561279297,
+    "max_mm_rounding": 0.0049999999999954525,
+    "max_mm_projection": 4.133203049150325e-06
+  },
+  "finished": {
+    "images": 36,
+    "valid_pixels": 13782223,
+    "touching_border": 0,
+    "max_normal_unit_error": 0.006636977195739746,
+    "max_mm_rounding": 0.0049999999999954525,
+    "max_mm_projection": 3.936728148801194e-06
+  }
+}
